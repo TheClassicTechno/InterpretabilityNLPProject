@@ -1,0 +1,31 @@
+# Private: anonymous ARR submission, reviews, responses, and working notes
+NAACL/
+neurips/anonymous_supplement/
+neurips/creviewercomments.txt
+neurips/camerareadycomments.txt
+neurips/neuripspaperreviewer.md
+neurips/neuripsprompt.txt
+neurips/neuripsrules.txt
+neurips/neuripswhattochange.txt
+neurips/interpretabiloty4scienceneuripsworkshop.txt
+neurips/CLAUDE.md
+handoff.md
+skill-observations/
+arxivconversion/
+neurips/tmp/
+
+# Archives (Overleaf bundles, supplements)
+*.zip
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Python
+__pycache__/
+.venv/
