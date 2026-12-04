@@ -9,6 +9,10 @@ Only three things have been run, all disclosed in Sec. 3:
    Its numbers were not inspected or reported. It only checked that the code runs end to end.
 
 No candidate head has been ablated on this task. No specificity statistic has been computed or looked at.
+
+Key facts: the task has **92 examples**, below the aim of 100, from an uneven pool (Sec. 3, Limitations). Zero-ablation candidates are
+primary and mean-ablation candidates secondary, following the GPT-2 version (C2). The full run is estimated at **13.5–14 hours on this Mac**
+(measured, Sec. 3, Runtime).
 The sections "Prediction" and "What result would change our conclusion" are left for Nick.
 
 ## 0. Decisions
@@ -16,11 +20,11 @@ The sections "Prediction" and "What result would change our conclusion" are left
 | # | Decision | Status |
 |---|---|---|
 | 1 | Pool: nine familiar orderings (Sec. 3). Months and month abbreviations wrap from December to January. No descending orderings | Decided (Nick, 2026-12-03) |
-| 2 | Size: **92 examples, short of the aim of at least 100**. Every approved ordering is used in full, with no padding | Decided (Nick); whether 92 is enough is **OPEN for Julia** |
+| 2 | Size: **92 examples, short of the aim of at least 100**, from an uneven pool: letters are 38 of 92, and months and month abbreviations are the same 12 windows in two spellings. Every approved ordering is used in full, with no padding | Decided (Nick); whether 92 is enough is **OPEN for Julia** |
 | 3 | "Far off" rule for the unablated baseline: more than 10 pp exact match or 0.5 nats below copying (99.0%, −0.38 nats) | Decided (Nick). Result: not far off, so no pool adjustment was made |
-| 4 | Sanity tolerance: abort above 1e-3, flag between 1e-4 and 1e-3 (the camera-ready scripts abort above 1e-4) | Decided (Nick) |
-| 5 | Primary vs secondary: zero candidates under zero ablation primary, mean candidates under mean ablation secondary (as in C2) | proposed, **OPEN for Julia** |
-| 6 | Machine for the full run (Sec. 3, Runtime) | **OPEN** |
+| 4 | Sanity tolerance: abort above 1e-4 (`SANITY_TOL`, imported from `run_camera_ready_robustness.py`), with no flag range, matching the camera-ready scripts | Decided (Nick, 2026-12-04; replaces the 2026-12-03 rule of abort above 1e-3, flag above 1e-4) |
+| 5 | Primary vs secondary: zero candidates under zero ablation primary, mean candidates under mean ablation secondary, following the GPT-2 version (C2) | Decided (Nick, 2026-12-04) |
+| 6 | Machine for the full run: measured estimate 13.5–14 h on this Mac (8 GB RAM); likely about 1 h with 16 GB or more (extrapolated, Sec. 3, Runtime) | **OPEN** |
 | 7 | Whether and where the result enters the paper (App. C, Qwen) | **OPEN for Julia** |
 
 ## 1. Invariants (must hold at the end)
@@ -125,11 +129,25 @@ post-pilot filtering.
 | Targets (read, not recomputed) | saved per-head copying held-out Δ from `qwen2.5-1.5b-instruct_meanablation_results.json`: `rq2_candidate_vs_controls.per_head_delta_heldout` (zero) and `mean_ablation.rq2_candidate_vs_controls.per_head_delta_heldout` (mean) |
 | Candidates | the saved top-5 on discovery. Zero: 8.3, 14.3, 18.8, 13.4, 2.3. Mean: 8.3, 13.4, 2.3, 14.3, 18.8. The script re-applies the selection rule to the saved discovery Δ and aborts unless it returns these |
 | New measurements | one zero-ablation and one mean-ablation sweep over all 336 heads on the 92 sequence examples. Mean reference: copying discovery split, all non-padding positions (as in the saved mean run) |
-| Primary statistic (proposed, decision 5) | S_seq = mean held-out copying Δ − mean sequence-control Δ for the zero candidates under zero ablation, against the same 1,000 random 5-head sets (seed 42). One-sided add-one Monte Carlo p |
-| Secondary (proposed) | the same contrast for the mean candidates under mean ablation |
+| Primary statistic (decision 5) | S_seq = mean held-out copying Δ − mean sequence-control Δ for the zero candidates under zero ablation, against the same 1,000 random 5-head sets (seed 42). One-sided add-one Monte Carlo p |
+| Secondary (decision 5) | the same contrast for the mean candidates under mean ablation |
 | Also reported | the candidates' sequence-control Δ alone against random sets (does ablating them damage this task generally?); the saved arithmetic specificity p as reference (zero 0.004, mean 0.007); the baseline per ordering |
 | Interpretation (as C2) | p ≥ 0.05: the copying-vs-arithmetic advantage is not specific relative to a format-matched task. p < 0.05: the effect is larger on in-context copying than on format-matched continuation, which is evidence of a task-dependent effect, not of an induction mechanism. Both are reported regardless |
-| Confounds | The baseline is close but not identical (91.3% vs 99.0%; −0.56 vs −0.38 nats). The pool is uneven: letters are 38 of 92, and months and month abbreviations are the same 12 windows in two spellings. Both tasks share the "." token and short-list structure. Induction-like heads might still help predict sequence order. The year-boundary windows are much harder than the rest |
+| Confounds | The baseline is close but not identical (91.3% vs 99.0%; −0.56 vs −0.38 nats). The pool is uneven: letters are 38 of 92, and months and month abbreviations are the same 12 windows in two spellings. Both tasks share the "." token and short-list structure. Induction-like heads might still help predict sequence order. See also Limitations below |
+
+### Limitations
+
+1. **92 examples, not 100.** Every approved ordering is used in full. Reaching 100 would need orderings excluded by decision 1, such as descending orderings.
+2. **Uneven pool.** Letters are 38 of 92 (19 capital, 19 lowercase), so letter sequences carry about 41% of the weight in the mean
+   sequence-control Δ. Months and month abbreviations are the same 12 windows in two spellings, so the 24 month examples are not independent
+   of each other. Number words in either case (18), Roman numerals (9) and ordinals (3) make up the rest.
+3. **Weak December→January wrap examples.** Wrapping is allowed for months and their abbreviations. The two windows whose answer crosses
+   the year boundary are Qwen's worst examples by far: `June July August September . October November December` → ` January` at −4.10 nats
+   and `Jun Jul Aug Sep . Oct Nov Dec` → ` Jan` at −4.43 nats, both wrong under teacher-forced exact match. No other example falls below
+   −2.5 nats. They are kept (no post-pilot filtering), but with their low baseline they can contribute a Δ unlike the rest, and Julia may
+   prefer to drop them in the frozen version.
+4. **Baseline gap.** 91.3% / −0.561 nats against copying's 99.0% / −0.382 nats: within the pre-set far-off rule, but not identical.
+5. **Runtime.** About 13.5–14 hours on this Mac (measured, Runtime below). The single run is costly to repeat here.
 
 ### What result would change our conclusion
 
@@ -137,11 +155,13 @@ TODO (Nick)
 
 ### Sanity checks (abort on failure; run before any sweep)
 
-1a. Copying baseline on the 200 examples (seed 0): exact match equals 0.990 exactly, and mean log-prob is within 1e-3 of −0.381766 (flagged above 1e-4).
-   Measured during the pilot and the smoke run: 0.990 and |dev| = 2.8e-8.
+Tolerance: abort above `SANITY_TOL` = 1e-4 (decision 4); there is no flag range.
+
+1a. Copying baseline on the 200 examples (seed 0): exact match equals 0.990 exactly, and mean log-prob is within 1e-4 of −0.381766.
+   Measured during the pilot and the smoke run: 0.990 and |dev| = 2.8e-8. Both ran under the earlier 1e-3 rule; 2.8e-8 also passes 1e-4.
 1b. Re-applying top 5 to the saved discovery Δ returns the saved zero and mean candidates.
 1c. (full run only) The held-out copying Δ of the 5 zero candidates (zero ablation) and of the 5 mean candidates (mean ablation) match the
-   saved per-head held-out Δ (abort above 1e-3, flag above 1e-4). The smoke run skips 1c, because it ablates no candidate head.
+   saved per-head held-out Δ within 1e-4. The smoke run skips 1c, because it ablates no candidate head.
 
 ### Smoke run
 
@@ -183,7 +203,7 @@ The camera-ready design said Qwen was excluded from C1/C2 on cost; that sentence
 
 1. `.venv/bin/python -m unittest discover -s tests`: all pass.
 2. SHA-256 of every file in `neurips/experiment_results/` identical before and after the run, apart from the one new file.
-3. Sanity checks 1a–1c pass, or are flagged in the result file's `config.sanity`.
+3. Sanity checks 1a–1c pass (the run stops otherwise); their deviations are recorded in the result file's `config.sanity`.
 4. The new file's `config` records the pinned revision, device `cpu`, dtype `float32`, the Git commit and the timings.
 
 ## 6. Execution checklist
@@ -192,5 +212,6 @@ The camera-ready design said Qwen was excluded from C1/C2 on cost; that sentence
 - [x] Generator `get_qwen_sequence_continuation_tasks` + tests (existing generators pinned by SHA-256)
 - [x] Unablated pilot (one attempt, not far off)
 - [x] Script `scripts/run_qwen_sequence_control.py` + tests; smoke run to a temp folder
-- [ ] Julia: decisions 2, 5, 6, 7. Nick: Prediction, What result would change our conclusion
+- [x] Sanity tolerance set to `SANITY_TOL` = 1e-4; zero primary, mean secondary (decisions 4, 5)
+- [ ] Julia: decisions 2, 6, 7. Nick: Prediction, What result would change our conclusion
 - [ ] Freeze this pre-spec (commit), then run the script once
