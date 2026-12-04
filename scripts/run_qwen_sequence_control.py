@@ -9,7 +9,8 @@ Qwen's tokenizer, which splits " 8" into " " + "8". This script uses
 get_qwen_sequence_continuation_tasks instead (92 examples, same template).
 
 Order of work:
-  1. Sanity checks, before any sweep (abort above 1e-3, flag above 1e-4):
+  1. Sanity checks, before any sweep (abort above SANITY_TOL = 1e-4, as in
+     the camera-ready scripts):
      a. the saved copying baseline (exact match 0.990, log-prob -0.381766);
      b. re-applying the selection rule (top-5 on the saved discovery deltas)
         returns the saved zero and mean candidates;
@@ -51,7 +52,7 @@ import transformers
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 
-from scripts.run_camera_ready_robustness import contrast_vs_random, head_key  # noqa: E402
+from scripts.run_camera_ready_robustness import SANITY_TOL, contrast_vs_random, head_key  # noqa: E402
 from scripts.run_neurips_experiments import (  # noqa: E402
     CONTROL_SAMPLING_SEED,
     INDUCTION_SEED,
@@ -72,8 +73,6 @@ RESULTS_DIR = REPO / "neurips" / "experiment_results"
 SAVED_FILE = RESULTS_DIR / "qwen2.5-1.5b-instruct_meanablation_results.json"
 DEFAULT_OUTPUT = RESULTS_DIR / "qwen2.5-1.5b-instruct_sequence_control.json"
 SEQUENCE_SEED = 0
-SANITY_FLAG_TOL = 1e-4
-SANITY_ABORT_TOL = 1e-3
 SMOKE_HEADS = [(0, 0), (27, 11)]
 SMOKE_N_EXAMPLES = 4
 SMOKE_TIMING_PASSES = 3
@@ -107,11 +106,8 @@ def parse_head_dict(d):
 def check(label, deviation, record):
     record[label] = deviation
     print(f"  sanity {label}: |dev| = {deviation:.2e}")
-    if deviation > SANITY_ABORT_TOL:
-        raise SystemExit(f"sanity check failed: {label} deviation {deviation} > {SANITY_ABORT_TOL}")
-    if deviation > SANITY_FLAG_TOL:
-        record.setdefault("flagged", []).append(label)
-        print(f"  WARNING: {label} deviation exceeds {SANITY_FLAG_TOL} (below abort tolerance)")
+    if deviation > SANITY_TOL:
+        raise SystemExit(f"sanity check failed: {label} deviation {deviation} > {SANITY_TOL}")
 
 
 def summarize_baseline(acc, lp, families):

@@ -81,6 +81,28 @@ class TestSelectionAndConfig(unittest.TestCase):
         self.assertEqual(sum(passes.values()), 2 + 1 + 12 + 2 + 674)
 
 
+class TestSanityTolerance(unittest.TestCase):
+    def test_uses_the_camera_ready_tolerance(self):
+        from scripts.run_camera_ready_robustness import SANITY_TOL
+        self.assertIs(script.SANITY_TOL, SANITY_TOL)
+        self.assertEqual(script.SANITY_TOL, 1e-4)
+
+    def test_passes_at_or_below_1e_4(self):
+        record = {}
+        script.check("a", 0.0, record)
+        script.check("b", 1e-4, record)
+        self.assertEqual(record, {"a": 0.0, "b": 1e-4})  # recorded, nothing flagged
+
+    def test_stops_above_1e_4(self):
+        for dev in (1.01e-4, 5e-4, 1e-3, 1.0):  # 1e-4 < dev <= 1e-3 used to be flagged, not stopped
+            with self.assertRaises(SystemExit):
+                script.check("x", dev, {})
+
+    def test_no_flag_tolerance_remains(self):
+        self.assertFalse(hasattr(script, "SANITY_FLAG_TOL"))
+        self.assertFalse(hasattr(script, "SANITY_ABORT_TOL"))
+
+
 class TestOutputGuards(unittest.TestCase):
     def test_refuses_an_existing_output(self):
         with tempfile.NamedTemporaryFile(suffix=".json") as f:
