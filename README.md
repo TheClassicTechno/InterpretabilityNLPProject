@@ -1,214 +1,146 @@
-# LLM NLP Interpretability Project
+# When Do Attention-Head Ablations Support Causal Claims?
 
-Code, saved results, and figures for the paper **"When Do Attention-Head
-Ablations Support Causal Claims? Projection-Level Confounds, Floor Effects,
-and Matched Controls"** (Juli Huang, Stanford University).
+**Projection-Level Confounds, Floor Effects, and Matched Controls**
+Juli Huang (Stanford University). *Interpretability as a Science* workshop, NeurIPS 2026.
 
-The project studies whether attention-head ablation in small language models
-supports the causal claims it is typically used to make (GPT-2 small, with
-replications on DistilGPT2 and Qwen2.5-1.5B-Instruct). It started as a
-straightforward "which heads matter" ablation study; auditing it turned up a
-real implementation bug and a floor-effect problem that made the original
-conclusions unsupported (see [What changed](#what-changed) below). It was
-then rebuilt around that finding.
+[Paper (PDF)](neurips/neurips_2026.pdf) · [Poster (PDF)](neurips/poster/poster.pdf) ·
+[Claim → evidence map](neurips/claim_evidence_map.md) ·
+[Reproducibility provenance](neurips/experiment_results/reproducibility_provenance.md)
 
-## What the paper shows
+Attention-head ablation is routinely used to claim that particular heads *cause* a behavior. This
+project tests when that inference holds, on GPT-2 small with replications on DistilGPT2 and
+Qwen2.5-1.5B-Instruct. It began as a "which heads matter" study. Auditing it turned up an
+implementation bug and a floor effect that made the original conclusions unsupported (see
+[Project history](#project-history)), and it was rebuilt around those findings.
 
-Working with GPT-2 small, on a controlled induction-style copying task, an
-off-target arithmetic control task, and a format-matched sequence-continuation
-control task:
+![Main figure: accuracy vs. log-probability, candidate heads vs. matched controls, and task specificity](neurips/figures/main_figure.png)
 
-1. **A naive attention-head ablation hook doesn't ablate a head.** A
-   forward hook registered on the whole attention module's output zeroes a
-   channel slice *after* the block's output projection has already linearly
-   mixed every head together. Fixing this (a pre-hook on the projection's
-   input) gives a per-head effect vector that is essentially uncorrelated
-   with the naive one (Pearson r=0.057) and shares zero of its top-5
-   "important" heads.
-2. **Binary accuracy loses information at a floor and near a ceiling.**
-   GPT-2 scores 0.0% on arithmetic, where accuracy cannot register further
-   degradation, and 99.5% on copying, where it can register a large drop but
-   may hide confidence changes that leave the predicted token unchanged.
-   Log-probability of the gold continuation stays graded in both regimes and
-   is what every causal claim below is based on.
-3. **With a discovery/held-out split and matched controls, five heads show a
-   held-out-replicated effect, but task specificity is not robust.** The
-   per-head effect ranking is stable across splits (Spearman rho=0.974 over
-   all 144 heads), and the top-5 heads' held-out effect (0.412 nats) exceeds
-   both 1,000-draw random-head and layer-matched control distributions
-   (Monte Carlo p=0.001 each), in the original partition and in all 20
-   random re-partitions. Task specificity is not established: the contrast
-   with arithmetic is inconclusive (p=0.078; p=0.274 in a pre-committed N=500
-   rerun), and against a format-matched sequence-continuation control it
-   disappears (p=0.567).
-4. **The replacement value changes which heads are selected.** Under
-   mean-ablation the five zero-selected GPT-2 heads have almost no held-out
-   effect (0.005 vs. 0.412 nats, post hoc), and reselection yields a disjoint
-   set that still beats both controls. A pre-specified resample-ablation
-   check agrees: under resample the same heads keep 0.020 nats (p=0.346
-   against random head sets). On indirect object identification,
-   zero-ablation shares only 2 of its top-5 heads with mean or resample
-   ablation.
+## News
 
-On DistilGPT2, the intervention-semantic and matched-control findings
-replicate and the arithmetic floor recurs; copying accuracy is lower (90.0%),
-so GPT-2's near-ceiling example does not replicate. Qwen2.5-1.5B-Instruct, a
-different architecture family, reproduces the projection confound (r=0.108,
-0/5 overlap) and the matched-control separation under both baselines.
+- **Nov 2026:** workshop poster (61 × 85 cm) added in `neurips/poster/`.
+- **Oct–Nov 2026:** camera-ready version. Added mean and resample ablation, the Qwen2.5 replication,
+  IOI, partition sensitivity, a format-matched control and exact floor intervals. Every number in
+  the paper is checked against saved results by `scripts/verify_paper_numbers.py`.
 
-`neurips/claim_evidence_map.md` lists, for every quantitative statement in
-the paper, the exact JSON field it was read from.
+## Findings
 
-## Environment
+Tasks: a controlled induction-style copying task, an off-target arithmetic control, and a
+format-matched sequence-continuation control.
 
-The reported runs used Python 3.9.6, PyTorch 2.8.0, transformers 4.57.3,
-NumPy 2.0.2, and Matplotlib 3.9.4 (pinned in `requirements.txt`):
+| # | Finding | Key evidence (GPT-2 small) |
+| :-- | :--- | :--- |
+| 1 | **A naive head-ablation hook doesn't ablate a head.** A forward hook on the attention module's output zeroes a channel slice *after* the output projection has mixed every head together. | Corrected (pre-projection) vs. naive per-head effects: Pearson r = 0.057, 0 of the top-5 heads shared |
+| 2 | **Binary accuracy hides effects at a floor and near a ceiling.** Log-probability of the gold continuation stays graded, and every causal claim below uses it. | Arithmetic 0.0% (floor), copying 99.5% (near ceiling) |
+| 3 | **Five heads show an effect that replicates on held-out data, but task specificity is not robust.** | Ranking stable across splits (Spearman ρ = 0.974, 144 heads). Top-5 held-out effect 0.412 nats beats 1,000-draw random and layer-matched controls (Monte Carlo p = 0.001 each), in the original split and in all 20 re-partitions. Specificity vs. arithmetic inconclusive (p = 0.078; p = 0.274 at N = 500); vs. the format-matched control it disappears (p = 0.567) |
+| 4 | **The replacement value changes which heads are selected.** | Under mean ablation the zero-selected heads keep 0.005 vs. 0.412 nats (post hoc), and reselection yields a disjoint set that still beats both controls. Under resample ablation (pre-specified) they keep 0.020 nats (p = 0.346 vs. random). On IOI, zero ablation shares only 2 of its top-5 heads with mean or resample ablation |
+
+**Replications.** On DistilGPT2 the intervention-semantics and matched-control findings replicate
+and the arithmetic floor recurs. Copying accuracy is lower there (90.0%), so GPT-2's near-ceiling
+example does not replicate. Qwen2.5-1.5B-Instruct, a different architecture family, reproduces the
+projection confound (r = 0.108, 0/5 overlap) and the matched-control separation under both
+baselines.
+
+## Quickstart
+
+The reported runs used Python 3.9.6, PyTorch 2.8.0, transformers 4.57.3, NumPy 2.0.2 and
+Matplotlib 3.9.4, pinned in `requirements.txt`.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+python3 -m venv .venv && source .venv/bin/activate
+python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+
+python -m unittest discover -s tests -v     # 36 tests, a few seconds, no model download
+python scripts/verify_paper_numbers.py      # check every number in the paper against saved results
 ```
 
-The experiments run on CPU or CUDA. The reported measurements used one
-10-core Apple M5 CPU with 24 GB unified memory and no GPU. No model weights
-or datasets are stored in this repository:
-GPT-2, DistilGPT2, and Qwen2.5-1.5B-Instruct are
-downloaded from Hugging Face on first use, and all tasks are generated in
-memory by `src/dataset.py` from the seeds recorded in each result file.
-Exact model revisions and weight hashes are in
-`neurips/experiment_results/reproducibility_provenance.md`.
+The tests check that the corrected pre-hook zeroes exactly one head's slice of the output-projection
+input and nothing else. They also check that removing the hook restores the output, that the naive
+hook changes logits while leaving that input untouched, and that the resample hook replaces only the
+target slice. Finally, they check the layer-matched controls, the Monte Carlo correction, the IOI
+prompts, the sequence-continuation control and the exact binomial intervals.
 
-## Verify the intervention and the statistics
+The experiments run on CPU or CUDA; the reported measurements used one 10-core Apple M5 CPU with
+24 GB of memory and no GPU. No weights or datasets are stored here. Models download from Hugging
+Face on first use, and every task is generated in memory by `src/dataset.py` from the seeds
+recorded in each result file. Exact model revisions and weight hashes are in the provenance file.
 
-```bash
-python -m unittest discover -s tests -v
-```
-
-All 36 tests should pass in a few seconds, with no model download. They
-check that the corrected pre-hook zeroes exactly one head's slice of the
-output-projection input and nothing else, that removing the hook restores
-the unablated output, that the naive hook changes the logits while leaving
-that input untouched, and that the layer-matched control and the
-finite-sample Monte Carlo correction are built correctly. The camera-ready
-tests also check that the resample hook replaces only the target head's
-slice, that resample sources share the target's token layout and split and
-are never the target itself, that the IOI prompts align, and that the
-sequence-continuation control matches the copying template without
-revealing its answer, and that the exact binomial interval matches its
-closed forms.
-
-## Reproduce each reported run
+## Reproducing the paper
 
 Primary GPT-2 run (199 s on the machine above):
 
 ```bash
-python scripts/run_neurips_experiments.py \
-  --model gpt2 \
+python scripts/run_neurips_experiments.py --model gpt2 \
   --output neurips/experiment_results/reproduced_gpt2_results.json \
-  --n-induction 200 \
-  --n-arithmetic 200 \
-  --arithmetic-max-operand 20
+  --n-induction 200 --n-arithmetic 200 --arithmetic-max-operand 20
 ```
 
-DistilGPT2 replication (58 s):
+<details>
+<summary><b>DistilGPT2 replication and the N = 500 GPT-2 check</b></summary>
 
 ```bash
-python scripts/run_neurips_experiments.py \
-  --model distilgpt2 \
+# DistilGPT2 (58 s)
+python scripts/run_neurips_experiments.py --model distilgpt2 \
   --output neurips/experiment_results/reproduced_distilgpt2_results.json \
-  --n-induction 200 \
-  --n-arithmetic 200 \
-  --arithmetic-max-operand 20
-```
+  --n-induction 200 --n-arithmetic 200 --arithmetic-max-operand 20
 
-Larger GPT-2 check, N=500 (429 s). This run is reported even though its
-task-specificity statistic is weaker than in the primary run:
-
-```bash
-python scripts/run_neurips_experiments.py \
-  --model gpt2 \
+# GPT-2 at N = 500 (429 s), reported even though its specificity statistic is weaker
+python scripts/run_neurips_experiments.py --model gpt2 \
   --output neurips/experiment_results/reproduced_gpt2_n500_results.json \
-  --n-induction 500 \
-  --n-arithmetic 500 \
-  --arithmetic-max-operand 30
+  --n-induction 500 --n-arithmetic 500 --arithmetic-max-operand 30
 ```
 
-### Analyses added for the camera-ready version
+</details>
 
-Each writes a separate file and refuses to overwrite an existing one, so pass
-`--output` (or `--out-dir`) to rerun next to the saved reference. Measured
-times and memory are in `neurips/experiment_results/reproducibility_provenance.md`.
+<details>
+<summary><b>Camera-ready analyses (mean/resample ablation, Qwen2.5, IOI, robustness, floor intervals)</b></summary>
 
-Mean-ablation robustness (paper Section 4.4, Table 2):
+Each script writes a new file and refuses to overwrite an existing one, so pass `--output` (or
+`--out-dir`). Measured times and memory are in the provenance file.
 
 ```bash
+# Mean-ablation robustness (Sec. 4.4, Table 2)
 python scripts/run_neurips_experiments.py --model gpt2 --ablation mean \
   --output neurips/experiment_results/reproduced_gpt2_meanablation_results.json
 python scripts/run_neurips_experiments.py --model distilgpt2 --ablation mean \
   --output neurips/experiment_results/reproduced_distilgpt2_meanablation_results.json
-python scripts/posthoc_mean_vs_zero.py   # post hoc; reads the saved per-head vectors
-```
+python scripts/posthoc_mean_vs_zero.py            # post hoc, reads saved per-head vectors
 
-Qwen2.5-1.5B-Instruct replication, zero and mean ablation (Appendix C; about
-3.3 CPU-hours and 9.0 GiB), and the post hoc arithmetic-format check (Section 4.2):
-
-```bash
+# Qwen2.5-1.5B-Instruct (App. C; ~3.3 CPU-hours, 9.0 GiB) and arithmetic-format check (Sec. 4.2)
 python scripts/run_neurips_experiments.py --model Qwen/Qwen2.5-1.5B-Instruct --ablation mean \
   --output neurips/experiment_results/reproduced_qwen2.5-1.5b-instruct_meanablation_results.json
 python scripts/diagnose_arithmetic_format.py \
   --output neurips/experiment_results/reproduced_arithmetic_format_diagnostic.json
-```
 
-Indirect object identification under zero, mean, and resample ablation
-(Section 4.5, Appendix D):
-
-```bash
+# IOI under zero, mean and resample ablation (Sec. 4.5, App. D)
 python scripts/run_ioi_ablation_methods.py --model gpt2 --out-dir /tmp/ioi_rerun
-```
 
-Partition sensitivity (C1) and the format-matched sequence-continuation
-control (C2), pre-specified in `neurips/camera_ready_design.md`
-(Section 4.3, Appendix E):
-
-```bash
+# Partition sensitivity (C1) and format-matched control (C2), pre-specified in
+# neurips/camera_ready_design.md (Sec. 4.3, App. E)
 python scripts/run_camera_ready_robustness.py --model gpt2 \
   --output neurips/experiment_results/reproduced_gpt2_camera_ready_robustness.json
 python scripts/run_camera_ready_robustness.py --model distilgpt2 \
   --output neurips/experiment_results/reproduced_distilgpt2_camera_ready_robustness.json
-```
 
-Resample ablation on the copying task (C3), pre-specified in the same design
-file (Section 4.4, Table 2; about 15 min for GPT-2 and 5 min for DistilGPT2):
-
-```bash
+# Resample ablation on copying (C3), pre-specified (Sec. 4.4; ~15 min GPT-2, ~5 min DistilGPT2)
 python scripts/run_resample_copying.py --model gpt2 \
   --output neurips/experiment_results/reproduced_gpt2_resample_copying.json
 python scripts/run_resample_copying.py --model distilgpt2 \
   --output neurips/experiment_results/reproduced_distilgpt2_resample_copying.json
-```
 
-Exact binomial intervals for the 0/200 arithmetic accuracy floors (post hoc,
-no forward passes; Section 4.2 and Tables 1, 3, 4):
-
-```bash
+# Exact binomial intervals for the 0/200 arithmetic floors (post hoc, no forward passes)
 python scripts/binomial_floor_intervals.py \
   --output neurips/experiment_results/reproduced_binomial_floor_intervals.json
 ```
 
-Check every value printed in the paper against the saved result files:
+</details>
 
-```bash
-python scripts/verify_paper_numbers.py
-```
+<details>
+<summary><b>Compare a rerun with the saved reference</b></summary>
 
-The saved reference outputs are `gpt2_results.json`,
-`distilgpt2_results.json`, and `gpt2_n500_results.json` in
-`neurips/experiment_results/`, each with an independent `verification_*.json`
-rerun. Seeds and resampling counts are fixed in the script and written to the
-output JSON. To compare a rerun with the saved result, ignoring only the
-timestamp and Git state:
+The saved references are `gpt2_results.json`, `distilgpt2_results.json` and `gpt2_n500_results.json`
+in `neurips/experiment_results/`, each with an independent `verification_*.json` rerun. Seeds and
+resampling counts are fixed in the script and written to the output. Ignoring only the timestamp and
+Git state:
 
 ```bash
 jq -S 'del(.config.timestamp_utc, .config.git_commit)' \
@@ -218,61 +150,61 @@ jq -S 'del(.config.timestamp_utc, .config.git_commit)' \
 diff -u /tmp/reference.json /tmp/reproduced.json
 ```
 
-The experiment is deterministic for the recorded software, model revision,
-and seeds. Note that the `config.git_commit` recorded in the saved results
-(`e2528cd`) predates the commit of the experiment code; see the provenance
-file for the SHA-256 of the exact code that produced them.
+The experiment is deterministic for the recorded software, model revision and seeds. The
+`config.git_commit` in the saved results (`e2528cd`) predates the commit of the experiment code; the
+provenance file gives the SHA-256 of the exact code that produced them.
 
-## Rebuild the figures
+</details>
 
-```bash
-python scripts/make_figures.py
+**Figures.** `python scripts/make_figures.py` reads `neurips/experiment_results/gpt2_results.json`
+and writes `neurips/figures/main_figure.png` and `rq0_naive_vs_correct.png`.
+`scripts/make_poster_figures.py` builds the poster figures.
+
+## Repository map
+
+```
+src/
+  ablation.py                 ValidatedHeadAblator (corrected pre-projection ablation: zero, mean, resample)
+                              + the naive post-projection hook, kept only for the RQ0 comparison
+  dataset.py, metrics.py,     task generation, teacher-forced exact match and log-probability,
+  controls.py                 bootstrap intervals, matched controls, Monte Carlo p-values
+  legacy_invalid_ablation.py  the original, invalid HeadAblator (history only)
+scripts/                      experiment pipeline, number verification, paper and poster figures
+tests/                        intervention-semantics and control checks (36 tests)
+neurips/
+  neurips_2026.tex/.pdf       camera-ready paper; checklist.tex, reviewer_responses.md
+  experiment_results/         saved results, verification reruns, provenance record
+  figures/, poster/           paper figures and the workshop poster
+  claim_evidence_map.md       every quantitative claim → the JSON field it comes from
+  camera_ready_design.md      pre-specified camera-ready analyses
+results/                      pre-audit exploratory runs (provenance only, not evidence)
+run_experiments.py, config.py, inspect_results.py, quick_test.py,
+src/{experiment,experiment_lite,baseline,analysis,visualization}.py   original exploratory pipeline
 ```
 
-This reads only `neurips/experiment_results/gpt2_results.json` and writes
-`neurips/figures/main_figure.png` and `neurips/figures/rq0_naive_vs_correct.png`.
+## Project history
 
-## What changed
+The project originally concluded, from GPT-2 scoring 0% on arithmetic and GSM8K, that "no single
+head is responsible" for reasoning and that this was "not a size issue." Both claims were
+unsupported: with baseline accuracy already at 0%, an ablation cannot make it worse, so a null result
+there is a floor effect, not evidence that no head matters. Auditing the ablation code also showed
+the original hook was ablating the wrong thing (Finding 1). The current `src/` code and
+`scripts/run_neurips_experiments.py` replace that analysis. The original 4–8-example task sets and
+substring-match accuracy (`SimpleDataset` in `src/dataset.py`, `get_model_accuracy` in
+`src/baseline.py`) are kept for reference only and support no claim in the paper.
 
-The project originally concluded, from GPT-2 scoring 0% on arithmetic and
-GSM8K, that "no single head is responsible" for reasoning and that this was
-"not a size issue" (GPT-2 vs. DistilGPT2 behaving the same way). Both claims
-were unsupported: with baseline accuracy already at 0%, an ablation cannot
-make it worse, so a null result there is a floor-effect artifact, not
-evidence that no head matters. On auditing the ablation code itself, the
-original hook also turned out to be ablating the wrong thing entirely (point
-1 above). The current `src/` code and `scripts/run_neurips_experiments.py`
-replace that analysis. The original hand-written 4-8-example task sets and
-substring-match accuracy check (`SimpleDataset` in `src/dataset.py`,
-`get_model_accuracy` in `src/baseline.py`) are kept only for reference and
-are not the basis for any claim in the paper.
+## Citation
 
-## Repository layout
-
-- `src/ablation.py` -- `ValidatedHeadAblator`, the corrected pre-projection
-  head ablation used for every reported effect, plus the naive
-  post-projection hook reproduced solely for the RQ0 comparison.
-- `src/dataset.py`, `src/metrics.py`, `src/controls.py` -- task generation,
-  teacher-forced exact match and log-probability, bootstrap intervals,
-  matched-control sampling, and Monte Carlo p-values.
-- `src/legacy_invalid_ablation.py` -- the original, invalid `HeadAblator`,
-  kept for history only.
-- `scripts/` -- the paper's experiment pipeline and figure generation.
-- `tests/` -- executable checks of the intervention semantics and controls.
-- `neurips/experiment_results/` -- saved result files, verification reruns,
-  and the reproducibility provenance record.
-- `neurips/figures/` -- the paper's figures.
-- `neurips/claim_evidence_map.md` -- claim-to-JSON-field map.
-- `results/` -- outputs from the original (pre-audit) exploratory runs;
-  kept for provenance, not used as evidence for any claim in the paper.
-- `run_experiments.py`, `config.py`, `inspect_results.py`, `quick_test.py`,
-  `src/experiment.py`, `src/experiment_lite.py`, `src/baseline.py`,
-  `src/analysis.py`, `src/visualization.py` -- the original exploratory
-  pipeline.
+```bibtex
+@inproceedings{huang2026headablations,
+  title     = {When Do Attention-Head Ablations Support Causal Claims? Projection-Level Confounds, Floor Effects, and Matched Controls},
+  author    = {Huang, Juli},
+  booktitle = {Interpretability as a Science Workshop at NeurIPS},
+  year      = {2026}
+}
+```
 
 ## Third-party assets
 
-The pretrained models are third-party assets under their own terms: GPT-2
-under the MIT License, and DistilGPT2 and Qwen2.5-1.5B-Instruct under the
-Apache License 2.0. Hugging
-Face `transformers` is used under the Apache License 2.0.
+GPT-2 is under the MIT License; DistilGPT2 and Qwen2.5-1.5B-Instruct are under Apache 2.0. Hugging
+Face `transformers` is used under Apache 2.0.
