@@ -1,0 +1,1928 @@
+{
+  "config": {
+    "model_name": "gpt2",
+    "device": "cpu",
+    "torch_version": "2.8.0",
+    "transformers_version": "4.57.3",
+    "git_commit": "1f3667eaf489f6118fc6f0e883aa1770aacfcc5f",
+    "timestamp_utc": "2026-11-26T10:17:01.993256+00:00",
+    "design": "NAACL/rebuttal/prespec_response_period.md (R1), pre-specified",
+    "ablation": "zero (pre-projection)",
+    "n_equal": 100,
+    "subsample_seed_base": 2000,
+    "n_subsamples": 100,
+    "control_sampling_seed": 42,
+    "n_control_draws": 1000,
+    "sanity_max_abs_dev_vs_saved": 0.0,
+    "wall_clock_seconds": 195.51
+  },
+  "candidates": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      7
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      11,
+      0
+    ],
+    [
+      0,
+      10
+    ]
+  ],
+  "copying_term": {
+    "n": 100,
+    "split": "saved held-out half (examples 100-199)",
+    "baseline_logprob": -0.8278588660806417
+  },
+  "tasks": {
+    "arithmetic": {
+      "full_n": {
+        "candidate_specificity": 0.13911508737504485,
+        "random_specificity_mean": 0.01065882153620571,
+        "random_specificity_p5": -0.13450877947360276,
+        "random_specificity_p95": 0.165270710325986,
+        "empirical_p_candidate_beats_random": 0.07792207792207792,
+        "n_control": 200,
+        "control_baseline_logprob": -7.44231669664383
+      },
+      "primary_subsample": {
+        "candidate_specificity": 0.12975568567216383,
+        "random_specificity_mean": 0.009808028422497209,
+        "random_specificity_p5": -0.13405259815752504,
+        "random_specificity_p95": 0.16482561033293602,
+        "empirical_p_candidate_beats_random": 0.08391608391608392,
+        "seed": 2000,
+        "control_baseline_logprob": -7.504029693603516
+      },
+      "sensitivity": {
+        "n_subsamples": 100,
+        "seeds": [
+          2000,
+          2099
+        ],
+        "specificity": {
+          "median": 0.13987833629548557,
+          "min": 0.10080816350877286,
+          "max": 0.18091555486619473
+        },
+        "p": {
+          "median": 0.07592407592407592,
+          "min": 0.04495504495504495,
+          "max": 0.12787212787212787
+        },
+        "n_p_le_0.05": 2
+      },
+      "subsamples": [
+        {
+          "candidate_specificity": 0.12975568567216383,
+          "random_specificity_mean": 0.009808028422497209,
+          "random_specificity_p5": -0.13405259815752504,
+          "random_specificity_p95": 0.16482561033293602,
+          "empirical_p_candidate_beats_random": 0.08391608391608392,
+          "seed": 2000,
+          "control_baseline_logprob": -7.504029693603516
+        },
+        {
+          "candidate_specificity": 0.11539901529252533,
+          "random_specificity_mean": 0.009543470007084309,
+          "random_specificity_p5": -0.12944683368578552,
+          "random_specificity_p95": 0.16497961440533399,
+          "empirical_p_candidate_beats_random": 0.1018981018981019,
+          "seed": 2001,
+          "control_baseline_logprob": -7.486883039474487
+        },
+        {
+          "candidate_specificity": 0.15572146879136567,
+          "random_specificity_mean": 0.0115127547589764,
+          "random_specificity_p5": -0.13290676089823245,
+          "random_specificity_p95": 0.16703092125505203,
+          "empirical_p_candidate_beats_random": 0.061938061938061936,
+          "seed": 2002,
+          "control_baseline_logprob": -7.404674854278564
+        },
+        {
+          "candidate_specificity": 0.14607045350968828,
+          "random_specificity_mean": 0.011672557146213947,
+          "random_specificity_p5": -0.13026791308298707,
+          "random_specificity_p95": 0.17178578897342084,
+          "empirical_p_candidate_beats_random": 0.07092907092907093,
+          "seed": 2003,
+          "control_baseline_logprob": -7.496283278465271
+        },
+        {
+          "candidate_specificity": 0.11436792264878753,
+          "random_specificity_mean": 0.008779354750774801,
+          "random_specificity_p5": -0.13582729873433708,
+          "random_specificity_p95": 0.16476897259950626,
+          "empirical_p_candidate_beats_random": 0.1018981018981019,
+          "seed": 2004,
+          "control_baseline_logprob": -7.429399890899658
+        },
+        {
+          "candidate_specificity": 0.13384109102189545,
+          "random_specificity_mean": 0.010509156173847616,
+          "random_specificity_p5": -0.13430423228293656,
+          "random_specificity_p95": 0.1672675520591438,
+          "empirical_p_candidate_beats_random": 0.08091908091908091,
+          "seed": 2005,
+          "control_baseline_logprob": -7.442220454216003
+        },
+        {
+          "candidate_specificity": 0.11814183698594571,
+          "random_specificity_mean": 0.008837851532123984,
+          "random_specificity_p5": -0.13337233860641717,
+          "random_specificity_p95": 0.16431551398485897,
+          "empirical_p_candidate_beats_random": 0.09090909090909091,
+          "seed": 2006,
+          "control_baseline_logprob": -7.43936963558197
+        },
+        {
+          "candidate_specificity": 0.10080816350877286,
+          "random_specificity_mean": 0.007349239250324667,
+          "random_specificity_p5": -0.13939814686104654,
+          "random_specificity_p95": 0.16132865297198282,
+          "empirical_p_candidate_beats_random": 0.12787212787212787,
+          "seed": 2007,
+          "control_baseline_logprob": -7.4620621967315675
+        },
+        {
+          "candidate_specificity": 0.13318604837358006,
+          "random_specificity_mean": 0.008959048247478901,
+          "random_specificity_p5": -0.13726386125236748,
+          "random_specificity_p95": 0.16547077765911816,
+          "empirical_p_candidate_beats_random": 0.07992007992007992,
+          "seed": 2008,
+          "control_baseline_logprob": -7.464233455657959
+        },
+        {
+          "candidate_specificity": 0.13869483743607997,
+          "random_specificity_mean": 0.011337857148312033,
+          "random_specificity_p5": -0.13205460036695002,
+          "random_specificity_p95": 0.1730670133382082,
+          "empirical_p_candidate_beats_random": 0.07692307692307693,
+          "seed": 2009,
+          "control_baseline_logprob": -7.450833654403686
+        },
+        {
+          "candidate_specificity": 0.14194075761735442,
+          "random_specificity_mean": 0.011414846686504781,
+          "random_specificity_p5": -0.13425207950621845,
+          "random_specificity_p95": 0.17107227242290965,
+          "empirical_p_candidate_beats_random": 0.07592407592407592,
+          "seed": 2010,
+          "control_baseline_logprob": -7.501943130493164
+        },
+        {
+          "candidate_specificity": 0.15526869569718843,
+          "random_specificity_mean": 0.011625558127544821,
+          "random_specificity_p5": -0.13004948580339548,
+          "random_specificity_p95": 0.17231753871515387,
+          "empirical_p_candidate_beats_random": 0.06293706293706294,
+          "seed": 2011,
+          "control_baseline_logprob": -7.453726458549499
+        },
+        {
+          "candidate_specificity": 0.15352531038224693,
+          "random_specificity_mean": 0.009422414224766194,
+          "random_specificity_p5": -0.13775570492818953,
+          "random_specificity_p95": 0.1664964481294153,
+          "empirical_p_candidate_beats_random": 0.06293706293706294,
+          "seed": 2012,
+          "control_baseline_logprob": -7.470892057418824
+        },
+        {
+          "candidate_specificity": 0.12937041459977622,
+          "random_specificity_mean": 0.009703574111126361,
+          "random_specificity_p5": -0.13806169926226136,
+          "random_specificity_p95": 0.16435062060803174,
+          "empirical_p_candidate_beats_random": 0.08491508491508491,
+          "seed": 2013,
+          "control_baseline_logprob": -7.447118787765503
+        },
+        {
+          "candidate_specificity": 0.1394832304567098,
+          "random_specificity_mean": 0.01070732972540706,
+          "random_specificity_p5": -0.13439786908179518,
+          "random_specificity_p95": 0.16665415483564133,
+          "empirical_p_candidate_beats_random": 0.07692307692307693,
+          "seed": 2014,
+          "control_baseline_logprob": -7.440605659484863
+        },
+        {
+          "candidate_specificity": 0.13061568246781824,
+          "random_specificity_mean": 0.01111341687502712,
+          "random_specificity_p5": -0.13060936820879576,
+          "random_specificity_p95": 0.16832432503327727,
+          "empirical_p_candidate_beats_random": 0.08191808191808192,
+          "seed": 2015,
+          "control_baseline_logprob": -7.465736441612243
+        },
+        {
+          "candidate_specificity": 0.15651285539567455,
+          "random_specificity_mean": 0.012207080385349692,
+          "random_specificity_p5": -0.13176895662248134,
+          "random_specificity_p95": 0.17605480282083152,
+          "empirical_p_candidate_beats_random": 0.06393606393606394,
+          "seed": 2016,
+          "control_baseline_logprob": -7.473514857292176
+        },
+        {
+          "candidate_specificity": 0.14031943117082118,
+          "random_specificity_mean": 0.009919081881664694,
+          "random_specificity_p5": -0.13336116427332162,
+          "random_specificity_p95": 0.1689342153429985,
+          "empirical_p_candidate_beats_random": 0.07592407592407592,
+          "seed": 2017,
+          "control_baseline_logprob": -7.408456177711487
+        },
+        {
+          "candidate_specificity": 0.14812223039567468,
+          "random_specificity_mean": 0.010613239438198507,
+          "random_specificity_p5": -0.13690714232027532,
+          "random_specificity_p95": 0.16358460905402877,
+          "empirical_p_candidate_beats_random": 0.06693306693306693,
+          "seed": 2018,
+          "control_baseline_logprob": -7.412611269950867
+        },
+        {
+          "candidate_specificity": 0.14706447778642168,
+          "random_specificity_mean": 0.010091158014439045,
+          "random_specificity_p5": -0.13470629312917584,
+          "random_specificity_p95": 0.16747114998623722,
+          "empirical_p_candidate_beats_random": 0.07092907092907093,
+          "seed": 2019,
+          "control_baseline_logprob": -7.491831822395325
+        },
+        {
+          "candidate_specificity": 0.15480076681077476,
+          "random_specificity_mean": 0.011450946038387717,
+          "random_specificity_p5": -0.1358519180446863,
+          "random_specificity_p95": 0.16991297791674723,
+          "empirical_p_candidate_beats_random": 0.06293706293706294,
+          "seed": 2020,
+          "control_baseline_logprob": -7.455041470527649
+        },
+        {
+          "candidate_specificity": 0.13651404272019857,
+          "random_specificity_mean": 0.010850082071445883,
+          "random_specificity_p5": -0.1338693879492581,
+          "random_specificity_p95": 0.16702988096326574,
+          "empirical_p_candidate_beats_random": 0.07892107892107893,
+          "seed": 2021,
+          "control_baseline_logprob": -7.449646944999695
+        },
+        {
+          "candidate_specificity": 0.14183439718186858,
+          "random_specificity_mean": 0.012246720346592369,
+          "random_specificity_p5": -0.12999526237249373,
+          "random_specificity_p95": 0.1739690307192503,
+          "empirical_p_candidate_beats_random": 0.07492507492507493,
+          "seed": 2022,
+          "control_baseline_logprob": -7.435555348396301
+        },
+        {
+          "candidate_specificity": 0.14091949544847004,
+          "random_specificity_mean": 0.010451423063419759,
+          "random_specificity_p5": -0.13457384807616474,
+          "random_specificity_p95": 0.16430584982708094,
+          "empirical_p_candidate_beats_random": 0.07392607392607392,
+          "seed": 2023,
+          "control_baseline_logprob": -7.411573309898376
+        },
+        {
+          "candidate_specificity": 0.16090046487748616,
+          "random_specificity_mean": 0.012137613164089619,
+          "random_specificity_p5": -0.1286196067355573,
+          "random_specificity_p95": 0.16731407735794784,
+          "empirical_p_candidate_beats_random": 0.058941058941058944,
+          "seed": 2024,
+          "control_baseline_logprob": -7.336157989501953
+        },
+        {
+          "candidate_specificity": 0.1325448893159627,
+          "random_specificity_mean": 0.010687286036632954,
+          "random_specificity_p5": -0.1333497537858784,
+          "random_specificity_p95": 0.16841690226718783,
+          "empirical_p_candidate_beats_random": 0.08191808191808192,
+          "seed": 2025,
+          "control_baseline_logprob": -7.469235472679138
+        },
+        {
+          "candidate_specificity": 0.13690220342576492,
+          "random_specificity_mean": 0.011063256295345724,
+          "random_specificity_p5": -0.13118985314555465,
+          "random_specificity_p95": 0.1641516875945031,
+          "empirical_p_candidate_beats_random": 0.07892107892107893,
+          "seed": 2026,
+          "control_baseline_logprob": -7.410025548934937
+        },
+        {
+          "candidate_specificity": 0.1505704010576009,
+          "random_specificity_mean": 0.011471066339634359,
+          "random_specificity_p5": -0.13353215395957233,
+          "random_specificity_p95": 0.16876978933066122,
+          "empirical_p_candidate_beats_random": 0.06393606393606394,
+          "seed": 2027,
+          "control_baseline_logprob": -7.3814551591873165
+        },
+        {
+          "candidate_specificity": 0.11655478273332115,
+          "random_specificity_mean": 0.009634333190105855,
+          "random_specificity_p5": -0.13481177777573464,
+          "random_specificity_p95": 0.16566784755513073,
+          "empirical_p_candidate_beats_random": 0.0999000999000999,
+          "seed": 2028,
+          "control_baseline_logprob": -7.488563914299011
+        },
+        {
+          "candidate_specificity": 0.13697201238572593,
+          "random_specificity_mean": 0.011477540708683431,
+          "random_specificity_p5": -0.13081909398324787,
+          "random_specificity_p95": 0.17145113896578543,
+          "empirical_p_candidate_beats_random": 0.07692307692307693,
+          "seed": 2029,
+          "control_baseline_logprob": -7.468886733055115
+        },
+        {
+          "candidate_specificity": 0.13034059606492515,
+          "random_specificity_mean": 0.010451793288372457,
+          "random_specificity_p5": -0.12899622911177575,
+          "random_specificity_p95": 0.1657673633292317,
+          "empirical_p_candidate_beats_random": 0.08391608391608392,
+          "seed": 2030,
+          "control_baseline_logprob": -7.396701455116272
+        },
+        {
+          "candidate_specificity": 0.1311780031770467,
+          "random_specificity_mean": 0.009807196513317525,
+          "random_specificity_p5": -0.13245599806383251,
+          "random_specificity_p95": 0.16405160815045233,
+          "empirical_p_candidate_beats_random": 0.08091908091908091,
+          "seed": 2031,
+          "control_baseline_logprob": -7.426473937034607
+        },
+        {
+          "candidate_specificity": 0.13568424306809895,
+          "random_specificity_mean": 0.010452107124470172,
+          "random_specificity_p5": -0.13223340945467352,
+          "random_specificity_p95": 0.16774429739341123,
+          "empirical_p_candidate_beats_random": 0.07992007992007992,
+          "seed": 2032,
+          "control_baseline_logprob": -7.4533860921859745
+        },
+        {
+          "candidate_specificity": 0.11447043691575531,
+          "random_specificity_mean": 0.009593239753864707,
+          "random_specificity_p5": -0.13549937513396143,
+          "random_specificity_p95": 0.17028145984932777,
+          "empirical_p_candidate_beats_random": 0.1068931068931069,
+          "seed": 2033,
+          "control_baseline_logprob": -7.45797945022583
+        },
+        {
+          "candidate_specificity": 0.14383495889604087,
+          "random_specificity_mean": 0.011174593662403526,
+          "random_specificity_p5": -0.13443965887874365,
+          "random_specificity_p95": 0.16654513976722943,
+          "empirical_p_candidate_beats_random": 0.07092907092907093,
+          "seed": 2034,
+          "control_baseline_logprob": -7.4344591665267945
+        },
+        {
+          "candidate_specificity": 0.13982339273393157,
+          "random_specificity_mean": 0.012079109565876423,
+          "random_specificity_p5": -0.13082229979559779,
+          "random_specificity_p95": 0.17067637827172874,
+          "empirical_p_candidate_beats_random": 0.07492507492507493,
+          "seed": 2035,
+          "control_baseline_logprob": -7.460779747962952
+        },
+        {
+          "candidate_specificity": 0.15148262964189058,
+          "random_specificity_mean": 0.010893436178348958,
+          "random_specificity_p5": -0.13608078570216894,
+          "random_specificity_p95": 0.17123021591603757,
+          "empirical_p_candidate_beats_random": 0.06593406593406594,
+          "seed": 2036,
+          "control_baseline_logprob": -7.51848650932312
+        },
+        {
+          "candidate_specificity": 0.15601404558122156,
+          "random_specificity_mean": 0.011614874380253251,
+          "random_specificity_p5": -0.12960326611921189,
+          "random_specificity_p95": 0.16660229113772496,
+          "empirical_p_candidate_beats_random": 0.06493506493506493,
+          "seed": 2037,
+          "control_baseline_logprob": -7.435416116714477
+        },
+        {
+          "candidate_specificity": 0.13444789396226403,
+          "random_specificity_mean": 0.008415187856815755,
+          "random_specificity_p5": -0.13785989524871112,
+          "random_specificity_p95": 0.1623852573543787,
+          "empirical_p_candidate_beats_random": 0.07992007992007992,
+          "seed": 2038,
+          "control_baseline_logprob": -7.401199822425842
+        },
+        {
+          "candidate_specificity": 0.12621648202836516,
+          "random_specificity_mean": 0.010394044310711325,
+          "random_specificity_p5": -0.13238459143824874,
+          "random_specificity_p95": 0.16857867329195136,
+          "empirical_p_candidate_beats_random": 0.08691308691308691,
+          "seed": 2039,
+          "control_baseline_logprob": -7.384016318321228
+        },
+        {
+          "candidate_specificity": 0.13898362432420247,
+          "random_specificity_mean": 0.011516834479473529,
+          "random_specificity_p5": -0.1295567164611071,
+          "random_specificity_p95": 0.16968795558065178,
+          "empirical_p_candidate_beats_random": 0.07692307692307693,
+          "seed": 2040,
+          "control_baseline_logprob": -7.443473153114319
+        },
+        {
+          "candidate_specificity": 0.1304617880433797,
+          "random_specificity_mean": 0.00904594405474514,
+          "random_specificity_p5": -0.137576588819921,
+          "random_specificity_p95": 0.16442838178053498,
+          "empirical_p_candidate_beats_random": 0.08291708291708291,
+          "seed": 2041,
+          "control_baseline_logprob": -7.461803216934204
+        },
+        {
+          "candidate_specificity": 0.1277048729509116,
+          "random_specificity_mean": 0.010622064824245872,
+          "random_specificity_p5": -0.1305658930491656,
+          "random_specificity_p95": 0.16330201066210842,
+          "empirical_p_candidate_beats_random": 0.08391608391608392,
+          "seed": 2042,
+          "control_baseline_logprob": -7.3580284547805785
+        },
+        {
+          "candidate_specificity": 0.13247331033647064,
+          "random_specificity_mean": 0.010462647280834615,
+          "random_specificity_p5": -0.13234840547591448,
+          "random_specificity_p95": 0.16994215222671627,
+          "empirical_p_candidate_beats_random": 0.08291708291708291,
+          "seed": 2043,
+          "control_baseline_logprob": -7.38729772567749
+        },
+        {
+          "candidate_specificity": 0.14430807195603856,
+          "random_specificity_mean": 0.011606389732502404,
+          "random_specificity_p5": -0.13225499159358445,
+          "random_specificity_p95": 0.16897169388011093,
+          "empirical_p_candidate_beats_random": 0.07192807192807193,
+          "seed": 2044,
+          "control_baseline_logprob": -7.4380217552185055
+        },
+        {
+          "candidate_specificity": 0.12519439016282563,
+          "random_specificity_mean": 0.009009977587841451,
+          "random_specificity_p5": -0.13757571119144557,
+          "random_specificity_p95": 0.16839594646468756,
+          "empirical_p_candidate_beats_random": 0.08791208791208792,
+          "seed": 2045,
+          "control_baseline_logprob": -7.432768712043762
+        },
+        {
+          "candidate_specificity": 0.11716900716722006,
+          "random_specificity_mean": 0.010738047964237631,
+          "random_specificity_p5": -0.13044278639853002,
+          "random_specificity_p95": 0.17180383148342362,
+          "empirical_p_candidate_beats_random": 0.0989010989010989,
+          "seed": 2046,
+          "control_baseline_logprob": -7.478822779655457
+        },
+        {
+          "candidate_specificity": 0.16738209711015228,
+          "random_specificity_mean": 0.01385096618475765,
+          "random_specificity_p5": -0.129191699905321,
+          "random_specificity_p95": 0.1722531775198875,
+          "empirical_p_candidate_beats_random": 0.054945054945054944,
+          "seed": 2047,
+          "control_baseline_logprob": -7.410021681785583
+        },
+        {
+          "candidate_specificity": 0.1638319243043661,
+          "random_specificity_mean": 0.012468507539890705,
+          "random_specificity_p5": -0.13378009173423053,
+          "random_specificity_p95": 0.1726159644886851,
+          "empirical_p_candidate_beats_random": 0.055944055944055944,
+          "seed": 2048,
+          "control_baseline_logprob": -7.40378258228302
+        },
+        {
+          "candidate_specificity": 0.12857479368150226,
+          "random_specificity_mean": 0.009717957781933247,
+          "random_specificity_p5": -0.13505368334352968,
+          "random_specificity_p95": 0.16674709552079434,
+          "empirical_p_candidate_beats_random": 0.08591408591408592,
+          "seed": 2049,
+          "control_baseline_logprob": -7.394626550674438
+        },
+        {
+          "candidate_specificity": 0.16691526590287684,
+          "random_specificity_mean": 0.012527921221874655,
+          "random_specificity_p5": -0.13352724004685879,
+          "random_specificity_p95": 0.17400965840965507,
+          "empirical_p_candidate_beats_random": 0.053946053946053944,
+          "seed": 2050,
+          "control_baseline_logprob": -7.401660346984864
+        },
+        {
+          "candidate_specificity": 0.13993327985703957,
+          "random_specificity_mean": 0.011143408060215415,
+          "random_specificity_p5": -0.13485249818265438,
+          "random_specificity_p95": 0.1652077163174748,
+          "empirical_p_candidate_beats_random": 0.07592407592407592,
+          "seed": 2051,
+          "control_baseline_logprob": -7.415956916809082
+        },
+        {
+          "candidate_specificity": 0.13467692647874357,
+          "random_specificity_mean": 0.010185804658077658,
+          "random_specificity_p5": -0.13570112450644373,
+          "random_specificity_p95": 0.16509029059559108,
+          "empirical_p_candidate_beats_random": 0.08191808191808192,
+          "seed": 2052,
+          "control_baseline_logprob": -7.415638027191162
+        },
+        {
+          "candidate_specificity": 0.1505295103639363,
+          "random_specificity_mean": 0.011287734223507343,
+          "random_specificity_p5": -0.13187957856543361,
+          "random_specificity_p95": 0.1694657525673508,
+          "empirical_p_candidate_beats_random": 0.06693306693306693,
+          "seed": 2053,
+          "control_baseline_logprob": -7.519153780937195
+        },
+        {
+          "candidate_specificity": 0.133670758113265,
+          "random_specificity_mean": 0.01148473865046352,
+          "random_specificity_p5": -0.12940262211598458,
+          "random_specificity_p95": 0.16965441377460946,
+          "empirical_p_candidate_beats_random": 0.08091908091908091,
+          "seed": 2054,
+          "control_baseline_logprob": -7.404319710731507
+        },
+        {
+          "candidate_specificity": 0.15776034723222254,
+          "random_specificity_mean": 0.012089802233837543,
+          "random_specificity_p5": -0.1332567957267165,
+          "random_specificity_p95": 0.17083835470452902,
+          "empirical_p_candidate_beats_random": 0.06293706293706294,
+          "seed": 2055,
+          "control_baseline_logprob": -7.337033891677857
+        },
+        {
+          "candidate_specificity": 0.13711345754563797,
+          "random_specificity_mean": 0.00945912146487087,
+          "random_specificity_p5": -0.13468059074431657,
+          "random_specificity_p95": 0.16389726436883206,
+          "empirical_p_candidate_beats_random": 0.07992007992007992,
+          "seed": 2056,
+          "control_baseline_logprob": -7.383714761734009
+        },
+        {
+          "candidate_specificity": 0.1524595326036215,
+          "random_specificity_mean": 0.010338202250622213,
+          "random_specificity_p5": -0.1373010251812637,
+          "random_specificity_p95": 0.16769167550280686,
+          "empirical_p_candidate_beats_random": 0.06293706293706294,
+          "seed": 2057,
+          "control_baseline_logprob": -7.419777054786682
+        },
+        {
+          "candidate_specificity": 0.1430628403276205,
+          "random_specificity_mean": 0.010021610633991658,
+          "random_specificity_p5": -0.1371726444289088,
+          "random_specificity_p95": 0.16521299110054966,
+          "empirical_p_candidate_beats_random": 0.07092907092907093,
+          "seed": 2058,
+          "control_baseline_logprob": -7.47106593132019
+        },
+        {
+          "candidate_specificity": 0.14126370988786224,
+          "random_specificity_mean": 0.010166471780918538,
+          "random_specificity_p5": -0.1353663296930492,
+          "random_specificity_p95": 0.16704262498170125,
+          "empirical_p_candidate_beats_random": 0.07492507492507493,
+          "seed": 2059,
+          "control_baseline_logprob": -7.4262716627120975
+        },
+        {
+          "candidate_specificity": 0.11247436510026448,
+          "random_specificity_mean": 0.009051781659267842,
+          "random_specificity_p5": -0.13733728114143015,
+          "random_specificity_p95": 0.16751715016588561,
+          "empirical_p_candidate_beats_random": 0.10789210789210789,
+          "seed": 2060,
+          "control_baseline_logprob": -7.538714723587036
+        },
+        {
+          "candidate_specificity": 0.13411324392259122,
+          "random_specificity_mean": 0.008970958275936544,
+          "random_specificity_p5": -0.13609052910991012,
+          "random_specificity_p95": 0.1654960551150143,
+          "empirical_p_candidate_beats_random": 0.07692307692307693,
+          "seed": 2061,
+          "control_baseline_logprob": -7.515266318321228
+        },
+        {
+          "candidate_specificity": 0.10336323915421969,
+          "random_specificity_mean": 0.00925964546980709,
+          "random_specificity_p5": -0.13355276197604835,
+          "random_specificity_p95": 0.16340289506539699,
+          "empirical_p_candidate_beats_random": 0.1258741258741259,
+          "seed": 2062,
+          "control_baseline_logprob": -7.439326605796814
+        },
+        {
+          "candidate_specificity": 0.14845583425462244,
+          "random_specificity_mean": 0.011411912012241782,
+          "random_specificity_p5": -0.13391870982199908,
+          "random_specificity_p95": 0.1706327703796327,
+          "empirical_p_candidate_beats_random": 0.06993006993006994,
+          "seed": 2063,
+          "control_baseline_logprob": -7.4887819528579715
+        },
+        {
+          "candidate_specificity": 0.12218980489671233,
+          "random_specificity_mean": 0.010691266895435751,
+          "random_specificity_p5": -0.13167770140245555,
+          "random_specificity_p95": 0.17174131188765163,
+          "empirical_p_candidate_beats_random": 0.09090909090909091,
+          "seed": 2064,
+          "control_baseline_logprob": -7.431200017929077
+        },
+        {
+          "candidate_specificity": 0.12197663770616046,
+          "random_specificity_mean": 0.009117149385593831,
+          "random_specificity_p5": -0.1356197412788868,
+          "random_specificity_p95": 0.16267903922200197,
+          "empirical_p_candidate_beats_random": 0.08891108891108891,
+          "seed": 2065,
+          "control_baseline_logprob": -7.497073173522949
+        },
+        {
+          "candidate_specificity": 0.12956542859971526,
+          "random_specificity_mean": 0.010770055448673668,
+          "random_specificity_p5": -0.13593539044409989,
+          "random_specificity_p95": 0.1671918861351907,
+          "empirical_p_candidate_beats_random": 0.08491508491508491,
+          "seed": 2066,
+          "control_baseline_logprob": -7.465740108489991
+        },
+        {
+          "candidate_specificity": 0.16668106637895108,
+          "random_specificity_mean": 0.010389790520809595,
+          "random_specificity_p5": -0.13509583355486388,
+          "random_specificity_p95": 0.16410199275612827,
+          "empirical_p_candidate_beats_random": 0.04995004995004995,
+          "seed": 2067,
+          "control_baseline_logprob": -7.345059962272644
+        },
+        {
+          "candidate_specificity": 0.15713800321519367,
+          "random_specificity_mean": 0.012104661861561238,
+          "random_specificity_p5": -0.1289653014115989,
+          "random_specificity_p95": 0.17380804952904583,
+          "empirical_p_candidate_beats_random": 0.061938061938061936,
+          "seed": 2068,
+          "control_baseline_logprob": -7.354810190200806
+        },
+        {
+          "candidate_specificity": 0.15184173475205892,
+          "random_specificity_mean": 0.012201498933933675,
+          "random_specificity_p5": -0.13098121363222598,
+          "random_specificity_p95": 0.1719647207573056,
+          "empirical_p_candidate_beats_random": 0.06493506493506493,
+          "seed": 2069,
+          "control_baseline_logprob": -7.53177882194519
+        },
+        {
+          "candidate_specificity": 0.13855533872544773,
+          "random_specificity_mean": 0.011175029952190819,
+          "random_specificity_p5": -0.12906095277816054,
+          "random_specificity_p95": 0.1640199783489106,
+          "empirical_p_candidate_beats_random": 0.07692307692307693,
+          "seed": 2070,
+          "control_baseline_logprob": -7.37369487285614
+        },
+        {
+          "candidate_specificity": 0.1511755722612143,
+          "random_specificity_mean": 0.012762856562756003,
+          "random_specificity_p5": -0.12861478292047973,
+          "random_specificity_p95": 0.17469705718606707,
+          "empirical_p_candidate_beats_random": 0.06793206793206794,
+          "seed": 2071,
+          "control_baseline_logprob": -7.4518008089065555
+        },
+        {
+          "candidate_specificity": 0.14419649492204184,
+          "random_specificity_mean": 0.010497789331577717,
+          "random_specificity_p5": -0.13502306882441048,
+          "random_specificity_p95": 0.16535425073653456,
+          "empirical_p_candidate_beats_random": 0.06793206793206794,
+          "seed": 2072,
+          "control_baseline_logprob": -7.410796461105346
+        },
+        {
+          "candidate_specificity": 0.1472606695741414,
+          "random_specificity_mean": 0.01283915778269619,
+          "random_specificity_p5": -0.12570988166667518,
+          "random_specificity_p95": 0.17233363434895863,
+          "empirical_p_candidate_beats_random": 0.06993006993006994,
+          "seed": 2073,
+          "control_baseline_logprob": -7.345491552352906
+        },
+        {
+          "candidate_specificity": 0.1413326414674519,
+          "random_specificity_mean": 0.010792851255558431,
+          "random_specificity_p5": -0.1306140176795423,
+          "random_specificity_p95": 0.1668041712120175,
+          "empirical_p_candidate_beats_random": 0.07492507492507493,
+          "seed": 2074,
+          "control_baseline_logprob": -7.386368498802185
+        },
+        {
+          "candidate_specificity": 0.15325763307511808,
+          "random_specificity_mean": 0.01229481438269466,
+          "random_specificity_p5": -0.13159028128907085,
+          "random_specificity_p95": 0.17098897579759356,
+          "empirical_p_candidate_beats_random": 0.06293706293706294,
+          "seed": 2075,
+          "control_baseline_logprob": -7.41737744808197
+        },
+        {
+          "candidate_specificity": 0.14939722333848476,
+          "random_specificity_mean": 0.011438883058689535,
+          "random_specificity_p5": -0.13175118922963738,
+          "random_specificity_p95": 0.16776373684257265,
+          "empirical_p_candidate_beats_random": 0.06693306693306693,
+          "seed": 2076,
+          "control_baseline_logprob": -7.3684460020065305
+        },
+        {
+          "candidate_specificity": 0.16016353784501552,
+          "random_specificity_mean": 0.00898173635687679,
+          "random_specificity_p5": -0.13922697053849697,
+          "random_specificity_p95": 0.16492136489897966,
+          "empirical_p_candidate_beats_random": 0.056943056943056944,
+          "seed": 2077,
+          "control_baseline_logprob": -7.466613211631775
+        },
+        {
+          "candidate_specificity": 0.1358772533982992,
+          "random_specificity_mean": 0.011220573030613362,
+          "random_specificity_p5": -0.13289312476441265,
+          "random_specificity_p95": 0.16950263549238442,
+          "empirical_p_candidate_beats_random": 0.08191808191808192,
+          "seed": 2078,
+          "control_baseline_logprob": -7.43420717716217
+        },
+        {
+          "candidate_specificity": 0.1284813402742147,
+          "random_specificity_mean": 0.009430830196522176,
+          "random_specificity_p5": -0.13257863547876475,
+          "random_specificity_p95": 0.16308404609262944,
+          "empirical_p_candidate_beats_random": 0.08191808191808192,
+          "seed": 2079,
+          "control_baseline_logprob": -7.402124228477478
+        },
+        {
+          "candidate_specificity": 0.13770717702805996,
+          "random_specificity_mean": 0.0099401392089352,
+          "random_specificity_p5": -0.1334419461019337,
+          "random_specificity_p95": 0.16272807880938053,
+          "empirical_p_candidate_beats_random": 0.07592407592407592,
+          "seed": 2080,
+          "control_baseline_logprob": -7.407188186645508
+        },
+        {
+          "candidate_specificity": 0.1519415758699178,
+          "random_specificity_mean": 0.010962695008419454,
+          "random_specificity_p5": -0.1333930744320154,
+          "random_specificity_p95": 0.16973889573067422,
+          "empirical_p_candidate_beats_random": 0.06493506493506493,
+          "seed": 2081,
+          "control_baseline_logprob": -7.432999320030213
+        },
+        {
+          "candidate_specificity": 0.14793663965165615,
+          "random_specificity_mean": 0.013185261277340352,
+          "random_specificity_p5": -0.12918096378222108,
+          "random_specificity_p95": 0.17424377722069623,
+          "empirical_p_candidate_beats_random": 0.07292707292707293,
+          "seed": 2082,
+          "control_baseline_logprob": -7.497792100906372
+        },
+        {
+          "candidate_specificity": 0.13157503210008137,
+          "random_specificity_mean": 0.00941431675066799,
+          "random_specificity_p5": -0.13726356241628526,
+          "random_specificity_p95": 0.1694813786394894,
+          "empirical_p_candidate_beats_random": 0.07992007992007992,
+          "seed": 2083,
+          "control_baseline_logprob": -7.500793442726136
+        },
+        {
+          "candidate_specificity": 0.18091555486619473,
+          "random_specificity_mean": 0.014028111144207418,
+          "random_specificity_p5": -0.1295893094561994,
+          "random_specificity_p95": 0.17383085496053097,
+          "empirical_p_candidate_beats_random": 0.04495504495504495,
+          "seed": 2084,
+          "control_baseline_logprob": -7.439738783836365
+        },
+        {
+          "candidate_specificity": 0.1456926077455281,
+          "random_specificity_mean": 0.011802972655437886,
+          "random_specificity_p5": -0.1336673222154379,
+          "random_specificity_p95": 0.17046959174647927,
+          "empirical_p_candidate_beats_random": 0.07292707292707293,
+          "seed": 2085,
+          "control_baseline_logprob": -7.418254709243774
+        },
+        {
+          "candidate_specificity": 0.16000672231614593,
+          "random_specificity_mean": 0.010793852442882954,
+          "random_specificity_p5": -0.13592307358682154,
+          "random_specificity_p95": 0.16744930838197464,
+          "empirical_p_candidate_beats_random": 0.060939060939060936,
+          "seed": 2086,
+          "control_baseline_logprob": -7.392118334770203
+        },
+        {
+          "candidate_specificity": 0.1412323731034994,
+          "random_specificity_mean": 0.011056495199345052,
+          "random_specificity_p5": -0.13502922859042882,
+          "random_specificity_p95": 0.17070136238485564,
+          "empirical_p_candidate_beats_random": 0.07492507492507493,
+          "seed": 2087,
+          "control_baseline_logprob": -7.449208202362061
+        },
+        {
+          "candidate_specificity": 0.15959368883073333,
+          "random_specificity_mean": 0.011033391339443626,
+          "random_specificity_p5": -0.13564389020502568,
+          "random_specificity_p95": 0.1708352889709174,
+          "empirical_p_candidate_beats_random": 0.06293706293706294,
+          "seed": 2088,
+          "control_baseline_logprob": -7.4970267963409425
+        },
+        {
+          "candidate_specificity": 0.1288745363801717,
+          "random_specificity_mean": 0.010965322437427935,
+          "random_specificity_p5": -0.13428287443891165,
+          "random_specificity_p95": 0.17242198027893896,
+          "empirical_p_candidate_beats_random": 0.08691308691308691,
+          "seed": 2089,
+          "control_baseline_logprob": -7.443499865531922
+        },
+        {
+          "candidate_specificity": 0.1624901913255453,
+          "random_specificity_mean": 0.011744040105007588,
+          "random_specificity_p5": -0.13664036041796204,
+          "random_specificity_p95": 0.171413301114738,
+          "empirical_p_candidate_beats_random": 0.059940059940059943,
+          "seed": 2090,
+          "control_baseline_logprob": -7.429870047569275
+        },
+        {
+          "candidate_specificity": 0.13903022943437104,
+          "random_specificity_mean": 0.010666889254711568,
+          "random_specificity_p5": -0.13223902370035645,
+          "random_specificity_p95": 0.16631662377193554,
+          "empirical_p_candidate_beats_random": 0.07392607392607392,
+          "seed": 2091,
+          "control_baseline_logprob": -7.465988941192627
+        },
+        {
+          "candidate_specificity": 0.16402616487443444,
+          "random_specificity_mean": 0.012876164082668723,
+          "random_specificity_p5": -0.1311426923599094,
+          "random_specificity_p95": 0.17325449431836604,
+          "empirical_p_candidate_beats_random": 0.058941058941058944,
+          "seed": 2092,
+          "control_baseline_logprob": -7.440707011222839
+        },
+        {
+          "candidate_specificity": 0.1280913456529379,
+          "random_specificity_mean": 0.011540375283382831,
+          "random_specificity_p5": -0.13087721040584144,
+          "random_specificity_p95": 0.17087740218266845,
+          "empirical_p_candidate_beats_random": 0.0899100899100899,
+          "seed": 2093,
+          "control_baseline_logprob": -7.482971005439758
+        },
+        {
+          "candidate_specificity": 0.16218788133561612,
+          "random_specificity_mean": 0.01153101776518673,
+          "random_specificity_p5": -0.1323177930124104,
+          "random_specificity_p95": 0.17035007437318553,
+          "empirical_p_candidate_beats_random": 0.060939060939060936,
+          "seed": 2094,
+          "control_baseline_logprob": -7.420544457435608
+        },
+        {
+          "candidate_specificity": 0.13284885488450532,
+          "random_specificity_mean": 0.009793709591053428,
+          "random_specificity_p5": -0.1369984089523554,
+          "random_specificity_p95": 0.1682319546900689,
+          "empirical_p_candidate_beats_random": 0.07892107892107893,
+          "seed": 2095,
+          "control_baseline_logprob": -7.470943684577942
+        },
+        {
+          "candidate_specificity": 0.1282693508714437,
+          "random_specificity_mean": 0.009493367682598532,
+          "random_specificity_p5": -0.13647884639576074,
+          "random_specificity_p95": 0.16802954862788316,
+          "empirical_p_candidate_beats_random": 0.08591408591408592,
+          "seed": 2096,
+          "control_baseline_logprob": -7.421319680213928
+        },
+        {
+          "candidate_specificity": 0.13577554689347737,
+          "random_specificity_mean": 0.009745228592060505,
+          "random_specificity_p5": -0.13510227882936596,
+          "random_specificity_p95": 0.1634280550472436,
+          "empirical_p_candidate_beats_random": 0.07892107892107893,
+          "seed": 2097,
+          "control_baseline_logprob": -7.392461352348327
+        },
+        {
+          "candidate_specificity": 0.15655895696580407,
+          "random_specificity_mean": 0.011160124278210105,
+          "random_specificity_p5": -0.13284883411824705,
+          "random_specificity_p95": 0.16768284118324503,
+          "empirical_p_candidate_beats_random": 0.06393606393606394,
+          "seed": 2098,
+          "control_baseline_logprob": -7.428582029342651
+        },
+        {
+          "candidate_specificity": 0.14875740133225912,
+          "random_specificity_mean": 0.012064949516437945,
+          "random_specificity_p5": -0.1325564821012318,
+          "random_specificity_p95": 0.1737174935445189,
+          "empirical_p_candidate_beats_random": 0.06993006993006994,
+          "seed": 2099,
+          "control_baseline_logprob": -7.380596618652344
+        }
+      ]
+    },
+    "sequence": {
+      "full_n": {
+        "candidate_specificity": -0.03487295891936543,
+        "random_specificity_mean": -0.022527445531247775,
+        "random_specificity_p5": -0.15916864554262905,
+        "random_specificity_p95": 0.10587995328388443,
+        "empirical_p_candidate_beats_random": 0.5674325674325674,
+        "n_control": 129,
+        "control_baseline_logprob": -0.5717355702649947
+      },
+      "primary_subsample": {
+        "candidate_specificity": -0.049953743328340405,
+        "random_specificity_mean": -0.022869525092747065,
+        "random_specificity_p5": -0.1614337301913649,
+        "random_specificity_p95": 0.10596709267026744,
+        "empirical_p_candidate_beats_random": 0.6513486513486514,
+        "seed": 2000,
+        "control_baseline_logprob": -0.573636914063245
+      },
+      "sensitivity": {
+        "n_subsamples": 100,
+        "seeds": [
+          2000,
+          2099
+        ],
+        "specificity": {
+          "median": -0.035232475184369894,
+          "min": -0.05983325784746557,
+          "max": 0.0023083282401785143
+        },
+        "p": {
+          "median": 0.572927072927073,
+          "min": 0.39760239760239763,
+          "max": 0.6993006993006993
+        },
+        "n_p_le_0.05": 0
+      },
+      "subsamples": [
+        {
+          "candidate_specificity": -0.049953743328340405,
+          "random_specificity_mean": -0.022869525092747065,
+          "random_specificity_p5": -0.1614337301913649,
+          "random_specificity_p95": 0.10596709267026744,
+          "empirical_p_candidate_beats_random": 0.6513486513486514,
+          "seed": 2000,
+          "control_baseline_logprob": -0.573636914063245
+        },
+        {
+          "candidate_specificity": -0.031573740974999986,
+          "random_specificity_mean": -0.018222582852798517,
+          "random_specificity_p5": -0.14857806080821903,
+          "random_specificity_p95": 0.10693675407394752,
+          "empirical_p_candidate_beats_random": 0.5724275724275725,
+          "seed": 2001,
+          "control_baseline_logprob": -0.5864951251633466
+        },
+        {
+          "candidate_specificity": -0.045065147608518596,
+          "random_specificity_mean": -0.023869106217120774,
+          "random_specificity_p5": -0.16388192806523294,
+          "random_specificity_p95": 0.10518653579205269,
+          "empirical_p_candidate_beats_random": 0.6153846153846154,
+          "seed": 2002,
+          "control_baseline_logprob": -0.5753394667617977
+        },
+        {
+          "candidate_specificity": -0.057346479512751125,
+          "random_specificity_mean": -0.023678317897101862,
+          "random_specificity_p5": -0.15980392509661617,
+          "random_specificity_p95": 0.10109871168751268,
+          "empirical_p_candidate_beats_random": 0.6793206793206793,
+          "seed": 2003,
+          "control_baseline_logprob": -0.5544084961898625
+        },
+        {
+          "candidate_specificity": -0.03857234965264794,
+          "random_specificity_mean": -0.022366355901111846,
+          "random_specificity_p5": -0.16337580000162122,
+          "random_specificity_p95": 0.10974579563830043,
+          "empirical_p_candidate_beats_random": 0.5794205794205795,
+          "seed": 2004,
+          "control_baseline_logprob": -0.577431627754122
+        },
+        {
+          "candidate_specificity": -0.03336120918858798,
+          "random_specificity_mean": -0.023771711207764223,
+          "random_specificity_p5": -0.16040104194823654,
+          "random_specificity_p95": 0.10129122803546473,
+          "empirical_p_candidate_beats_random": 0.5584415584415584,
+          "seed": 2005,
+          "control_baseline_logprob": -0.5568382021225989
+        },
+        {
+          "candidate_specificity": -0.009753878198564103,
+          "random_specificity_mean": -0.01961130514076911,
+          "random_specificity_p5": -0.15223849880341442,
+          "random_specificity_p95": 0.10671322134491056,
+          "empirical_p_candidate_beats_random": 0.45854145854145856,
+          "seed": 2006,
+          "control_baseline_logprob": -0.5803490401245653
+        },
+        {
+          "candidate_specificity": -0.040481380921788546,
+          "random_specificity_mean": -0.025024273829868063,
+          "random_specificity_p5": -0.1686859290745109,
+          "random_specificity_p95": 0.11007704743873327,
+          "empirical_p_candidate_beats_random": 0.5794205794205795,
+          "seed": 2007,
+          "control_baseline_logprob": -0.5995780260302126
+        },
+        {
+          "candidate_specificity": -0.04909959703404454,
+          "random_specificity_mean": -0.023731161049922928,
+          "random_specificity_p5": -0.15492247318699953,
+          "random_specificity_p95": 0.09697617708812463,
+          "empirical_p_candidate_beats_random": 0.6453546453546454,
+          "seed": 2008,
+          "control_baseline_logprob": -0.5280559741146863
+        },
+        {
+          "candidate_specificity": -0.04996492611709985,
+          "random_specificity_mean": -0.025179287633350117,
+          "random_specificity_p5": -0.16325857467800378,
+          "random_specificity_p95": 0.10452692742329088,
+          "empirical_p_candidate_beats_random": 0.6313686313686314,
+          "seed": 2009,
+          "control_baseline_logprob": -0.5770831428654492
+        },
+        {
+          "candidate_specificity": -0.047725246430374735,
+          "random_specificity_mean": -0.023621594699421898,
+          "random_specificity_p5": -0.16505887243514883,
+          "random_specificity_p95": 0.1033754312403498,
+          "empirical_p_candidate_beats_random": 0.6313686313686314,
+          "seed": 2010,
+          "control_baseline_logprob": -0.5606833206862212
+        },
+        {
+          "candidate_specificity": -0.025338988125324313,
+          "random_specificity_mean": -0.022548860110522248,
+          "random_specificity_p5": -0.16139534821137785,
+          "random_specificity_p95": 0.11032106918897476,
+          "empirical_p_candidate_beats_random": 0.5284715284715285,
+          "seed": 2011,
+          "control_baseline_logprob": -0.5664878925867378
+        },
+        {
+          "candidate_specificity": -0.03346039003599438,
+          "random_specificity_mean": -0.022234531575450675,
+          "random_specificity_p5": -0.15676548986267297,
+          "random_specificity_p95": 0.10221261807014227,
+          "empirical_p_candidate_beats_random": 0.5664335664335665,
+          "seed": 2012,
+          "control_baseline_logprob": -0.5500565886683763
+        },
+        {
+          "candidate_specificity": -0.03390453992411502,
+          "random_specificity_mean": -0.024083650352996772,
+          "random_specificity_p5": -0.1654472452735528,
+          "random_specificity_p95": 0.10827901678569612,
+          "empirical_p_candidate_beats_random": 0.5604395604395604,
+          "seed": 2013,
+          "control_baseline_logprob": -0.5779942418821156
+        },
+        {
+          "candidate_specificity": -0.02694175396952775,
+          "random_specificity_mean": -0.022648827538488434,
+          "random_specificity_p5": -0.15452924223039302,
+          "random_specificity_p95": 0.09890859536859205,
+          "empirical_p_candidate_beats_random": 0.5424575424575424,
+          "seed": 2014,
+          "control_baseline_logprob": -0.5394102483429015
+        },
+        {
+          "candidate_specificity": -0.018324810840189443,
+          "random_specificity_mean": -0.021671522744295187,
+          "random_specificity_p5": -0.1579596307945438,
+          "random_specificity_p95": 0.10774925055587661,
+          "empirical_p_candidate_beats_random": 0.4935064935064935,
+          "seed": 2015,
+          "control_baseline_logprob": -0.5812208907492459
+        },
+        {
+          "candidate_specificity": -0.04643509062472723,
+          "random_specificity_mean": -0.023281297647262923,
+          "random_specificity_p5": -0.16522412125039845,
+          "random_specificity_p95": 0.11006005348712197,
+          "empirical_p_candidate_beats_random": 0.6213786213786214,
+          "seed": 2016,
+          "control_baseline_logprob": -0.5904016724415123
+        },
+        {
+          "candidate_specificity": 0.0006013559103011934,
+          "random_specificity_mean": -0.021783621876631864,
+          "random_specificity_p5": -0.1612799574924633,
+          "random_specificity_p95": 0.1098295404358301,
+          "empirical_p_candidate_beats_random": 0.39760239760239763,
+          "seed": 2017,
+          "control_baseline_logprob": -0.578361237961799
+        },
+        {
+          "candidate_specificity": -0.048345113989897104,
+          "random_specificity_mean": -0.023301728865874935,
+          "random_specificity_p5": -0.1651975791256875,
+          "random_specificity_p95": 0.10498078161939026,
+          "empirical_p_candidate_beats_random": 0.6353646353646354,
+          "seed": 2018,
+          "control_baseline_logprob": -0.5564541935361922
+        },
+        {
+          "candidate_specificity": -0.037897393428720505,
+          "random_specificity_mean": -0.02279141057482548,
+          "random_specificity_p5": -0.15565150869898506,
+          "random_specificity_p95": 0.09698728004689323,
+          "empirical_p_candidate_beats_random": 0.5924075924075924,
+          "seed": 2019,
+          "control_baseline_logprob": -0.5139848033338785
+        },
+        {
+          "candidate_specificity": -0.04117822710517788,
+          "random_specificity_mean": -0.02454743902810849,
+          "random_specificity_p5": -0.16268321633022276,
+          "random_specificity_p95": 0.10798796114381398,
+          "empirical_p_candidate_beats_random": 0.5854145854145855,
+          "seed": 2020,
+          "control_baseline_logprob": -0.599437500666827
+        },
+        {
+          "candidate_specificity": -0.031732846107333956,
+          "random_specificity_mean": -0.01999742188793607,
+          "random_specificity_p5": -0.1505626933645457,
+          "random_specificity_p95": 0.10455113340951501,
+          "empirical_p_candidate_beats_random": 0.5734265734265734,
+          "seed": 2021,
+          "control_baseline_logprob": -0.5356777183339
+        },
+        {
+          "candidate_specificity": -0.034371868343092526,
+          "random_specificity_mean": -0.020769934913738634,
+          "random_specificity_p5": -0.16001690490245815,
+          "random_specificity_p95": 0.1128902264161035,
+          "empirical_p_candidate_beats_random": 0.5724275724275725,
+          "seed": 2022,
+          "control_baseline_logprob": -0.6005431024730206
+        },
+        {
+          "candidate_specificity": -0.02421585287991912,
+          "random_specificity_mean": -0.021854141127428044,
+          "random_specificity_p5": -0.15953751665093002,
+          "random_specificity_p95": 0.10741826686821875,
+          "empirical_p_candidate_beats_random": 0.5284715284715285,
+          "seed": 2023,
+          "control_baseline_logprob": -0.591832273080945
+        },
+        {
+          "candidate_specificity": -0.040867290821857805,
+          "random_specificity_mean": -0.02298748410232924,
+          "random_specificity_p5": -0.1603859588383697,
+          "random_specificity_p95": 0.10617516072653223,
+          "empirical_p_candidate_beats_random": 0.5914085914085914,
+          "seed": 2024,
+          "control_baseline_logprob": -0.5708668178133667
+        },
+        {
+          "candidate_specificity": -0.0023057462684810126,
+          "random_specificity_mean": -0.01853846315969992,
+          "random_specificity_p5": -0.15196653710771352,
+          "random_specificity_p95": 0.10902310596709137,
+          "empirical_p_candidate_beats_random": 0.4255744255744256,
+          "seed": 2025,
+          "control_baseline_logprob": -0.5756278664804995
+        },
+        {
+          "candidate_specificity": -0.03888692282140255,
+          "random_specificity_mean": -0.022227182807357054,
+          "random_specificity_p5": -0.15861590751782056,
+          "random_specificity_p95": 0.10574271629522557,
+          "empirical_p_candidate_beats_random": 0.5894105894105894,
+          "seed": 2026,
+          "control_baseline_logprob": -0.5346419634856283
+        },
+        {
+          "candidate_specificity": -0.05580127172265209,
+          "random_specificity_mean": -0.025804676969645546,
+          "random_specificity_p5": -0.16701057814583184,
+          "random_specificity_p95": 0.10317984620309419,
+          "empirical_p_candidate_beats_random": 0.6563436563436563,
+          "seed": 2027,
+          "control_baseline_logprob": -0.5665487166866661
+        },
+        {
+          "candidate_specificity": -0.03453409212082631,
+          "random_specificity_mean": -0.022601218329817988,
+          "random_specificity_p5": -0.16105715170381596,
+          "random_specificity_p95": 0.10882195805264637,
+          "empirical_p_candidate_beats_random": 0.5654345654345654,
+          "seed": 2028,
+          "control_baseline_logprob": -0.604248063582927
+        },
+        {
+          "candidate_specificity": -0.01189585619512945,
+          "random_specificity_mean": -0.021850589353153482,
+          "random_specificity_p5": -0.157490702416189,
+          "random_specificity_p95": 0.10991036683274433,
+          "empirical_p_candidate_beats_random": 0.46053946053946054,
+          "seed": 2029,
+          "control_baseline_logprob": -0.5942393427714705
+        },
+        {
+          "candidate_specificity": -0.04621365834493191,
+          "random_specificity_mean": -0.023951535165173933,
+          "random_specificity_p5": -0.15885464706066998,
+          "random_specificity_p95": 0.10198029016833748,
+          "empirical_p_candidate_beats_random": 0.6213786213786214,
+          "seed": 2030,
+          "control_baseline_logprob": -0.5426749682612717
+        },
+        {
+          "candidate_specificity": 0.0023083282401785143,
+          "random_specificity_mean": -0.01955958808170073,
+          "random_specificity_p5": -0.1538211893925443,
+          "random_specificity_p95": 0.10862974326275285,
+          "empirical_p_candidate_beats_random": 0.3986013986013986,
+          "seed": 2031,
+          "control_baseline_logprob": -0.5792311109788716
+        },
+        {
+          "candidate_specificity": -0.05983325784746557,
+          "random_specificity_mean": -0.021672919612075205,
+          "random_specificity_p5": -0.16241793692968787,
+          "random_specificity_p95": 0.10371739271031673,
+          "empirical_p_candidate_beats_random": 0.6993006993006993,
+          "seed": 2032,
+          "control_baseline_logprob": -0.5659038132615387
+        },
+        {
+          "candidate_specificity": -0.03822488256264478,
+          "random_specificity_mean": -0.023271323532164098,
+          "random_specificity_p5": -0.1645558002565056,
+          "random_specificity_p95": 0.11132477187509641,
+          "empirical_p_candidate_beats_random": 0.5704295704295704,
+          "seed": 2033,
+          "control_baseline_logprob": -0.5971828554756939
+        },
+        {
+          "candidate_specificity": -0.02836848301906142,
+          "random_specificity_mean": -0.019560103539529257,
+          "random_specificity_p5": -0.1523407380687073,
+          "random_specificity_p95": 0.1048253241061233,
+          "empirical_p_candidate_beats_random": 0.5574425574425574,
+          "seed": 2034,
+          "control_baseline_logprob": -0.5575064825452865
+        },
+        {
+          "candidate_specificity": -0.033232885812409296,
+          "random_specificity_mean": -0.02112207732601743,
+          "random_specificity_p5": -0.15735387596040964,
+          "random_specificity_p95": 0.1110840953733771,
+          "empirical_p_candidate_beats_random": 0.5664335664335665,
+          "seed": 2035,
+          "control_baseline_logprob": -0.6065051764063537
+        },
+        {
+          "candidate_specificity": -0.05409406292904173,
+          "random_specificity_mean": -0.02436611340718251,
+          "random_specificity_p5": -0.16645840642265977,
+          "random_specificity_p95": 0.10702413514475331,
+          "empirical_p_candidate_beats_random": 0.6593406593406593,
+          "seed": 2036,
+          "control_baseline_logprob": -0.5924888770468533
+        },
+        {
+          "candidate_specificity": -0.009312989951111406,
+          "random_specificity_mean": -0.020906173581765965,
+          "random_specificity_p5": -0.16222021215688437,
+          "random_specificity_p95": 0.10894786668489688,
+          "empirical_p_candidate_beats_random": 0.45454545454545453,
+          "seed": 2037,
+          "control_baseline_logprob": -0.567581877540797
+        },
+        {
+          "candidate_specificity": -0.024639646735973686,
+          "random_specificity_mean": -0.02059829969587084,
+          "random_specificity_p5": -0.15999238493889567,
+          "random_specificity_p95": 0.11088541951067746,
+          "empirical_p_candidate_beats_random": 0.5314685314685315,
+          "seed": 2038,
+          "control_baseline_logprob": -0.5769069430418312
+        },
+        {
+          "candidate_specificity": -0.03426786338258536,
+          "random_specificity_mean": -0.02488222697119229,
+          "random_specificity_p5": -0.16359824888044966,
+          "random_specificity_p95": 0.1073426084978505,
+          "empirical_p_candidate_beats_random": 0.5574425574425574,
+          "seed": 2039,
+          "control_baseline_logprob": -0.5890206977166236
+        },
+        {
+          "candidate_specificity": -0.056176471316255694,
+          "random_specificity_mean": -0.025590358508326114,
+          "random_specificity_p5": -0.16938273681141436,
+          "random_specificity_p95": 0.10998364483751355,
+          "empirical_p_candidate_beats_random": 0.6483516483516484,
+          "seed": 2040,
+          "control_baseline_logprob": -0.6037510399892926
+        },
+        {
+          "candidate_specificity": -0.0523709993818775,
+          "random_specificity_mean": -0.025149835027739407,
+          "random_specificity_p5": -0.16363127839993685,
+          "random_specificity_p95": 0.10272418609377912,
+          "empirical_p_candidate_beats_random": 0.6513486513486514,
+          "seed": 2041,
+          "control_baseline_logprob": -0.5666083158738912
+        },
+        {
+          "candidate_specificity": -0.031529245623387436,
+          "random_specificity_mean": -0.01934290881777927,
+          "random_specificity_p5": -0.14913255660422148,
+          "random_specificity_p95": 0.10504148476170368,
+          "empirical_p_candidate_beats_random": 0.5664335664335665,
+          "seed": 2042,
+          "control_baseline_logprob": -0.578385588619858
+        },
+        {
+          "candidate_specificity": -0.022289825369604,
+          "random_specificity_mean": -0.019927396356651562,
+          "random_specificity_p5": -0.15096305235456678,
+          "random_specificity_p95": 0.10236778883249496,
+          "empirical_p_candidate_beats_random": 0.5304695304695305,
+          "seed": 2043,
+          "control_baseline_logprob": -0.5048081531561911
+        },
+        {
+          "candidate_specificity": -0.03864677855372439,
+          "random_specificity_mean": -0.021793867936399765,
+          "random_specificity_p5": -0.15427808631490916,
+          "random_specificity_p95": 0.09823330132393164,
+          "empirical_p_candidate_beats_random": 0.6003996003996004,
+          "seed": 2044,
+          "control_baseline_logprob": -0.5225372162647546
+        },
+        {
+          "candidate_specificity": -0.0422218984970823,
+          "random_specificity_mean": -0.022993565242232755,
+          "random_specificity_p5": -0.16410848860740657,
+          "random_specificity_p95": 0.10879798137061293,
+          "empirical_p_candidate_beats_random": 0.5994005994005994,
+          "seed": 2045,
+          "control_baseline_logprob": -0.6121513978764415
+        },
+        {
+          "candidate_specificity": -0.03160260709468282,
+          "random_specificity_mean": -0.02215469023191463,
+          "random_specificity_p5": -0.1568621349341236,
+          "random_specificity_p95": 0.10466327794687817,
+          "empirical_p_candidate_beats_random": 0.5584415584415584,
+          "seed": 2046,
+          "control_baseline_logprob": -0.5676272944360972
+        },
+        {
+          "candidate_specificity": -0.011875250138342452,
+          "random_specificity_mean": -0.019370598408306947,
+          "random_specificity_p5": -0.14978395615667106,
+          "random_specificity_p95": 0.10212414464182212,
+          "empirical_p_candidate_beats_random": 0.47052947052947053,
+          "seed": 2047,
+          "control_baseline_logprob": -0.5023143482394516
+        },
+        {
+          "candidate_specificity": -0.02598648748267446,
+          "random_specificity_mean": -0.022488738406946884,
+          "random_specificity_p5": -0.15400332607366143,
+          "random_specificity_p95": 0.10148537514097979,
+          "empirical_p_candidate_beats_random": 0.5364635364635365,
+          "seed": 2048,
+          "control_baseline_logprob": -0.5534990522451699
+        },
+        {
+          "candidate_specificity": -0.04086537244636562,
+          "random_specificity_mean": -0.022894884209197018,
+          "random_specificity_p5": -0.15993206756170839,
+          "random_specificity_p95": 0.10606191707067185,
+          "empirical_p_candidate_beats_random": 0.6053946053946054,
+          "seed": 2049,
+          "control_baseline_logprob": -0.5520700882561504
+        },
+        {
+          "candidate_specificity": -0.02686152214556936,
+          "random_specificity_mean": -0.019921712836695832,
+          "random_specificity_p5": -0.15491985611878328,
+          "random_specificity_p95": 0.10965465993247926,
+          "empirical_p_candidate_beats_random": 0.5444555444555444,
+          "seed": 2050,
+          "control_baseline_logprob": -0.5930611086077988
+        },
+        {
+          "candidate_specificity": -0.049816118688322586,
+          "random_specificity_mean": -0.022477178810174577,
+          "random_specificity_p5": -0.15449947531465438,
+          "random_specificity_p95": 0.10075518660806115,
+          "empirical_p_candidate_beats_random": 0.6533466533466533,
+          "seed": 2051,
+          "control_baseline_logprob": -0.5180901164002717
+        },
+        {
+          "candidate_specificity": -0.04455565626267344,
+          "random_specificity_mean": -0.024621233317252248,
+          "random_specificity_p5": -0.16859236800651997,
+          "random_specificity_p95": 0.10875189895844083,
+          "empirical_p_candidate_beats_random": 0.6063936063936064,
+          "seed": 2052,
+          "control_baseline_logprob": -0.5591211101599037
+        },
+        {
+          "candidate_specificity": -0.02425291138514879,
+          "random_specificity_mean": -0.020452298451852986,
+          "random_specificity_p5": -0.15122657045610247,
+          "random_specificity_p95": 0.1049520576036069,
+          "empirical_p_candidate_beats_random": 0.5344655344655345,
+          "seed": 2053,
+          "control_baseline_logprob": -0.5790081050619483
+        },
+        {
+          "candidate_specificity": -0.025534063757397252,
+          "random_specificity_mean": -0.019966462901092132,
+          "random_specificity_p5": -0.1531762979283929,
+          "random_specificity_p95": 0.10497596777644932,
+          "empirical_p_candidate_beats_random": 0.5454545454545454,
+          "seed": 2054,
+          "control_baseline_logprob": -0.5683700884506107
+        },
+        {
+          "candidate_specificity": -0.03339407021645463,
+          "random_specificity_mean": -0.022554596075084993,
+          "random_specificity_p5": -0.1590223879247904,
+          "random_specificity_p95": 0.10848458502292631,
+          "empirical_p_candidate_beats_random": 0.5624375624375625,
+          "seed": 2055,
+          "control_baseline_logprob": -0.5970133304037154
+        },
+        {
+          "candidate_specificity": -0.019747474566102097,
+          "random_specificity_mean": -0.020855099578739142,
+          "random_specificity_p5": -0.155630901610665,
+          "random_specificity_p95": 0.10751068032868202,
+          "empirical_p_candidate_beats_random": 0.5104895104895105,
+          "seed": 2056,
+          "control_baseline_logprob": -0.535249634180218
+        },
+        {
+          "candidate_specificity": -0.0132759230071679,
+          "random_specificity_mean": -0.018619467050279493,
+          "random_specificity_p5": -0.15342881708703934,
+          "random_specificity_p95": 0.11201153359226881,
+          "empirical_p_candidate_beats_random": 0.48151848151848153,
+          "seed": 2057,
+          "control_baseline_logprob": -0.5773990679904819
+        },
+        {
+          "candidate_specificity": -0.025650164728052982,
+          "random_specificity_mean": -0.022556394536577165,
+          "random_specificity_p5": -0.16484592880923302,
+          "random_specificity_p95": 0.10670825873408457,
+          "empirical_p_candidate_beats_random": 0.5294705294705294,
+          "seed": 2058,
+          "control_baseline_logprob": -0.5725951191969216
+        },
+        {
+          "candidate_specificity": -0.05489411243516945,
+          "random_specificity_mean": -0.02396224388858862,
+          "random_specificity_p5": -0.1651373503027484,
+          "random_specificity_p95": 0.1089759873727336,
+          "empirical_p_candidate_beats_random": 0.6563436563436563,
+          "seed": 2059,
+          "control_baseline_logprob": -0.5900059608556331
+        },
+        {
+          "candidate_specificity": -0.011317772880196586,
+          "random_specificity_mean": -0.02024783634553943,
+          "random_specificity_p5": -0.15635312042729926,
+          "random_specificity_p95": 0.10797212636731564,
+          "empirical_p_candidate_beats_random": 0.4595404595404595,
+          "seed": 2060,
+          "control_baseline_logprob": -0.5674641837365926
+        },
+        {
+          "candidate_specificity": -0.03978935952205215,
+          "random_specificity_mean": -0.022164644993131047,
+          "random_specificity_p5": -0.15896958811543888,
+          "random_specificity_p95": 0.10281951417699454,
+          "empirical_p_candidate_beats_random": 0.6043956043956044,
+          "seed": 2061,
+          "control_baseline_logprob": -0.5560698895715177
+        },
+        {
+          "candidate_specificity": -0.03064332212973392,
+          "random_specificity_mean": -0.02101802932759188,
+          "random_specificity_p5": -0.1608695041658357,
+          "random_specificity_p95": 0.10642691602576512,
+          "empirical_p_candidate_beats_random": 0.5574425574425574,
+          "seed": 2062,
+          "control_baseline_logprob": -0.5671833564154803
+        },
+        {
+          "candidate_specificity": -0.05733458400610836,
+          "random_specificity_mean": -0.023496226718126796,
+          "random_specificity_p5": -0.16770707372799515,
+          "random_specificity_p95": 0.10838460484817611,
+          "empirical_p_candidate_beats_random": 0.6713286713286714,
+          "seed": 2063,
+          "control_baseline_logprob": -0.589652904663235
+        },
+        {
+          "candidate_specificity": -0.015674510126002184,
+          "random_specificity_mean": -0.02134576304493286,
+          "random_specificity_p5": -0.15708697372293098,
+          "random_specificity_p95": 0.10751073425840586,
+          "empirical_p_candidate_beats_random": 0.48151848151848153,
+          "seed": 2064,
+          "control_baseline_logprob": -0.5656089957617223
+        },
+        {
+          "candidate_specificity": -0.033704352443106544,
+          "random_specificity_mean": -0.02203738025885262,
+          "random_specificity_p5": -0.15517507466319946,
+          "random_specificity_p95": 0.10347324462663379,
+          "empirical_p_candidate_beats_random": 0.5634365634365635,
+          "seed": 2065,
+          "control_baseline_logprob": -0.5591484926082194
+        },
+        {
+          "candidate_specificity": -0.012450221009552453,
+          "random_specificity_mean": -0.019875256904155945,
+          "random_specificity_p5": -0.1581926492397674,
+          "random_specificity_p95": 0.1121729429760946,
+          "empirical_p_candidate_beats_random": 0.47052947052947053,
+          "seed": 2066,
+          "control_baseline_logprob": -0.5975810263492167
+        },
+        {
+          "candidate_specificity": -0.05823234124947341,
+          "random_specificity_mean": -0.02583264891541749,
+          "random_specificity_p5": -0.1620018443120644,
+          "random_specificity_p95": 0.0980644753338769,
+          "empirical_p_candidate_beats_random": 0.6853146853146853,
+          "seed": 2067,
+          "control_baseline_logprob": -0.5481669328920543
+        },
+        {
+          "candidate_specificity": -0.014015634648501973,
+          "random_specificity_mean": -0.021475046303101812,
+          "random_specificity_p5": -0.15479697825768962,
+          "random_specificity_p95": 0.10557293558139352,
+          "empirical_p_candidate_beats_random": 0.4695304695304695,
+          "seed": 2068,
+          "control_baseline_logprob": -0.5799678389914333
+        },
+        {
+          "candidate_specificity": -0.0238190340548754,
+          "random_specificity_mean": -0.01913149116389267,
+          "random_specificity_p5": -0.14906255273688584,
+          "random_specificity_p95": 0.10218243279401211,
+          "empirical_p_candidate_beats_random": 0.5434565434565435,
+          "seed": 2069,
+          "control_baseline_logprob": -0.5281967646069825
+        },
+        {
+          "candidate_specificity": -0.04227202602196484,
+          "random_specificity_mean": -0.022370913428183644,
+          "random_specificity_p5": -0.16347557469792662,
+          "random_specificity_p95": 0.10748833494614804,
+          "empirical_p_candidate_beats_random": 0.6033966033966034,
+          "seed": 2070,
+          "control_baseline_logprob": -0.5969311093725264
+        },
+        {
+          "candidate_specificity": -0.04036591945961121,
+          "random_specificity_mean": -0.02333349781330768,
+          "random_specificity_p5": -0.15322993443086744,
+          "random_specificity_p95": 0.0958829939065501,
+          "empirical_p_candidate_beats_random": 0.5994005994005994,
+          "seed": 2071,
+          "control_baseline_logprob": -0.5292515695281327
+        },
+        {
+          "candidate_specificity": -0.003534299314953415,
+          "random_specificity_mean": -0.021261597431382163,
+          "random_specificity_p5": -0.15163036636151372,
+          "random_specificity_p95": 0.10214276155182153,
+          "empirical_p_candidate_beats_random": 0.4165834165834166,
+          "seed": 2072,
+          "control_baseline_logprob": -0.5376702695712448
+        },
+        {
+          "candidate_specificity": -0.03134626698959625,
+          "random_specificity_mean": -0.023142674521232025,
+          "random_specificity_p5": -0.1591458807112649,
+          "random_specificity_p95": 0.1032368771252687,
+          "empirical_p_candidate_beats_random": 0.5514485514485514,
+          "seed": 2073,
+          "control_baseline_logprob": -0.5300227273441851
+        },
+        {
+          "candidate_specificity": -0.013684179428964882,
+          "random_specificity_mean": -0.021819922207430936,
+          "random_specificity_p5": -0.15764402812123302,
+          "random_specificity_p95": 0.10543259524852029,
+          "empirical_p_candidate_beats_random": 0.46853146853146854,
+          "seed": 2074,
+          "control_baseline_logprob": -0.5615185773931444
+        },
+        {
+          "candidate_specificity": -0.04521500776801263,
+          "random_specificity_mean": -0.023993763442130764,
+          "random_specificity_p5": -0.16787654800489546,
+          "random_specificity_p95": 0.11144763501300474,
+          "empirical_p_candidate_beats_random": 0.6103896103896104,
+          "seed": 2075,
+          "control_baseline_logprob": -0.6301475171744824
+        },
+        {
+          "candidate_specificity": -0.03834778565634045,
+          "random_specificity_mean": -0.02382717986872234,
+          "random_specificity_p5": -0.16302287954157219,
+          "random_specificity_p95": 0.10825482061542561,
+          "empirical_p_candidate_beats_random": 0.5754245754245755,
+          "seed": 2076,
+          "control_baseline_logprob": -0.5830748797766865
+        },
+        {
+          "candidate_specificity": -0.039017729838378645,
+          "random_specificity_mean": -0.022977807290190833,
+          "random_specificity_p5": -0.15744317819401626,
+          "random_specificity_p95": 0.10449297091886399,
+          "empirical_p_candidate_beats_random": 0.5854145854145855,
+          "seed": 2077,
+          "control_baseline_logprob": -0.5620311894454062
+        },
+        {
+          "candidate_specificity": -0.003294934824109086,
+          "random_specificity_mean": -0.01880263979530055,
+          "random_specificity_p5": -0.15381762412190433,
+          "random_specificity_p95": 0.11755121680782166,
+          "empirical_p_candidate_beats_random": 0.43456543456543456,
+          "seed": 2078,
+          "control_baseline_logprob": -0.5986247218959033
+        },
+        {
+          "candidate_specificity": -0.041821507182903506,
+          "random_specificity_mean": -0.022354082816020585,
+          "random_specificity_p5": -0.16369886124413457,
+          "random_specificity_p95": 0.10862957089459518,
+          "empirical_p_candidate_beats_random": 0.5994005994005994,
+          "seed": 2079,
+          "control_baseline_logprob": -0.6066747416369617
+        },
+        {
+          "candidate_specificity": -0.048348125831224054,
+          "random_specificity_mean": -0.024289714560071004,
+          "random_specificity_p5": -0.16455827985182403,
+          "random_specificity_p95": 0.10286432989989405,
+          "empirical_p_candidate_beats_random": 0.6363636363636364,
+          "seed": 2080,
+          "control_baseline_logprob": -0.5601993245258927
+        },
+        {
+          "candidate_specificity": -0.04197466978523873,
+          "random_specificity_mean": -0.022701972856273876,
+          "random_specificity_p5": -0.16527102970704438,
+          "random_specificity_p95": 0.11147793444939888,
+          "empirical_p_candidate_beats_random": 0.5914085914085914,
+          "seed": 2081,
+          "control_baseline_logprob": -0.6054119190946221
+        },
+        {
+          "candidate_specificity": -0.04188782684598119,
+          "random_specificity_mean": -0.0242292738826666,
+          "random_specificity_p5": -0.1642978888772428,
+          "random_specificity_p95": 0.10339906789967777,
+          "empirical_p_candidate_beats_random": 0.6003996003996004,
+          "seed": 2082,
+          "control_baseline_logprob": -0.5478240170702339
+        },
+        {
+          "candidate_specificity": -0.047268679861910634,
+          "random_specificity_mean": -0.022125394735457375,
+          "random_specificity_p5": -0.15767340909484773,
+          "random_specificity_p95": 0.10752546268794683,
+          "empirical_p_candidate_beats_random": 0.6373626373626373,
+          "seed": 2083,
+          "control_baseline_logprob": -0.5830970753915607
+        },
+        {
+          "candidate_specificity": -0.05511152296978977,
+          "random_specificity_mean": -0.024637497860835866,
+          "random_specificity_p5": -0.16373396317679434,
+          "random_specificity_p95": 0.09985346596967425,
+          "empirical_p_candidate_beats_random": 0.6633366633366633,
+          "seed": 2084,
+          "control_baseline_logprob": -0.572543744314462
+        },
+        {
+          "candidate_specificity": -0.01723873449582608,
+          "random_specificity_mean": -0.02181668829855509,
+          "random_specificity_p5": -0.15526776682753113,
+          "random_specificity_p95": 0.10556619320344174,
+          "empirical_p_candidate_beats_random": 0.4875124875124875,
+          "seed": 2085,
+          "control_baseline_logprob": -0.5462233657576143
+        },
+        {
+          "candidate_specificity": -0.02335017553064972,
+          "random_specificity_mean": -0.02129447502040304,
+          "random_specificity_p5": -0.1653509499963373,
+          "random_specificity_p95": 0.10893108779452733,
+          "empirical_p_candidate_beats_random": 0.5264735264735265,
+          "seed": 2086,
+          "control_baseline_logprob": -0.6039137985929847
+        },
+        {
+          "candidate_specificity": -0.03593085824791348,
+          "random_specificity_mean": -0.022441134518308564,
+          "random_specificity_p5": -0.16407644875496627,
+          "random_specificity_p95": 0.10546030829623321,
+          "empirical_p_candidate_beats_random": 0.5734265734265734,
+          "seed": 2087,
+          "control_baseline_logprob": -0.5548632153496146
+        },
+        {
+          "candidate_specificity": -0.03418209841940556,
+          "random_specificity_mean": -0.02305015492437221,
+          "random_specificity_p5": -0.16217902185935526,
+          "random_specificity_p95": 0.10568183674775061,
+          "empirical_p_candidate_beats_random": 0.5624375624375625,
+          "seed": 2088,
+          "control_baseline_logprob": -0.5768473410233855
+        },
+        {
+          "candidate_specificity": -0.04407102608401331,
+          "random_specificity_mean": -0.026321077633241194,
+          "random_specificity_p5": -0.16363270153924825,
+          "random_specificity_p95": 0.09741322329784734,
+          "empirical_p_candidate_beats_random": 0.6023976023976024,
+          "seed": 2089,
+          "control_baseline_logprob": -0.5452314153499901
+        },
+        {
+          "candidate_specificity": -0.04307701117638507,
+          "random_specificity_mean": -0.023035775000343102,
+          "random_specificity_p5": -0.1658522555921227,
+          "random_specificity_p95": 0.10951783542558544,
+          "empirical_p_candidate_beats_random": 0.6083916083916084,
+          "seed": 2090,
+          "control_baseline_logprob": -0.5975286198779941
+        },
+        {
+          "candidate_specificity": -0.017730630517005963,
+          "random_specificity_mean": -0.020033655202819033,
+          "random_specificity_p5": -0.15601749858614053,
+          "random_specificity_p95": 0.10965606939401476,
+          "empirical_p_candidate_beats_random": 0.5004995004995005,
+          "seed": 2091,
+          "control_baseline_logprob": -0.5845586560107767
+        },
+        {
+          "candidate_specificity": -0.0581808354901151,
+          "random_specificity_mean": -0.024254850190490482,
+          "random_specificity_p5": -0.16269832718335092,
+          "random_specificity_p95": 0.10528693385822697,
+          "empirical_p_candidate_beats_random": 0.6873126873126874,
+          "seed": 2092,
+          "control_baseline_logprob": -0.570810493119061
+        },
+        {
+          "candidate_specificity": -0.03943259398359811,
+          "random_specificity_mean": -0.02121512608242221,
+          "random_specificity_p5": -0.15219702625423667,
+          "random_specificity_p95": 0.1018082064762711,
+          "empirical_p_candidate_beats_random": 0.6083916083916084,
+          "seed": 2093,
+          "control_baseline_logprob": -0.5202576350048185
+        },
+        {
+          "candidate_specificity": -0.02423354512173681,
+          "random_specificity_mean": -0.02079191692339722,
+          "random_specificity_p5": -0.15033516139015557,
+          "random_specificity_p95": 0.1022219290964305,
+          "empirical_p_candidate_beats_random": 0.5344655344655345,
+          "seed": 2094,
+          "control_baseline_logprob": -0.5499082291312516
+        },
+        {
+          "candidate_specificity": -0.04171724399272353,
+          "random_specificity_mean": -0.02532913189486228,
+          "random_specificity_p5": -0.16226550413463262,
+          "random_specificity_p95": 0.09853848756751976,
+          "empirical_p_candidate_beats_random": 0.5904095904095904,
+          "seed": 2095,
+          "control_baseline_logprob": -0.546907129380852
+        },
+        {
+          "candidate_specificity": -0.052201291059143895,
+          "random_specificity_mean": -0.024561349076354877,
+          "random_specificity_p5": -0.16059320101961494,
+          "random_specificity_p95": 0.09996114075435324,
+          "empirical_p_candidate_beats_random": 0.6523476523476524,
+          "seed": 2096,
+          "control_baseline_logprob": -0.5272406669147313
+        },
+        {
+          "candidate_specificity": -0.031155113467015327,
+          "random_specificity_mean": -0.022964781855134293,
+          "random_specificity_p5": -0.16098045350741597,
+          "random_specificity_p95": 0.10823559755440798,
+          "empirical_p_candidate_beats_random": 0.5524475524475524,
+          "seed": 2097,
+          "control_baseline_logprob": -0.5702909227646887
+        },
+        {
+          "candidate_specificity": -0.046010601568967135,
+          "random_specificity_mean": -0.023905954989467744,
+          "random_specificity_p5": -0.16686058021318168,
+          "random_specificity_p95": 0.10750322078689925,
+          "empirical_p_candidate_beats_random": 0.6153846153846154,
+          "seed": 2098,
+          "control_baseline_logprob": -0.6014352839067578
+        },
+        {
+          "candidate_specificity": -0.03962378001678735,
+          "random_specificity_mean": -0.02458244864829816,
+          "random_specificity_p5": -0.1674741467218846,
+          "random_specificity_p95": 0.10575750835165368,
+          "empirical_p_candidate_beats_random": 0.5764235764235764,
+          "seed": 2099,
+          "control_baseline_logprob": -0.5819872470386326
+        }
+      ]
+    }
+  }
+}
