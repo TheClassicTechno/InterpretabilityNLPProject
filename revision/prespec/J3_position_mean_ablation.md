@@ -46,3 +46,19 @@ Questions:
 
 ## Output
 `revision/experiment_results/gpt2_position_mean_ablation.json` (mode "x").
+
+## Amendment 1 (2026-12-13, before any run; found by a unit test)
+The premise "every example has the same token length" is false. GPT-2 copying prompts plus answer are 9, 10 or 11 tokens long:
+- discovery: 70 / 29 / 1;
+- held-out: 68 / 32 / 0.
+
+The length is set entirely by whether the first word splits into two tokens, so all examples of one length share the same token layout.
+
+Changed design (fixed before any run):
+- Reference means are computed separately for each token-length group, from the discovery examples of that group.
+- Each example is ablated with the means of its own group. Within a group, position t has the same role in every example, which makes this the role-conditioned mean a reviewer suggested.
+- Groups with fewer than 10 discovery examples are excluded from selection and evaluation. This excludes length 11 (1 discovery example), whose "mean" would be that example's own activation.
+- Discovery N is therefore 99; held-out N is 100. Both are reported.
+- The same exclusion applies to the zero-ablation comparison numbers recomputed in this script. The saved full-N zero values are also reported, for reference.
+
+Analyses, predictions and falsifier are otherwise unchanged.

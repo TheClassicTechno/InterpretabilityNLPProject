@@ -69,3 +69,9 @@ D. **Baselines.**
 
 ## Output
 `revision/experiment_results/<model>_variable_length_copying.json` (mode "x"; never overwritten).
+
+## Amendment 1 (2026-12-13, before any run; found by a unit test)
+- 27 of the 80 pool words split into two tokens when they have no leading space. Only the first word of a prompt has no leading space, so the prompt is 1 token longer when that word splits.
+- The original task is affected too: GPT-2 copying prompts plus answer are 9 tokens (138), 10 (61) or 11 (1).
+- The "positions 2L-1 and L-1" stated above therefore hold only when w1 is one token. Otherwise both positions shift by +1.
+- The offset from the prediction position back to the answer is L in every case, because the second w1 always carries a space and is one token. The design and every analysis are unchanged. Only the description of positions is corrected.
