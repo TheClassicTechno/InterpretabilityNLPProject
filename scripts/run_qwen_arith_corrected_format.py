@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Response-period analysis R2 (design: NAACL/rebuttal/prespec_response_period.md),
+Response-period analysis R2 (pre-specified before running; design file kept private),
 specified before running and reported regardless of outcome.
 
 Qwen2.5 arithmetic specificity with the corrected answer format. The original

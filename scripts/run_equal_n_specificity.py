@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Response-period analysis R1 (design: NAACL/rebuttal/prespec_response_period.md),
+Response-period analysis R1 (pre-specified before running; design file kept private),
 specified before running and reported regardless of outcome.
 
 Specificity with equal sample sizes. The copying term uses the saved held-out
