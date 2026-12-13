@@ -37,7 +37,7 @@ OUT_DIR = ROOT / "revision" / "experiment_results"
 
 def per_head_blocks(out_proj, H):
     """List of H matrices B_j [d_h, d_out] with o = sum_j z_j B_j + b, and the bias (or zeros)."""
-    W = out_proj.weight.detach().float()
+    W = out_proj.weight.detach().double()
     if type(out_proj).__name__ == "Conv1D":          # GPT-2: o = x W + b, W [in, out]
         Win = W
     elif isinstance(out_proj, torch.nn.Linear):       # Llama/Qwen: o = x W^T (+ b), W [out, in]
@@ -48,7 +48,7 @@ def per_head_blocks(out_proj, H):
     dh = d_in // H
     blocks = [Win[j * dh:(j + 1) * dh, :] for j in range(H)]
     b = out_proj.bias
-    bias = b.detach().float() if b is not None else torch.zeros(Win.shape[1])
+    bias = b.detach().double() if b is not None else torch.zeros(Win.shape[1], dtype=torch.float64)
     return blocks, bias, dh
 
 
@@ -82,7 +82,7 @@ def run(model_name, out_path):
         _, out_proj = attention_modules(model, l)
 
         def hook(m, inp, out, l=l):
-            captured[l] = (inp[0].detach().float(), out.detach().float())
+            captured[l] = (inp[0].detach().double(), out.detach().double())
         handles.append(out_proj.register_forward_hook(hook))
     try:
         model(input_ids=ids, attention_mask=mask)
@@ -91,7 +91,7 @@ def run(model_name, out_path):
             h_.remove()
 
     per_lh = {}
-    max_recon, max_sum_dev = 0.0, 0.0
+    max_recon, max_sum_dev, max_alg = 0.0, 0.0, 0.0
     block_ratio_all, self_scored_all, self_all_all = [], [], []
     for l in range(L):
         _, out_proj = attention_modules(model, l)
@@ -99,7 +99,9 @@ def run(model_name, out_path):
         x, out = captured[l]
         terms = torch.stack([x[..., j * dh:(j + 1) * dh] @ blocks[j] for j in range(H)])  # [H,B,T,d]
         recon = terms.sum(0) + bias
-        max_recon = max(max_recon, float((recon - out)[allpos].abs().max()))
+        full = x @ torch.cat(blocks, 0) + bias
+        max_alg = max(max_alg, float((recon - full)[allpos].abs().max()))
+        max_recon = max(max_recon, float((recon - out)[allpos].abs().max() / out[allpos].abs().max()))
         width = out.shape[-1] // H          # channel width the naive hook zeroes
         Wfull = torch.cat(blocks, 0)        # [d_in, d_out]
         for h in range(H):
@@ -139,8 +141,9 @@ def run(model_name, out_path):
             block_ratio_all.append(block_ratio)
             self_scored_all.append(rec["self_signed_share_scored"])
             self_all_all.append(rec["self_signed_share_all"])
-    print(f"[{model_name}] sanity: max |recon - output| = {max_recon:.2e}, max |sum shares - 1| = {max_sum_dev:.2e}")
-    if max_recon > TOL or max_sum_dev > TOL:
+    print(f"[{model_name}] sanity: algebra {max_alg:.1e}, relative recon vs fp32 output {max_recon:.1e}, "
+          f"share-sum {max_sum_dev:.1e}")
+    if max_alg > 1e-9 or max_recon > 1e-5 or max_sum_dev > TOL:
         raise SystemExit("sanity check failed")
 
     keys = ["self_signed_share_scored", "self_signed_share_all", "bias_signed_share_scored",
@@ -163,7 +166,8 @@ def run(model_name, out_path):
                    "timestamp_utc": datetime.now(timezone.utc).isoformat(),
                    "design": "revision/prespec/J5_naive_hook_decomposition.md (pre-specified)",
                    "num_layers": L, "num_heads": H, "n_examples": len(q), "induction_seed": INDUCTION_SEED,
-                   "sanity_max_abs_reconstruction_error": max_recon, "sanity_max_abs_share_sum_dev": max_sum_dev,
+                   "sanity_max_abs_algebra_error_fp64": max_alg, "sanity_max_relative_recon_error_vs_fp32_output": max_recon,
+                   "arithmetic": "float64 (amendment 1)", "sanity_max_abs_share_sum_dev": max_sum_dev,
                    "wall_clock_seconds": None},
         "summary": summary, "per_layer_mean": per_layer, "per_layer_head": per_lh,
     }

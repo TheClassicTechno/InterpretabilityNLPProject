@@ -47,3 +47,14 @@ Quantities 1-2 are averaged over positions in two ways, both reported:
 
 ## Output
 `revision/experiment_results/<model>_naive_hook_decomposition.json` (mode "x").
+
+## Amendment 1 (2026-12-13, after the first run stopped at the sanity check; no share values were saved or viewed)
+- The first GPT-2 run stopped because the reconstruction error was 2.9e-3, above the 1e-4 absolute tolerance.
+- Diagnosis: float32 rounding.
+  - GPT-2 layer 11 produces attention outputs up to 2,605 in magnitude, and float32 resolves about 1e-7 of a value. In every layer the error is about 1e-6 of that layer's largest output.
+  - In float64, the per-head sum matches the full matrix product to within 4e-12.
+- New sanity criterion:
+  - (a) the float64 per-head sum equals the float64 full product to within 1e-9 (the algebra is exact);
+  - (b) the float64 reconstruction differs from the module's float32 output by at most 1e-5 times that layer's max |output|.
+- All decomposition arithmetic is now done in float64. The share-sum check (tolerance 1e-4) is unchanged.
+- Quantities, predictions and falsifier are unchanged.
