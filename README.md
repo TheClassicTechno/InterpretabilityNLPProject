@@ -1,8 +1,25 @@
-# LLM NLP Interpretability Project
+# When Do Attention-Head Ablations Support Causal Claims?
 
-Code, saved results, and figures for the paper **"When Do Attention-Head
-Ablations Support Causal Claims? Projection-Level Confounds, Floor Effects,
-and Matched Controls"** (Juli Huang, Stanford University).
+**Projection-Level Confounds, Floor Effects, and Matched Controls**
+Juli Huang (sole author), Stanford University · **Paper:** [arXiv:2610.00373](https://arxiv.org/abs/2610.00373)
+
+Code, saved results and figures for the paper.
+
+**TL;DR.** Zeroing an attention head and measuring the drop in performance is a common way to claim
+a head is causally responsible for a behavior. On GPT-2 small this inference is fragile. A common
+post-projection ablation hook is nearly uncorrelated with a correct pre-projection ablation
+(Pearson r = 0.057), and the two select disjoint top-5 heads. Binary accuracy hides effects at floors
+and ceilings. With a held-out split and matched random-head and layer-matched controls, the selected
+heads' effect replicates (Monte Carlo p = 0.001), but task specificity does not hold up. Single-head
+ablation needs correct intervention placement, a graded metric and matched held-out controls before it
+supports a causal claim.
+
+| | |
+|---|---|
+| **Models** | GPT-2 small; replications on DistilGPT2 and Qwen2.5-1.5B-Instruct |
+| **Tasks** | Induction-style copying, an arithmetic control, a format-matched sequence-continuation control, indirect object identification |
+| **Checks** | 36 unit tests of the intervention and statistics; every number in the paper is mapped to a saved JSON field |
+| **Compute** | CPU only (one Apple M5 laptop); the main GPT-2 run takes about 3 minutes |
 
 The project studies whether attention-head ablation in small language models
 supports the causal claims it is typically used to make (GPT-2 small, with
