@@ -17,6 +17,13 @@ implementation bug and a floor effect that made the original conclusions unsuppo
 
 ## News
 
+- **Dec 2026:** revision experiments for the next version of the paper (see
+  [Revision experiments](#revision-experiments-dec-2026)): an exact decomposition of what the naive hook
+  removes, variable-length copying, and position-conditioned mean ablation. Each was pre-specified in
+  `revision/prespec/` before any code was run, and every pre-registered prediction held.
+- **Nov 2026:** response-period analyses: specificity at equal sample sizes (GPT-2, DistilGPT2) and
+  Qwen2.5 arithmetic scored in the corrected answer format (`scripts/run_equal_n_specificity.py`,
+  `scripts/run_qwen_arith_corrected_format.py`).
 - **Nov 2026:** workshop poster (61 × 85 cm) added in `neurips/poster/`.
 - **Oct–Nov 2026:** camera-ready version. Added mean and resample ablation, the Qwen2.5 replication,
   IOI, partition sensitivity, a format-matched control and exact floor intervals. Every number in
@@ -40,6 +47,24 @@ example does not replicate. Qwen2.5-1.5B-Instruct, a different architecture fami
 projection confound (r = 0.108, 0/5 overlap) and the matched-control separation under both
 baselines.
 
+## Revision experiments (Dec 2026)
+
+These results come after the workshop paper and are not in it. Designs and predictions are in
+`revision/prespec/` (J2, J3, J5), committed before each run; results are in
+`revision/experiment_results/`.
+
+| | Question | Result |
+| :-- | :--- | :--- |
+| **J5** | What does the naive hook actually remove? The attention output is a sum of one term per head plus a bias, so the slice it zeroes can be split exactly into each head's share. | At the scored position, the named head's own share of what is removed has a median of **0.050** (GPT-2), **0.059** (DistilGPT2) and **0.061** (Qwen2.5-1.5B). Other heads account for about 93–95%. The output-projection weights explain why: the share belonging to the named head is 0.077, 0.076 and 0.080, close to the 1/12 expected from unstructured mixing. |
+| **J2** | Are the selected copying heads just reading a fixed position? The copy distance is varied from 3 to 6 tokens. | No. On held-out prompts the five originally selected GPT-2 heads cost **0.441** nats (random 5-head sets: 95th percentile 0.125; p = 0.001 vs. random and layer-matched sets), and the effect holds at every distance (Holm-corrected p = 0.004 for each). Re-selecting heads picks 4 of the same 5 in GPT-2 and all 5 in DistilGPT2. Individual heads differ by distance, and the set's effect is smaller at distance 6 (0.233 nats). |
+| **J3** | What happens with a replacement value that respects position (the head's mean output at each position)? | The five zero-ablation heads have no measurable effect: **−0.004** nats (95% CI −0.009 to 0.002; p = 0.862 vs. random sets), compared with 0.412 under zero ablation. Selecting heads under this replacement picks five layer-10/11 heads, the same five that resample ablation picks (0.155 nats, p = 0.001). Per-head effects correlate with resample at r = 0.965 and with zero ablation at r = 0.248. This is consistent with the early-layer zero-ablation effect coming from pushing heads off their normal output range, but does not prove it. |
+
+```bash
+python scripts/run_naive_hook_decomposition.py --model gpt2 --output /tmp/j5_gpt2.json
+python scripts/run_variable_length_copying.py --model gpt2 --output /tmp/j2_gpt2.json
+python scripts/run_position_mean_ablation.py --output /tmp/j3_gpt2.json
+```
+
 ## Quickstart
 
 The reported runs used Python 3.9.6, PyTorch 2.8.0, transformers 4.57.3, NumPy 2.0.2 and
@@ -49,7 +74,7 @@ Matplotlib 3.9.4, pinned in `requirements.txt`.
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install --upgrade pip && python -m pip install -r requirements.txt
 
-python -m unittest discover -s tests -v     # 36 tests, a few seconds, no model download
+python -m unittest discover -s tests -v     # 41 tests, a few seconds, no model download
 python scripts/verify_paper_numbers.py      # check every number in the paper against saved results
 ```
 
@@ -168,15 +193,20 @@ src/
                               + the naive post-projection hook, kept only for the RQ0 comparison
   dataset.py, metrics.py,     task generation, teacher-forced exact match and log-probability,
   controls.py                 bootstrap intervals, matched controls, Monte Carlo p-values
+  position_mean.py            position-conditioned mean ablation (revision J3)
+  revision_tasks.py           variable-length copying prompts (revision J2)
   legacy_invalid_ablation.py  the original, invalid HeadAblator (history only)
 scripts/                      experiment pipeline, number verification, paper and poster figures
-tests/                        intervention-semantics and control checks (36 tests)
+tests/                        intervention-semantics and control checks (41 tests)
 neurips/
   neurips_2026.tex/.pdf       camera-ready paper; checklist.tex, reviewer_responses.md
   experiment_results/         saved results, verification reruns, provenance record
   figures/, poster/           paper figures and the workshop poster
   claim_evidence_map.md       every quantitative claim → the JSON field it comes from
   camera_ready_design.md      pre-specified camera-ready analyses
+revision/
+  prespec/                    pre-specified designs and predictions, committed before each run
+  experiment_results/         revision result files
 results/                      pre-audit exploratory runs (provenance only, not evidence)
 run_experiments.py, config.py, inspect_results.py, quick_test.py,
 src/{experiment,experiment_lite,baseline,analysis,visualization}.py   original exploratory pipeline
