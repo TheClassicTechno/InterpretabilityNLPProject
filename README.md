@@ -3,7 +3,7 @@
 **Projection-Level Confounds, Floor Effects, and Matched Controls**
 Juli Huang (Stanford University). *Interpretability as a Science* workshop, NeurIPS 2026.
 
-[Paper (PDF)](neurips/neurips_2026.pdf) · [Poster (PDF)](neurips/poster/poster.pdf) ·
+[arXiv:2610.00373](https://arxiv.org/abs/2610.00373) · [Paper (PDF)](neurips/neurips_2026.pdf) · [Poster (PDF)](neurips/poster/poster.pdf) ·
 [Claim → evidence map](neurips/claim_evidence_map.md) ·
 [Reproducibility provenance](neurips/experiment_results/reproducibility_provenance.md)
 
