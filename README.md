@@ -29,6 +29,21 @@ real implementation bug and a floor-effect problem that made the original
 conclusions unsupported (see [What changed](#what-changed) below). It was
 then rebuilt around that finding.
 
+## Latest (Dec 2026): revision experiments
+
+The current code is on the [`revision-2027`](https://github.com/TheClassicTechno/InterpretabilityNLPProject/tree/revision-2027)
+branch (41 tests). Its README covers three new pre-specified experiments that are not in the
+workshop paper:
+
+- **What the naive hook removes:** an exact decomposition shows that only about 5–6% of what the naive
+  hook removes for a head belongs to that head (median 0.050 GPT-2, 0.059 DistilGPT2, 0.061
+  Qwen2.5-1.5B). About 94% comes from the other heads.
+- **Not a fixed-position shortcut:** with the copy distance varied from 3 to 6 tokens, the selected heads
+  keep their held-out effect at every distance.
+- **Position-aware mean ablation:** under a replacement value that respects position, the
+  zero-ablation heads have no measurable effect. Re-selection picks the same five heads as resample
+  ablation (per-head r = 0.965).
+
 ## What the paper shows
 
 Working with GPT-2 small, on a controlled induction-style copying task, an
