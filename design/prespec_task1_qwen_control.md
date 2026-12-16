@@ -62,7 +62,14 @@ zero-selected heads under zero ablation and the mean-selected heads under mean a
 
 ### Prediction
 
-TODO (Nick)
+Prediction (Nick, written 2026-12-09, before the full run)
+Ablating the copying heads will hurt the sequence control less than it hurts copying, by more than the ±10-point margin. Continuing a known sequence relies mostly on knowledge the model already has, while copying depends on looking back at the prompt.
+Rough sizes (exact match): copying falls from 99.0% to about 60%; the sequence control falls from 91.3% to about 74%.
+The copying heads will hurt the sequence control more than random heads do, including layer-matched random heads.
+
+No prediction is made for log-prob.
+
+(Committed 2026-12-16; written on 2026-12-09 and not changed since. No Qwen control results have been seen.)
 
 ## 3. Item specs
 
