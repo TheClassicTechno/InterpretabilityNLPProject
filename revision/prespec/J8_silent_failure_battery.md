@@ -137,3 +137,26 @@ Disclosure: before writing this amendment we read, without running anything, the
 - Per (implementation, model): the count of (l, h) in each section-3 class; both head-change medians (section 2); the count of (l, h) with non-finite values; the count of (l, h) below the T4 noise floor; the outcome of each float64 rerun; for (b-resample), the number of examples used and dropped; and the configuration-level warning text, kept separate from load-time warnings.
 
 Everything not changed here stands as written above.
+
+## Amendment 2 (2026-12-16, Nick, before any battery code was written or run; no results exist)
+
+This replaces the parts of amendment 1 named below. Everything else in amendment 1 stands.
+
+### Mean reference (replaces amendment 1, section 7, first bullet)
+- (b-mean) uses the paper's mean: `ValidatedHeadAblator.compute_head_means` on the discovery split (the first 100 of the 200 copying examples, seed 0, non-padded positions), as `scripts/run_neurips_experiments.py` does with `--ablation mean`. It is applied with `_head_mean_ablation_pre_hook`. J3's position-conditioned mean is still not used.
+- The 20 battery examples are held-out examples, so none of them is in the mean set.
+- On each model, the mean is computed from that model's own forward passes by the same procedure.
+
+### Resample (replaces amendment 1, section 7, second bullet)
+- Partners are chosen as in `scripts/run_resample_copying.py`. `match_resample_sources` is called once on all 200 copying examples (seed 0) in their original order, with split ids (the first 100 are discovery, the last 100 held-out), signatures from `copying_token_signature` with the model's own tokenizer, and `np.random.default_rng(seed)`. Each battery example (held-out indices 100-119) takes its partner from that result, so every partner is another held-out example with the same token layout.
+- (b-resample) runs three times: seed 2 (main), then seeds 3 and 4. Each seed is a separate configuration, P1 applies to each, and the output reports, per seed, the number of examples used and dropped.
+- On GPT-2 these are the paper's exact partners. On other models the signatures come from that model's tokenizer, so the partners follow the paper's procedure but can differ.
+
+### T4 (replaces amendment 1, section 6, first two bullets)
+- Let r be the stated replacement for the ablation type: zero, the discovery-split mean, or the resample partner's z^h. Let e = W_O^h (r - z^h_clean), the change in o that a correct ablation of that type would cause. T4 passes if max |o_abl - o_clean| >= 0.01 * max |e|, both maxima over the batch and all non-padded positions.
+- (a) uses the zero-ablation e = -W_O^h z^h_clean, because that is what (a) should have done. So do (c), (d) and (e), which all claim to zero-ablate head h; (e) uses TransformerLens's `W_O[l, h]`.
+- If max |e| < 1e-5 * max |o_clean| (the T3 tolerance), that (l, h) is recorded as "T4 below noise floor", counted in the output, and left out of the T4 pass and fail counts.
+- The float64 rerun rule (amendment 1, section 6, third bullet) is unchanged.
+
+### Where the Qwen runs happen
+- All Qwen2.5-1.5B runs, including any float64 reruns, are done on Juli's machine (24 GB RAM), on CPU in float32 as specified (float64 for the reruns).
