@@ -8,10 +8,22 @@ def attention_modules(model, layer_idx):
     projection's input is the concatenation of the per-head outputs in
     every supported architecture, so pre-projection hooks isolate heads.
     GPT-2 family: `transformer.h[l].attn` / `.c_proj`.
-    Llama/Qwen2 family: `model.layers[l].self_attn` / `.o_proj`."""
+    GPT-NeoX/Pythia: `gpt_neox.layers[l].attention` / `.dense`.
+    Llama/Qwen2/SmolLM2 family: `model.layers[l].self_attn` / `.o_proj`.
+
+    Checked against the installed `transformers` (4.57) source for
+    GPTNeoXAttention and LlamaAttention: the attention output
+    [batch, seq, num_heads, head_dim] is reshaped to
+    [batch, seq, num_heads * head_dim] and passed straight to
+    `dense` / `o_proj`, so slice h of the projection input is query head h.
+    In grouped-query models (SmolLM2, Qwen2) there is one slice per QUERY
+    head (`num_attention_heads`), not per key/value head."""
     if hasattr(model, "transformer") and hasattr(model.transformer, "h"):
         attn = model.transformer.h[layer_idx].attn
         return attn, attn.c_proj
+    if hasattr(model, "gpt_neox") and hasattr(model.gpt_neox, "layers"):
+        attn = model.gpt_neox.layers[layer_idx].attention
+        return attn, attn.dense
     if hasattr(model, "model") and hasattr(model.model, "layers"):
         attn = model.model.layers[layer_idx].self_attn
         return attn, attn.o_proj
