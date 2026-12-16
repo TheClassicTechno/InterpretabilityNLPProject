@@ -1,16 +1,23 @@
-# Pre-specification N1: the pipeline on architectures outside the GPT-2 family
+# Pre-specification N1: the full pipeline on architectures outside the GPT-2 family
 
-Written 2026-12-16, before any pipeline run on these models. Nick runs it (issue #2, N1). Reported regardless of outcome. Changes after this point go in a dated amendment at the bottom, written before results are seen.
+Written 2026-12-16, before any pipeline run on these models. Nick runs it (issue #2, N1). Reported regardless of outcome.
+
+This is a draft until Nick commits the Predictions and "What would change the conclusion" sections. That commit freezes it. Changes after that go in a dated amendment at the bottom, written before results are seen.
+
+Revised 2026-12-16, before freezing and before any run:
+- The arithmetic control is now scored as the paper scored Qwen2.5: the original format is primary, and the no-space format is a secondary rescoring.
+- The scope is now the full pipeline run on GPT-2: resample ablation, the partition analysis and the format-matched sequence control were added.
 
 ## Question
 Every causal result so far comes from GPT-2, DistilGPT2 and Qwen2.5-1.5B. Two of these are GPT-2 family, and Qwen2.5 shares its block layout with Llama.
 
 Questions:
-- (1) Do the RQ0, RQ1 and RQ2 findings hold on a GPT-NeoX model and on a small Llama-style grouped-query model?
+- (1) Do the RQ0-RQ3 findings hold on a GPT-NeoX model and on a small Llama-style grouped-query model?
   - RQ0: does the naive post-projection slice disagree with the pre-projection hook?
-  - RQ1: is the off-target arithmetic task at floor?
-  - RQ2: do the selected heads beat matched random-head controls on held-out data, and are they specific to copying?
-- (2) Does mean ablation change the selected set as it did on GPT-2?
+  - RQ1: where is the model on each task (floor, headroom, ceiling), and does the arithmetic floor depend on the answer format?
+  - RQ2: do the selected heads beat matched head controls on held-out data, and are they specific to copying, against arithmetic and against the format-matched sequence task?
+  - RQ3: does the replacement value (zero, mean, resample) change which heads are selected and whether the zero-selected heads keep their effect?
+- (2) Which pattern does each new model follow? On GPT-2 the replacement value decides the result; on Qwen2.5 it barely matters.
 
 ## Models
 Both are pinned to the revision the adapter tests were run against.
@@ -25,7 +32,10 @@ Both are pinned to the revision the adapter tests were run against.
 - Settings:
   - CPU, float32, default attention implementation (SDPA), as `ModelLoader` loads them;
   - transformers 4.57.3, torch 2.8.0 (the versions of the saved GPT-2 files).
-- Out of scope here: the Qwen2.5-1.5B repeat (N1's third model). It needs more than the 8 GB laptop and gets its own pre-spec once compute is arranged.
+- Out of scope here:
+  - the Qwen2.5-1.5B repeat (N1's third model), which needs more than the 8 GB laptop and gets its own pre-spec once compute is arranged;
+  - IOI, whose reference circuit exists only for GPT-2;
+  - N = 500 reruns, which are N4.
 
 ## Intervention
 - Location: a forward pre-hook on the attention output projection, via `attention_modules()`.
@@ -38,43 +48,92 @@ Both are pinned to the revision the adapter tests were run against.
   - removing the hook restores the logits exactly;
   - the naive hook leaves the projection input untouched.
   - For SmolLM2 only: perturbing one KV head's value weights moves exactly the 3 slices of its query group.
-- Zero ablation (primary) and mean ablation (reference means from the copying discovery split, all non-padding positions), as in the submission.
+- Replacement values, all at this location:
+  - zero (primary);
+  - mean: the head's mean over all non-padding positions of the copying discovery split, applied unchanged to every split;
+  - resample: the head's slice from a different copying example in the same split with the same per-word token signature, so every position plays the same role.
 - The naive post-projection slice is run only for the RQ0 comparison.
 
 ## Data
 Same generators and seeds as the saved GPT-2 files.
-- Copying (target): `get_induction_tasks`, seed 0, N = 200.
+- **Copying (target):** `get_induction_tasks`, seed 0, N = 200.
   - discovery = examples 0-99; held-out = examples 100-199.
-  - Both tokenizers build the full 80-word single-token pool, and all 200 examples pass `is_valid_qa`.
-- Arithmetic (off-target control): `get_arithmetic_control_tasks`, seed 1, N = 200, max operand 20.
-  - Pythia tokenizes " 24" as one token, so the original format is kept.
-  - SmolLM2 splits " 24" into a bare space plus one token per digit: `['Ġ', '2', '4']`. This is the Qwen problem that `run_qwen_arith_corrected_format.py` addressed.
-  - For SmolLM2 the arithmetic task is therefore scored in both formats:
-    - original (" 24"), for comparability;
-    - corrected ("24", no leading space), primary for specificity.
-  - Both are reported.
+  - Both tokenizers build the full 80-word single-token pool.
+- **Arithmetic (off-target control):** `get_arithmetic_control_tasks`, seed 1, N = 200, max operand 20, answer " <a+b>".
+  - Pythia tokenizes " 24" as one token.
+  - SmolLM2 splits it into a bare space plus one token per digit (`['Ġ', '2', '4']`), the same split the paper found for Qwen2.5.
+  - All 200 questions remain valid with the answer written without the leading space ("24"), for both tokenizers.
+- **Ordered-sequence continuation (format-matched control):** `get_sequence_continuation_tasks`, all non-wrapping windows.
+  - Pythia: N = 129 (92 numerals, 19 letters, 13 number words, 5 months), the same items as GPT-2.
+  - SmolLM2: N = 37 (19 letters, 13 number words, 5 months).
+    - SmolLM2 splits every numeral into a bare space plus digits, so the generator drops all 92 numeral windows.
+    - The SmolLM2 contrast therefore rests on 37 examples and has no numerals. It is reported with that N and that composition.
 
-## Analyses (per model; the same code as `scripts/run_neurips_experiments.py`)
-A. **RQ1 baselines.** Exact match and mean log-probability, each with a bootstrap 95% CI (2,000 resamples), on copying and on arithmetic (both formats for SmolLM2).
-B. **RQ0.** Per-head discovery Delta under the naive slice and under the pre-projection hook, across all heads. Reported:
-   - Pearson r and Spearman rho;
-   - mean |difference|;
-   - top-5 overlap.
-C. **RQ2.**
-   - Selection: top 5 by mean discovery Delta.
-   - Held-out Delta against 1,000 random 5-head sets (seed 42) and 1,000 layer-matched sets (seed 43); p = (k+1)/1001.
-   - Bootstrap CI on the candidates' held-out Delta.
-   - Discovery-vs-held-out Spearman over all heads.
-   - Specificity S = held-out copying Delta - arithmetic Delta, against random sets.
-D. **Mean ablation.**
-   - RQ2 repeated with mean ablation.
-   - Zero-vs-mean Pearson and Spearman on discovery.
-   - Top-5 overlap with the zero-selected set.
+## Arithmetic answer format (as the paper handled Qwen2.5)
+Both scores are kept for both models.
+- **Primary, original format (" 24").** All pipeline numbers use this format: the RQ1 baseline, the arithmetic specificity contrast, and the partition analysis. This is what the paper's Qwen2.5 table reports.
+- **Secondary, no-space format ("24"), same 200 questions.**
+  - For both models, as `scripts/diagnose_arithmetic_format.py` did for GPT-2, DistilGPT2 and Qwen2.5 (no ablation):
+    - exact match in the no-space format;
+    - how often the first answer token is predicted;
+    - how often the remaining answer tokens are predicted given the gold prefix;
+    - the most frequent argmax at the first answer position.
+  - For SmolLM2 only, the full rescoring of `scripts/run_qwen_arith_corrected_format.py`:
+    - per-head arithmetic Delta over all heads under zero and mean ablation;
+    - the specificity of the same zero- and mean-selected candidates, against the same 1,000 random head sets;
+    - the original-format specificity next to it;
+    - the Pearson r between original- and no-space-format per-head arithmetic Delta.
+  - Examples that fail `is_valid_qa` in the no-space format are dropped and counted (none expected; see Data).
 
-## Sanity checks (the run stops if any fails)
-- Before loading either new model, the script recomputes GPT-2 zero ablation on copying (seed 0, N = 200). Every per-head held-out Delta must match `neurips/experiment_results/gpt2_results.json` -> `rq2_candidate_vs_controls.per_head_delta_heldout` to within 1e-4. There are no saved numbers for the new models, so this checks the shared code path.
-- `tests/test_new_architectures.py` and the full suite pass on the commit that is run.
-- For each new model, the unablated per-example log-probabilities are computed twice and must be identical. The baseline must also be the same under every ablation method (the pipeline's existing assert).
+## Analyses (per model)
+All statistics, seeds and control procedures are those of the existing scripts:
+- Top 5 by mean discovery Delta.
+- 1,000 random 5-head sets (seed 42) and 1,000 layer-matched sets (seed 43).
+- One-sided p = (k+1)/1001.
+- Percentile bootstrap CIs, 2,000 resamples over examples.
+- Control ranges are the 5th-95th percentile of the draws.
+
+A. **Main pipeline, zero and mean** (`run_neurips_experiments.py --ablation mean`).
+   - RQ1 baselines: exact match and log-probability on copying and arithmetic.
+   - RQ0:
+     * naive vs pre-projection per-head discovery Delta over all heads;
+     * Pearson r, Spearman rho, mean |difference|, top-5 overlap.
+   - RQ2, under zero and under mean:
+     * the candidates' held-out Delta against both controls;
+     * discovery-vs-held-out Spearman over all heads;
+     * arithmetic specificity S = held-out copying Delta - arithmetic Delta, against random sets.
+   - Zero vs mean:
+     * per-head Pearson and Spearman on discovery;
+     * top-5 overlap;
+     * the held-out Delta of the zero-selected heads under mean ablation.
+B. **Robustness** (`run_camera_ready_robustness.py`, C1 and C2).
+   - C1: 20 random 100/100 partitions (seeds 1000-1019), zero ablation.
+     * Per partition: selection, both head controls, rank stability, arithmetic specificity.
+     * Reported: how often the original candidates are reselected, and the distribution of p-values.
+   - C2: the sequence task.
+     * Baseline exact match and log-probability.
+     * The zero-selected candidates' Delta on it against random sets.
+     * Their specificity (held-out copying Delta - sequence Delta) against random sets (primary).
+     * The same for the mean-selected candidates under mean ablation (secondary).
+C. **Resample ablation** (`run_resample_copying.py`, R1-R4).
+   - R1: held-out resample Delta of the zero-selected candidates against both controls (source seed 2).
+   - R2: selection under resample, with the held-out Delta against both controls.
+   - R3: per-head Pearson r of resample with zero and with mean, on discovery, and top-5 overlaps.
+   - R4: R1 and R2 repeated with source seeds 3 and 4.
+   - Examples with no same-signature partner in their split are excluded and counted. The tokenizer check found 1 such example on Pythia (in discovery, as on GPT-2) and none on SmolLM2.
+D. **Arithmetic answer format**: as specified in the section above.
+
+## Sanity checks (each step stops if its check fails)
+- **Before loading either new model:** recompute GPT-2 zero ablation on copying (seed 0, N = 200). Every per-head held-out Delta must match `neurips/experiment_results/gpt2_results.json` -> `rq2_candidate_vs_controls.per_head_delta_heldout` to within 1e-4. There are no saved numbers for the new models, so this checks the shared code path.
+- **Before step A:** `tests/test_new_architectures.py` and the full suite pass on the commit that is run.
+- **Within step A:** the unablated per-example log-probabilities are computed twice and must be identical. The baseline must also be the same under every ablation method (the pipeline's existing assert).
+- **Steps B, C and D** each first reproduce numbers from that model's step-A output file, as the existing scripts do against the saved GPT-2 files:
+  - B: the original partition's per-head held-out and arithmetic Delta, within 1e-4.
+  - C, as `run_resample_copying.py` does:
+    - the unablated per-example copying log-probabilities match the step-A file;
+    - resampling an example from itself leaves its log-probability unchanged;
+    - source and target batches are token-aligned.
+  - D: the original-format arithmetic baseline and the candidates' arithmetic Delta, within 1e-3, as in the Qwen2.5 rescoring.
 
 ## Predictions
 TODO (Nick): fill in and commit before any run on these models.
@@ -83,18 +142,22 @@ TODO (Nick): fill in and commit before any run on these models.
 TODO (Nick): write together with the predictions.
 
 ## Open before freezing
-- TODO (Nick): include resample ablation (`run_resample_copying.py`) for these models, or leave it to a later amendment?
+- TODO (Nick): accept the SmolLM2 sequence control at N = 37 with no numerals, or change it in this draft (see Data).
 
 ## Output
-- `revision/experiment_results/pythia-410m_new_architecture.json`
-- `revision/experiment_results/smollm2-360m_new_architecture.json`
+One file per model and step, each opened with mode "x" and never overwritten. `neurips/experiment_results/` is only read.
+- `revision/experiment_results/<model>_n1_pipeline.json` (A)
+- `revision/experiment_results/<model>_n1_robustness.json` (B)
+- `revision/experiment_results/<model>_n1_resample_copying.json` (C)
+- `revision/experiment_results/<model>_n1_arith_format.json` (D)
 
-Each is opened with mode "x" and never overwritten. `neurips/experiment_results/` is only read.
+Here `<model>` is `pythia-410m` or `smollm2-360m`.
 
 ## Code location
 - `attention_modules()` in `src/ablation.py`: the GPT-NeoX branch is new; SmolLM2 uses the existing Llama/Qwen2 branch.
 - Tests: `tests/test_new_architectures.py`.
-- Run script (to be written): `scripts/run_new_architectures.py`.
-  - It reuses the functions in `scripts/run_neurips_experiments.py` but writes its own output with mode "x".
-  - `run()` in that file opens its output with mode "w" and defaults to `neurips/experiment_results/`, so it is not called directly.
+- Run script (to be written): `scripts/run_new_architectures.py`, with one stage per step A-D.
+  - It reuses the functions of the existing scripts. It does not call them as they stand, because:
+    - `run_neurips_experiments.run()` opens its output with mode "w" and defaults to `neurips/experiment_results/`;
+    - the robustness and resample scripts read their reference numbers from `neurips/experiment_results/` and accept only GPT-2 and DistilGPT2.
 - One model is loaded at a time (8 GB laptop, about 1.9 GB peak per model in the tests).
