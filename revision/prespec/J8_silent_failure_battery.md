@@ -160,3 +160,23 @@ This replaces the parts of amendment 1 named below. Everything else in amendment
 
 ### Where the Qwen runs happen
 - All Qwen2.5-1.5B runs, including any float64 reruns, are done on Juli's machine (24 GB RAM), on CPU in float32 as specified (float64 for the reruns).
+
+## Amendment 3 (2026-12-16, Nick, before any battery code was written or run; no results exist)
+
+This replaces the parts of amendments 1 and 2 named below. Everything else stands.
+
+### Noise floor (replaces amendment 2, T4 section, third bullet)
+- An (l, h) is "below noise floor" when 0.01 * max |e| < 1e-5 * max |o_clean|, that is, when the T4 threshold itself is below the T3 tolerance. Such an (l, h) has no T4 result.
+
+### A separate label for those heads (adds to amendment 1, section 3)
+- "Below noise floor" is a label of its own, for every implementation. These (l, h) are counted and reported separately, with their T1-T3 results.
+- They are left out of the whole-run label of (c). If every (l, h) in a run is below the noise floor, the run's label is "below noise floor".
+- For the other implementations, only T4 is affected: their T1-T3 results still count towards pass or fail.
+
+### Who runs what (replaces "Nick runs it" at the top)
+- Nick runs every cell except the Qwen2.5-1.5B cells. Juli runs those on her machine (amendment 2).
+
+### Pinned library versions
+- Every cell runs with torch 2.8.0 and transformers 4.57.3.
+- The script records the Python, torch and transformers versions in the output JSON at start-up, and stops before any forward pass if torch or transformers differs from these.
+- This includes the separate environment for (e). If TransformerLens cannot be installed alongside these versions, (e) is reported as "not run" with that reason, under the original rule.
