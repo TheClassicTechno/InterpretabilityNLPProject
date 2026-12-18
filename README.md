@@ -7,11 +7,9 @@ Juli Huang (Stanford University). *Interpretability as a Science* workshop, Neur
 [Claim → evidence map](neurips/claim_evidence_map.md) ·
 [Reproducibility provenance](neurips/experiment_results/reproducibility_provenance.md)
 
-Attention-head ablation is routinely used to claim that particular heads *cause* a behavior. This
-project tests when that inference holds, on GPT-2 small with replications on DistilGPT2 and
-Qwen2.5-1.5B-Instruct. It began as a "which heads matter" study. Auditing it turned up an
-implementation bug and a floor effect that made the original conclusions unsupported (see
-[Project history](#project-history)), and it was rebuilt around those findings.
+Does zeroing a slice of a transformer’s attention output isolate one head? Across GPT-2 small, DistilGPT2 and Qwen2.5-1.5B-Instruct, the target head’s median signed share of the contribution removed at the scored position was only **5–6%**. Even with the intervention placed before projection, the choice of replacement changed which heads appeared important.
+
+[Workshop findings](#findings) · [December 2026 experiments](#revision-experiments-dec-2026) · [Quickstart](#quickstart) · [Project history](#project-history)
 
 ![Main figure: accuracy vs. log-probability, candidate heads vs. matched controls, and task specificity](neurips/figures/main_figure.png)
 
