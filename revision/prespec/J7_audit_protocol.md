@@ -100,6 +100,31 @@ Under `revision/audit/` (sheets are never overwritten; one file per coder):
 - `adjudication.csv`;
 - `summary.json` (counts, kappa, intervals, produced by a script).
 
+## Amendment 1 (2026-12-18, before any search, screening or coding)
+Roles change at Juli's request. Coding by an LLM agent is part of the method and must be described in the paper itself, not only in an AI disclosure statement.
+
+**Roles:**
+- **Coder 1: Claude**, an LLM agent (model ID `claude-opus-5-5`, run in Claude Code). It:
+  - runs the search;
+  - screens every paper;
+  - codes every included case.
+  For every code it records the repository URL, the commit hash, the file and line, and the verbatim line(s) that justify the code. Without these, the code does not count.
+- **Coder 2: Nick**, independently and blind to Coder 1's codes. He:
+  - screens a random 25% of the frame (seed 20261217);
+  - codes every case Coder 1 marks N, O or A;
+  - codes a random 30% (seed 20261217) of the cases Coder 1 marks C or NA.
+  If time allows, he codes all cases. The number he coded is reported.
+- **Adjudicator: Juli.** She resolves every disagreement and logs it.
+
+**Agreement:**
+- Cohen's kappa and raw agreement are reported on the double-coded set.
+- They are reported separately for the cases selected because Coder 1 marked them N/O/A and for the random sample.
+- The first set is not a random sample, so only the random sample estimates Coder 1's error rate on C/NA.
+
+**Reported counts:** final (adjudicated) codes for double-coded cases, and Coder 1's codes for the rest, stated as such.
+
+**Freezing:** the role lines below replace the earlier ones. Juli's earlier approval covered the two-human design, so she re-approves here.
+
 ## Sign-off log (freezes the protocol)
-- Coder 1 (Juli): approved 2026-12-18
+- Coder 1 (Claude, LLM agent) and adjudicator (Juli): approved by Juli 2026-12-18 (Amendment 1)
 - Coder 2 (Nick): ______ date ______
