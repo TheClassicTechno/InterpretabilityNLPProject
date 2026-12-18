@@ -135,14 +135,38 @@ D. **Arithmetic answer format**: as specified in the section above.
     - source and target batches are token-aligned.
   - D: the original-format arithmetic baseline and the candidates' arithmetic Delta, within 1e-3, as in the Qwen2.5 rescoring.
 
-## Predictions
-TODO (Nick): fill in and commit before any run on these models.
+## Prediction (Nick, written 2026-12-18, before any N1 run)
+1. Shortcut vs correct hook: the two pick completely different heads on both models (top-5 overlap ≤ 1/5, low per-head correlation), as on GPT-2 and Qwen.
+2. Top 5 vs controls: the top 5 copying heads beat both random and same-layer controls (p ≤ 0.05) on both models.
+3. Specificity vs arithmetic: borderline on both models, near p = 0.05 rather than clearly established, given smaller models and samples.
+4. Mean replacement: Pythia shares about 1 of 5 heads with the zero-ablation top 5 (GPT-2-like); SmolLM2 shares about 3–4 of 5 (Qwen-like). Reasoning: Pythia is closer to GPT-2 in design and training scale; SmolLM2 is modern and trained on far more data, like Qwen.
+5. Resample: in between overall. On Pythia, resample behaves closer to mean (the zero-picked heads lose most of their effect); on SmolLM2, closer to zero (they keep most of it).
+All other analyses (baselines, sequence task, 20 random splits, layer locations) are exploratory, with no prediction.
+
+In full, these analyses from the Analyses section are exploratory, with no prediction:
+- A, RQ1: all baselines (exact match and log-probability on copying and arithmetic).
+- A, RQ0: Spearman rho and mean |difference|. Prediction 1 and its rule use the top-5 overlap and the Pearson r.
+- A, RQ2: the discovery-vs-held-out Spearman over all heads.
+- A, RQ2 under mean ablation: the mean-selected heads against both controls, and their arithmetic specificity. Predictions 2 and 3 are about the zero-selected heads.
+- A, zero vs mean: the per-head Pearson and Spearman on discovery.
+- The layers in which the selected heads lie, under every replacement value.
+- B, C1: the 20 random partitions.
+- B, C2: the sequence task, its baseline and both contrasts (zero and mean).
+- C, R2: selection under resample.
+- C, R3: the per-head correlations and overlaps of resample with zero and mean. They describe "in between overall" in prediction 5, which sets no threshold.
+- C, R4: source seeds 3 and 4.
+- D: the whole arithmetic answer-format step, for both models.
 
 ## What would change the conclusion
-TODO (Nick): write together with the predictions.
+- Shortcut confound: generalizes to a model if top-5 overlap ≤ 2/5 and per-head r < 0.5; does not if overlap ≥ 4/5 or r ≥ 0.8; otherwise partial.
+- Top 5 vs controls: the heads "matter" only if p ≤ 0.05 against both random and same-layer controls. Failing means no small head set was found for that model, reported as a finding, not a method failure.
+- Specificity: established only if the arithmetic contrast has p ≤ 0.05. The sequence task is supporting evidence; SmolLM2's 37-item, no-numeral version counts as weaker evidence.
+- Replacement value: the replacement "changes the result" if the mean-picked top 5 share ≤ 2 heads with zero's, or the zero-picked heads keep < 50% of their effect under mean, or the zero-picked heads' resample p > 0.05.
+- Each model is judged separately, with Holm correction across the two models within each test family, as in J2.
+- If the two models disagree, that is reported as model dependence, consistent with the paper's statement that baseline dependence must be checked per model. It does not overturn RQ3.
 
-## Open before freezing
-- TODO (Nick): accept the SmolLM2 sequence control at N = 37 with no numerals, or change it in this draft (see Data).
+## Decided at freezing (2026-12-18)
+- The SmolLM2 sequence control is accepted at N = 37 with no numerals (see Data). It is reported as a reduced task and counts as weaker evidence than the 129-item Pythia version.
 
 ## Output
 One file per model and step, each opened with mode "x" and never overwritten. `neurips/experiment_results/` is only read.
