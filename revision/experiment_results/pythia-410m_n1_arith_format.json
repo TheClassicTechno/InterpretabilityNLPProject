@@ -1,0 +1,101 @@
+{
+  "config": {
+    "model_name": "EleutherAI/pythia-410m",
+    "model_key": "pythia-410m",
+    "revision": "9879c9b5f8bea9051dcb0e68dff21493d67e9d4f",
+    "device": "cpu",
+    "dtype": "float32",
+    "attn_implementation": "sdpa",
+    "num_layers": 24,
+    "num_heads": 16,
+    "num_key_value_heads": 16,
+    "torch_version": "2.8.0",
+    "transformers_version": "4.57.3",
+    "torch_threads": 4,
+    "git_commit": "0cc12c53b13782f6e0065e91655565b90e171fd9",
+    "git_branch": "nick/n1-architectures",
+    "code_files_modified_since_commit": [],
+    "code_sha256": "ec3aa3e3d2f21af79ef795071152af9fb6a1b88393988a2aca23b260420f2170",
+    "timestamp_utc": "2026-12-18T13:04:50.910211+00:00",
+    "design": "revision/prespec/N1_new_architectures.md (step D), pre-specified",
+    "seeds": {
+      "induction": 0,
+      "arithmetic": 1,
+      "control_sampling": 42
+    },
+    "top_k_candidates": 5,
+    "n_bootstrap": 2000,
+    "n_control_draws": 1000,
+    "work_dir": "revision/n1_checkpoints/pythia-410m",
+    "sessions": [
+      {
+        "start_utc": "2026-12-18T07:26:08.134524+00:00",
+        "pid": 32317,
+        "git_commit": "0cc12c53b13782f6e0065e91655565b90e171fd9",
+        "git_branch": "nick/n1-architectures",
+        "code_files_modified_since_commit": []
+      }
+    ],
+    "wall_clock_seconds_last_session": 63.33,
+    "arithmetic_formats": {
+      "primary": "original, answer ' <a+b>'",
+      "secondary": "no leading space, answer '<a+b>'"
+    },
+    "mean_reference": "copying discovery split, all non-padding positions",
+    "sanity_max_abs_dev_vs_step_a": 0.0,
+    "sanity_tolerance": 0.001
+  },
+  "original_format_baseline": {
+    "accuracy_mean": 0.0,
+    "logprob_mean": -7.132577517032623
+  },
+  "nospace_format_baseline": {
+    "n": 200,
+    "n_dropped_invalid": 0,
+    "accuracy_mean": 0.095,
+    "logprob_mean": -3.3967538112401963,
+    "example": [
+      "Q: 5+19=",
+      "24",
+      [
+        "24"
+      ]
+    ]
+  },
+  "format_diagnostic": {
+    "n": 200,
+    "example_answer_tokens": [
+      "\u012024"
+    ],
+    "example_unspaced_answer_tokens": [
+      "24"
+    ],
+    "first_answer_token_correct": 0,
+    "remaining_answer_tokens_all_correct_given_gold_prefix": 200,
+    "top_first_position_argmax": [
+      [
+        "16",
+        23
+      ],
+      [
+        "22",
+        21
+      ],
+      [
+        "17",
+        16
+      ],
+      [
+        "12",
+        15
+      ],
+      [
+        "10",
+        15
+      ]
+    ],
+    "unspaced_answer_n_valid": 200,
+    "unspaced_answer_exact_match": 0.095
+  },
+  "nospace_rescoring": null
+}
