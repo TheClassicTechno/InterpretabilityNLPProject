@@ -77,3 +77,15 @@ CPU, float32, repo `.venv` (torch 2.8.0, transformers 4.57.3), matching the save
 ## Output
 - `revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control.json` and `revision/experiment_results/gpt2_sequence_control_v2.json` (mode "x").
 - Logs: `revision/logs/J4_*.log`.
+
+## Post-run note (2026-12-18, after the run; disclosure, not an amendment)
+1. **Design flaw.**
+   - The 7-item day cycles (days, day_abbr) wrap, so in every one of their windows the answer x8 equals x1.
+   - The answer is therefore present in the prompt for 14 of the 103 Qwen examples (and 14 of the 195 GPT-2 examples). That breaks the control's defining property.
+   - Months (12 items) never repeat within a window and are unaffected.
+   - The flaw was missed when this pre-spec was written, and `tests/test_sequence_v2.py` even asserts such a window.
+   - Direction: for Qwen, ablating the copying candidates made these examples slightly easier (candidate sequence delta −0.089 days, −0.115 day_abbr). So they raised S rather than lowered it.
+2. **Status.**
+   - This analysis duplicated an earlier pre-specified design on branch `task1-qwen-control`: 92 examples, which exclude any window whose answer is among x1..x7; prediction committed 2026-12-16.
+   - That design is the primary Qwen sequence control.
+   - This J4 result is reported only as a secondary check, with this flaw stated.
