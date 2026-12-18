@@ -1,0 +1,15 @@
+/Users/julih/Documents/InterpretabilityNLPProject/.venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+Loading Qwen/Qwen2.5-1.5B-Instruct on cpu...
+sanity copying baseline dev 0.00e+00
+sanity zero candidates dev 0.00e+00
+sanity mean candidates dev 0.00e+00
+v2 control: n=103 acc=0.854 lp=-0.840 close=False
+  head_ablation: S=0.234 p=0.001 (1308s)
+  mean_ablation: S=0.179 p=0.001 (2587s)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+wrote /Users/julih/Documents/InterpretabilityNLPProject/revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control.json
+{"P1_zero_S_pos_p_le_0.05": true, "P2_baseline_close": false}
