@@ -101,5 +101,5 @@ Under `revision/audit/` (sheets are never overwritten; one file per coder):
 - `summary.json` (counts, kappa, intervals, produced by a script).
 
 ## Sign-off log (freezes the protocol)
-- Coder 1 (Juli): ______ date ______
+- Coder 1 (Juli): approved 2026-12-18
 - Coder 2 (Nick): ______ date ______
