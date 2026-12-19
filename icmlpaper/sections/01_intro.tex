@@ -7,13 +7,13 @@ afterward can still change the prediction, even though the head itself keeps
 its original output. A ranking based on these changes can send a researcher
 looking for a circuit in the wrong set of heads.
 
-We ask three questions.
+Five questions guide the comparisons.
 \begin{enumerate}
-\item What does the post-projection hook actually remove?
-(Section~\ref{sec:decomp})
-\item How does hook placement affect recovery of a known circuit?
-(Section~\ref{sec:ioi})
-\item When the hook changes the intended head, how specific is its effect to the task used to select it? (Section~\ref{sec:checks})
+\item How does hook placement change which heads we identify in a known circuit?
+\item How specific are the selected heads to copying?
+\item Can changes in a later head offset an earlier intervention?
+\item How do head rankings and effect estimates depend on the replacement and the metric?
+\item Which effects recur across model sizes and tasks?
 \end{enumerate}
 
 In GPT-2, DistilGPT2 and Qwen2.5-1.5B, the named head accounts for a

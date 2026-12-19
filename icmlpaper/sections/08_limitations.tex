@@ -1,11 +1,11 @@
 \section{Limitations and conclusion}\label{sec:limits}
 
-\paragraph{Scope.} Our models are small: GPT-2, DistilGPT2 and Qwen2.5-1.5B.
+\paragraph{Scope.} The main implementation tests cover GPT-2, DistilGPT2 and Qwen2.5-1.5B.
 We ran the decomposition, activation checks and format-matched control on all
 three. We tested new splits and answer offsets only on GPT-2 and
 DistilGPT2, and the
 known-circuit comparison only on GPT-2, the one model with a published circuit
-we could use. We ran everything with one version of PyTorch (2.8.0) and of
+we could use. We ran those tests with one version of PyTorch (2.8.0) and of
 Transformers (4.57.3). Whether \texttt{head\_mask} is ignored under SDPA can
 change between library versions, and the test is the way to find out for a
 given setup.
@@ -50,5 +50,5 @@ draft substantial parts of the manuscript. Its code covered the
 decomposition, the known-circuit comparison, several checks in
 Section~\ref{sec:checks} and the generation of tables and figures from
 saved results. We used OpenAI Codex to edit the manuscript, check claims
-against saved results, review the references, screen public code and write and run the sequence subgroup analysis. The authors are
+against saved results, review the references, screen public code and write and run the sequence subgroup analysis. Codex also helped design, implement, analyze and describe the Qwen3 experiments. The authors are
 responsible for the analysis and conclusions.
