@@ -224,3 +224,22 @@ pooled result. The brackets give percentile intervals from 10{,}000 prompt
 bootstrap draws (95\%, seed 20261218), sampling copying and each control
 group separately. The intervals condition on the selected heads and do
 not account for dependence between overlapping sequence windows.
+
+% Source: public_code_screen.csv
+\section{A small search for the projection mistake}\label{app:screen}
+We looked for code that treats a contiguous slice of the attention output
+after the output projection as a single head. On December 18, 2026, we took
+the first eight results from a GitHub repository search for
+\texttt{attention head ablation}. We excluded the project under study.
+We searched Python files and notebook code for hooks, masks and head
+slices, then inspected the relevant operations without running the code.
+One repository had no identifiable head intervention.
+
+Of the six remaining repositories, three used a hook on the input to the
+output projection. The other examples changed attention scores, used a
+head mask or changed query, key and value weights. None of these examples
+sliced the projected output. The accompanying \texttt{public\_code\_screen.csv}
+records the commits and example locations. Search rankings change, and
+a search by repository description misses code described in other terms.
+This sample cannot tell us how common the error is or whether each
+implementation worked at runtime.

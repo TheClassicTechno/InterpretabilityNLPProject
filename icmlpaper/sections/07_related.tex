@@ -1,5 +1,13 @@
 \section{Related work}\label{sec:related}
 
+% Source: https://arxiv.org/abs/2610.00373
+\paragraph{Projection and head rankings.}
+\citet{huang2026projection} found that ablating a slice after projection
+and ablating a head before projection gave nearly uncorrelated rankings
+on GPT-2. We build on that observation by measuring how much each head
+contributes to the removed slice, comparing the rankings with a published
+circuit and testing whether the intervention changes the intended activations.
+
 \paragraph{Ablation as evidence.} Early pruning experiments showed that models can lose many heads with little change in performance
 \citep{michel2019sixteen,voita-etal-2019-analyzing}. Ablation and activation
 patching also provide much of the evidence behind circuit accounts of specific

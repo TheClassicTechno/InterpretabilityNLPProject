@@ -14,8 +14,10 @@ given setup.
 states. They say nothing about whether the stated intervention is the right one
 to run, or about what a head does. We tested the implementations listed in
 Table~\ref{tab:battery}; other ways of writing a head ablation may fail in ways
-these checks do not cover. We do not know how often any of these failures
-occurs in published work, and we make no claim about it.
+these checks do not cover.
+% Source: public_code_screen.csv
+We found no example of the misplaced hook in a small sample of public
+code (Appendix~\ref{app:screen}). How often this mistake occurs remains unknown.
 
 \paragraph{The tasks and ground truth.} The copying and control tasks are
 synthetic. Numerals account for 92 of 129 sequence prompts in the GPT-2
@@ -48,5 +50,5 @@ draft substantial parts of the manuscript. Its code covered the
 decomposition, the known-circuit comparison, several checks in
 Section~\ref{sec:checks} and the generation of tables and figures from
 saved results. We used OpenAI Codex to edit the manuscript, check claims
-against saved results, review the references and write and run the sequence subgroup analysis. The authors are
+against saved results, review the references, screen public code and write and run the sequence subgroup analysis. The authors are
 responsible for the analysis and conclusions.
