@@ -1,15 +1,15 @@
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{1.2cm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{1.58cm}>{\raggedright\arraybackslash}p{1.58cm}>{\raggedright\arraybackslash}p{1.44cm}@{}}
 \toprule
 Implementation & GPT-2 & DistilGPT2 & Qwen2.5 \\
 \midrule
-Pre-projection, zero (ours) & pass & pass & pending \\
-Pre-projection, mean & pass & pass & pending \\
-Pre-projection, resample (3 seeds) & pass & pass & pending \\
-TransformerLens \texttt{hook\_z} & pass & pass & pending \\
-\texttt{head\_mask}, eager attention & applied & applied & pending \\
-\texttt{head\_mask}, SDPA (default) & \textbf{ignored} (warning) & \textbf{ignored} (warning) & pending \\
-Post-projection slice & \textbf{fail}: T2, T3 (144/144); T4 (11.8) & \textbf{fail}: T2, T3 (72/72); T4 (5.8) & pending \\
-TransformerLens \texttt{hook\_attn\_out} slice & \textbf{fail}: T2, T3 (144/144); T4 (11.8) & \textbf{fail}: T2, T3 (72/72); T4 (5.8) & pending \\
-Key/value slice of the head's group & n/a (no KV groups) & n/a (no KV groups) & pending \\
+Pre-projection, zero (ours) & pass & pass & pass \\
+Pre-projection, mean & pass & pass & pass \\
+Pre-projection, resample (3 seeds) & pass & pass & pass \\
+TransformerLens \texttt{hook\_z} & pass & pass & pass \\
+\texttt{head\_mask}, eager attention & applied & applied & \textbf{ignored} (silent) \\
+\texttt{head\_mask}, SDPA (default) & \textbf{ignored} (warning) & \textbf{ignored} (warning) & \textbf{ignored} (warning) \\
+Post-projection slice & \textbf{fail}: T2, T3 (144/144); T4 (11.8) & \textbf{fail}: T2, T3 (72/72); T4 (5.8) & T2: 336, T3: 336 \\
+TransformerLens \texttt{hook\_attn\_out} slice & \textbf{fail}: T2, T3 (144/144); T4 (11.8) & \textbf{fail}: T2, T3 (72/72); T4 (5.8) & T2: 336, T3: 336 \\
+Key/value slice of the head's group & n/a (no KV groups) & n/a (no KV groups) & K:~T1, V:~T1 \\
 \bottomrule
 \end{tabular}

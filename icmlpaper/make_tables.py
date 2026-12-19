@@ -258,6 +258,19 @@ c6("S6.qwen.arithfix_S", "Qwen corrected-format specificity (zero)", pq, "specif
 c6("S6.qwen.arithfix_p", "Qwen corrected-format specificity p (zero)", pq, "specificity.zero.empirical_p_candidate_beats_random")
 c6("S6.qwen.arithfix_orig", "Qwen original-format specificity (zero)", pq, "specificity.zero.original_format_specificity")
 TASK1 = REV / "qwen2.5-1.5b-instruct_sequence_control_task1.json"
+if TASK1.exists():
+    metadata = json.loads(TASK1.read_text())["config"]
+    if metadata["smoke"] or metadata["heads_swept"] != 336 or metadata["n_sequence_control"] != 92:
+        raise ValueError("Incomplete Qwen control")
+    for field in ("accuracy_mean", "n", "logprob_mean"):
+        c6("S6.qwen.task1." + field, "Qwen sequence baseline " + field, TASK1, "sequence_control_baseline." + field)
+    for mode in ("zero", "mean"):
+        for field in ("candidate_specificity", "empirical_p_candidate_beats_random", "candidate_control_task_delta"):
+            c6(f"S6.qwen.task1.{mode}.{field}", f"Qwen sequence {mode} {field}", TASK1,
+               f"{mode}_candidates_{mode}_ablation.{field}")
+    task_s = S6["S6.qwen.task1.zero.candidate_specificity"]
+    task_p = S6["S6.qwen.task1.zero.empirical_p_candidate_beats_random"]
+
 
 # The GPT-2 and DistilGPT2 inputs are versioned in this repository.
 BAT = {}
@@ -301,10 +314,11 @@ for model, tag in (("gpt2", "gpt2"), ("distilgpt2", "distil"), ("qwen2.5-1.5b-in
                          "value": ";".join(bad), "raw": ";".join(bad), "source": src,
                          "json_path": f"computed: implementations/{impl}/per_layer_head/*/T4 is False"})
     if "c_sdpa" in j["implementations"]:
-        bclaim(f"N2.{tag}.c_sdpa.ignored", f"{tag}: head_mask under SDPA, heads ignored with warning", tag,
-               ("implementations", "c_sdpa", "class_counts", "ignored with a warning"))
-        bclaim(f"N2.{tag}.c_eager.applied", f"{tag}: head_mask under eager, heads applied", tag,
-               ("implementations", "c_eager", "class_counts", "applied"))
+        for backend in ("c_sdpa", "c_eager"):
+            for label in j["implementations"][backend].get("class_counts", {}):
+                key = {"ignored with a warning": "ignored"}.get(label, label.replace(" ", "_"))
+                bclaim(f"N2.{tag}.{backend}.{key}", f"{tag}: head_mask {backend} heads {label}", tag,
+                       ("implementations", backend, "class_counts", label))
     for impl in ("b", "b-mean", "b-resample_seed2", "e_hook_z", "a", "c_sdpa"):
         if "summary" in j["implementations"].get(impl, {}):
             bclaim(f"N2.{tag}.{impl}.secs", f"{tag}: {impl} wall-clock seconds", tag, ("implementations", impl, "wall_clock_seconds"))
@@ -369,7 +383,7 @@ rows = [
     ("Format-matched control", "Is it specific to copying?",
      rf"\textbf{{no}}: $S={g('c2_S'):.2f}$, $p={fp(g('c2_p'))}$",
      rf"yes: $S={d('c2_S'):.2f}$, $p={fp(d('c2_p'))}$",
-     "pending" if not TASK1.exists() else "SEE TASK1"),
+     "pending" if not TASK1.exists() else rf"$S={task_s:.2f}$, $p={task_p:.3f}$"),
     ("Replacement value", "Does the effect survive mean and resample?",
      rf"\textbf{{no}}: {g('zero_heads_mean'):.3f} and {g('rs'):.3f}",
      rf"partly: {d('zero_heads_mean'):.3f} and {d('rs'):.3f}",
@@ -388,7 +402,7 @@ if BAT:
             return "pending"
         if tag == "qwen" and impl == "d":
             table = BAT[tag][0]["table"]
-            return f"K: {table['d_k']}, V: {table['d_v']}"
+            return rf"K:~{table['d_k']}, V:~{table['d_v']}"
         v = BAT[tag][0]["table"].get(impl)
         if v == "not run":
             return v
@@ -420,7 +434,7 @@ if BAT:
          (r"TransformerLens \texttt{hook\_z}", "e_hook_z"), (r"\texttt{head\_mask}, eager attention", "c_eager"),
          (r"\texttt{head\_mask}, SDPA (default)", "c_sdpa"), ("Post-projection slice", "a"),
          (r"TransformerLens \texttt{hook\_attn\_out} slice", "e_hook_attn_out"), ("Key/value slice of the head's group", "d")]
-    lines = [r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{1.2cm}@{}}",
+    lines = [r"\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{1.58cm}>{\raggedright\arraybackslash}p{1.58cm}>{\raggedright\arraybackslash}p{1.44cm}@{}}",
              r"\toprule", r"Implementation & GPT-2 & DistilGPT2 & Qwen2.5 \\", r"\midrule"]
     for label, impl in R:
         cells = [resample(t) if impl is None else cell(t, impl) for t in ("gpt2", "distil", "qwen")]

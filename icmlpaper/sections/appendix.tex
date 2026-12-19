@@ -59,8 +59,7 @@ no output bias.}
 
 \section{Pre-specifications}\label{app:prespec}
 
-Each analysis below was written down, with its predictions, before it was run,
-and every outcome is reported. The design documents are in the code release. Table~\ref{tab:prespec} gives, for each, the
+The design documents distinguish predictions from exploratory analyses. Table~\ref{tab:prespec} gives, for each, the
 dates on which the specification and the results were first committed.
 
 \begin{table*}[t]
@@ -76,7 +75,8 @@ Own share below 0.25 (held, all models); block ratio within $2\times$ of $1/H$
 (held, all models). Amendment: switched to float64 after the first run stopped
 at its sanity check; no shares had been saved. \\
 Silent-failure test (\ref{sec:battery}) & 2026-12-13 & 2026-12-18 &
-P1, P4, P5 held; P2, P6 failed (one near-no-op head per model); P3 awaits Qwen2.5.
+P1, P3, P4 and P5 held on the models tested. P2 and P6 failed on
+one head each in GPT-2 and DistilGPT2, and held on Qwen2.5.
 Three amendments, all before any code was run. \\
 Known-circuit recovery (\ref{sec:ioi}) & 2026-12-17 & 2026-12-17 &
 Each correct method beats the post-projection hook (held); post-projection
@@ -96,7 +96,9 @@ Position-conditioned mean (\ref{sec:checks}) & 2026-12-13 & 2026-12-13 &
 Zero-selected heads lose their effect (held); overlap with resample $\ge 2$
 and with zero $\le 1$ (held: 5 and 0). Amendment before the run: means per
 token-length group. \\
-Qwen2.5 format-matched control (\ref{sec:checks}) & 2026-12-03 & -- & Not yet run. \\
+Qwen2.5 format-matched control (\ref{sec:checks}) & 2026-12-03 & 2026-12-18 &
+Frozen Dec.~18 after seeing the run below. The exact-match prediction remains untested. Log-probability
+contrast $S=0.217$ (zero) and $0.163$ (mean). \\
 Qwen2.5 sequence control, second version & 2026-12-17 & 2026-12-18 &
 Not used in the paper: in 14 of 103 prompts the answer appears in the prompt,
 a flaw found after the run. Superseded by the row above. \\
@@ -137,6 +139,15 @@ around is used once, after removing items that are not single tokens: 129
 prompts (92 numerals, 19 letters, 13 number words, 5 months; e.g.\
 ``1 2 3 4 . 5 6 7'' $\to$ ``8''). The answer never appears in the prompt.
 
+For Qwen2.5 we enumerated eight-item windows in runs of single-token
+items, allowing wraparound for calendar sequences. We rejected any window
+whose answer appeared earlier, excluding all seven-day cycles. The 92
+distinct prompts (seed 0 for ordering) cover upper- and lowercase letters
+(19 each), number words (13 lowercase and 5 capitalized), full and
+abbreviated months (12 each), Roman numerals (9) and ordinals (3).
+The template matches copying, but token lengths differ. Of 92 prompts,
+87 had eight tokens, compared with 155 of 200 copying prompts.
+
 \paragraph{IOI.} The 15 templates of \citet{wang2023interpretability}, with
 names, places and objects that are single tokens (116 names, 20 places, 20
 objects), and the two name orders (107 ABBA, 93 BABA; seed 0, 200 prompts;
@@ -162,11 +173,11 @@ Experiment & Models & Device \\
 \midrule
 Projection decomposition & G, D, Q & CPU \\
 Copying rankings & G, D, Q & CPU \\
-Activation checks & G, D & CPU \\
+Activation checks & G, D, Q & CPU \\
 IOI recovery & G & CPU \\
 Matched head sets & G, D, Q & CPU \\
 New splits and offsets & G, D & CPU \\
-Sequence control (Table~\ref{tab:checks}) & G, D & CPU \\
+Sequence control (Table~\ref{tab:checks}) & G, D, Q & CPU \\
 Arithmetic format change & Q & CPU \\
 Mean replacement & G, D, Q & CPU \\
 Position-specific mean & G & CPU \\
@@ -174,8 +185,7 @@ Resampling on copying & G, D & CPU \\
 \bottomrule
 \end{tabular}
 \caption{Devices for reported experiments. G denotes GPT-2 small,
-D denotes DistilGPT2 and Q denotes Qwen2.5-1.5B-Instruct. Pending runs
-are excluded.}
+D denotes DistilGPT2 and Q denotes Qwen2.5-1.5B-Instruct.}
 \label{tab:devices}
 \end{table}
 

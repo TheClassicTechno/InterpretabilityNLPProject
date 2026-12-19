@@ -238,6 +238,15 @@ S6.qwen.arithfix_acc,"Qwen arithmetic accuracy, corrected format",0.230,0.23,neu
 S6.qwen.arithfix_S,Qwen corrected-format specificity (zero),0.218,0.21762240610737352,neurips/experiment_results/qwen2.5-1.5b-instruct_arith_corrected_format.json,specificity.zero.candidate_specificity
 S6.qwen.arithfix_p,Qwen corrected-format specificity p (zero),0.009,0.008991008991008992,neurips/experiment_results/qwen2.5-1.5b-instruct_arith_corrected_format.json,specificity.zero.empirical_p_candidate_beats_random
 S6.qwen.arithfix_orig,Qwen original-format specificity (zero),0.376,0.3761052692346275,neurips/experiment_results/qwen2.5-1.5b-instruct_arith_corrected_format.json,specificity.zero.original_format_specificity
+S6.qwen.task1.accuracy_mean,Qwen sequence baseline accuracy_mean,0.913,0.9130434782608695,revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control_task1.json,sequence_control_baseline.accuracy_mean
+S6.qwen.task1.n,Qwen sequence baseline n,92.000,92,revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control_task1.json,sequence_control_baseline.n
+S6.qwen.task1.logprob_mean,Qwen sequence baseline logprob_mean,-0.561,-0.5607085855191817,revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control_task1.json,sequence_control_baseline.logprob_mean
+S6.qwen.task1.zero.candidate_specificity,Qwen sequence zero candidate_specificity,0.217,0.2171182225336847,revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control_task1.json,zero_candidates_zero_ablation.candidate_specificity
+S6.qwen.task1.zero.empirical_p_candidate_beats_random,Qwen sequence zero empirical_p_candidate_beats_random,0.001,0.000999000999000999,revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control_task1.json,zero_candidates_zero_ablation.empirical_p_candidate_beats_random
+S6.qwen.task1.zero.candidate_control_task_delta,Qwen sequence zero candidate_control_task_delta,-0.009,-0.008896446867805462,revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control_task1.json,zero_candidates_zero_ablation.candidate_control_task_delta
+S6.qwen.task1.mean.candidate_specificity,Qwen sequence mean candidate_specificity,0.163,0.16312320200515829,revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control_task1.json,mean_candidates_mean_ablation.candidate_specificity
+S6.qwen.task1.mean.empirical_p_candidate_beats_random,Qwen sequence mean empirical_p_candidate_beats_random,0.001,0.000999000999000999,revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control_task1.json,mean_candidates_mean_ablation.empirical_p_candidate_beats_random
+S6.qwen.task1.mean.candidate_control_task_delta,Qwen sequence mean candidate_control_task_delta,-0.008,-0.007998139152060385,revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control_task1.json,mean_candidates_mean_ablation.candidate_control_task_delta
 N2.gpt2.sanity,gpt2: battery sanity check passed,True,True,revision/experiment_results/silent_failure_battery_gpt2.json,sanity_check/passed
 N2.gpt2.cell.d,gpt2: battery cell d,n/a,n/a,revision/experiment_results/silent_failure_battery_gpt2.json,table/d
 N2.gpt2.cell.a,gpt2: battery cell a,T2,T2,revision/experiment_results/silent_failure_battery_gpt2.json,table/a
@@ -264,8 +273,20 @@ N2.gpt2.e_hook_attn_out.nfail.T4,gpt2: e_hook_attn_out heads failing T4,1,1,revi
 N2.gpt2.e_hook_attn_out.n,gpt2: e_hook_attn_out heads tested,144,144,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/e_hook_attn_out/summary/n_layer_head
 N2.gpt2.e_hook_attn_out.t4min,gpt2: e_hook_attn_out min |d o| / |e|,0.0023,0.002320367665822059,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/e_hook_attn_out/summary/worst/T4_min_ratio
 N2.gpt2.e_hook_attn_out.t4heads,gpt2: e_hook_attn_out heads failing T4,11_8,11_8,revision/experiment_results/silent_failure_battery_gpt2.json,computed: implementations/e_hook_attn_out/per_layer_head/*/T4 is False
-N2.gpt2.c_sdpa.ignored,"gpt2: head_mask under SDPA, heads ignored with warning",144,144,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_sdpa/class_counts/ignored with a warning
-N2.gpt2.c_eager.applied,"gpt2: head_mask under eager, heads applied",144,144,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_eager/class_counts/applied
+N2.gpt2.c_sdpa.applied,gpt2: head_mask c_sdpa heads applied,0,0,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_sdpa/class_counts/applied
+N2.gpt2.c_sdpa.applied_with_a_warning,gpt2: head_mask c_sdpa heads applied with a warning,0,0,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_sdpa/class_counts/applied with a warning
+N2.gpt2.c_sdpa.applied_incorrectly,gpt2: head_mask c_sdpa heads applied incorrectly,0,0,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_sdpa/class_counts/applied incorrectly
+N2.gpt2.c_sdpa.raises,gpt2: head_mask c_sdpa heads raises,0,0,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_sdpa/class_counts/raises
+N2.gpt2.c_sdpa.ignored,gpt2: head_mask c_sdpa heads ignored with a warning,144,144,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_sdpa/class_counts/ignored with a warning
+N2.gpt2.c_sdpa.ignored_silently,gpt2: head_mask c_sdpa heads ignored silently,0,0,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_sdpa/class_counts/ignored silently
+N2.gpt2.c_sdpa.below_noise_floor,gpt2: head_mask c_sdpa heads below noise floor,0,0,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_sdpa/class_counts/below noise floor
+N2.gpt2.c_eager.applied,gpt2: head_mask c_eager heads applied,144,144,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_eager/class_counts/applied
+N2.gpt2.c_eager.applied_with_a_warning,gpt2: head_mask c_eager heads applied with a warning,0,0,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_eager/class_counts/applied with a warning
+N2.gpt2.c_eager.applied_incorrectly,gpt2: head_mask c_eager heads applied incorrectly,0,0,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_eager/class_counts/applied incorrectly
+N2.gpt2.c_eager.raises,gpt2: head_mask c_eager heads raises,0,0,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_eager/class_counts/raises
+N2.gpt2.c_eager.ignored,gpt2: head_mask c_eager heads ignored with a warning,0,0,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_eager/class_counts/ignored with a warning
+N2.gpt2.c_eager.ignored_silently,gpt2: head_mask c_eager heads ignored silently,0,0,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_eager/class_counts/ignored silently
+N2.gpt2.c_eager.below_noise_floor,gpt2: head_mask c_eager heads below noise floor,0,0,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_eager/class_counts/below noise floor
 N2.gpt2.b.secs,gpt2: b wall-clock seconds,28.9000,28.9,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/b/wall_clock_seconds
 N2.gpt2.b-mean.secs,gpt2: b-mean wall-clock seconds,29.3000,29.3,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/b-mean/wall_clock_seconds
 N2.gpt2.b-resample_seed2.secs,gpt2: b-resample_seed2 wall-clock seconds,23.4000,23.4,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/b-resample_seed2/wall_clock_seconds
@@ -304,8 +325,20 @@ N2.distil.e_hook_attn_out.nfail.T4,distil: e_hook_attn_out heads failing T4,1,1,
 N2.distil.e_hook_attn_out.n,distil: e_hook_attn_out heads tested,72,72,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/e_hook_attn_out/summary/n_layer_head
 N2.distil.e_hook_attn_out.t4min,distil: e_hook_attn_out min |d o| / |e|,0.0055,0.0054944243205988,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/e_hook_attn_out/summary/worst/T4_min_ratio
 N2.distil.e_hook_attn_out.t4heads,distil: e_hook_attn_out heads failing T4,5_8,5_8,revision/experiment_results/silent_failure_battery_distilgpt2.json,computed: implementations/e_hook_attn_out/per_layer_head/*/T4 is False
-N2.distil.c_sdpa.ignored,"distil: head_mask under SDPA, heads ignored with warning",72,72,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_sdpa/class_counts/ignored with a warning
-N2.distil.c_eager.applied,"distil: head_mask under eager, heads applied",72,72,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_eager/class_counts/applied
+N2.distil.c_sdpa.applied,distil: head_mask c_sdpa heads applied,0,0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_sdpa/class_counts/applied
+N2.distil.c_sdpa.applied_with_a_warning,distil: head_mask c_sdpa heads applied with a warning,0,0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_sdpa/class_counts/applied with a warning
+N2.distil.c_sdpa.applied_incorrectly,distil: head_mask c_sdpa heads applied incorrectly,0,0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_sdpa/class_counts/applied incorrectly
+N2.distil.c_sdpa.raises,distil: head_mask c_sdpa heads raises,0,0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_sdpa/class_counts/raises
+N2.distil.c_sdpa.ignored,distil: head_mask c_sdpa heads ignored with a warning,72,72,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_sdpa/class_counts/ignored with a warning
+N2.distil.c_sdpa.ignored_silently,distil: head_mask c_sdpa heads ignored silently,0,0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_sdpa/class_counts/ignored silently
+N2.distil.c_sdpa.below_noise_floor,distil: head_mask c_sdpa heads below noise floor,0,0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_sdpa/class_counts/below noise floor
+N2.distil.c_eager.applied,distil: head_mask c_eager heads applied,72,72,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_eager/class_counts/applied
+N2.distil.c_eager.applied_with_a_warning,distil: head_mask c_eager heads applied with a warning,0,0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_eager/class_counts/applied with a warning
+N2.distil.c_eager.applied_incorrectly,distil: head_mask c_eager heads applied incorrectly,0,0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_eager/class_counts/applied incorrectly
+N2.distil.c_eager.raises,distil: head_mask c_eager heads raises,0,0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_eager/class_counts/raises
+N2.distil.c_eager.ignored,distil: head_mask c_eager heads ignored with a warning,0,0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_eager/class_counts/ignored with a warning
+N2.distil.c_eager.ignored_silently,distil: head_mask c_eager heads ignored silently,0,0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_eager/class_counts/ignored silently
+N2.distil.c_eager.below_noise_floor,distil: head_mask c_eager heads below noise floor,0,0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_eager/class_counts/below noise floor
 N2.distil.b.secs,distil: b wall-clock seconds,8.6000,8.6,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/b/wall_clock_seconds
 N2.distil.b-mean.secs,distil: b-mean wall-clock seconds,8.7000,8.7,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/b-mean/wall_clock_seconds
 N2.distil.b-resample_seed2.secs,distil: b-resample_seed2 wall-clock seconds,9.5000,9.5,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/b-resample_seed2/wall_clock_seconds
@@ -318,3 +351,61 @@ N2.distil.P2,distil: prediction P2 held,False,False,revision/experiment_results/
 N2.distil.P4,distil: prediction P4 held,True,True,revision/experiment_results/silent_failure_battery_distilgpt2.json,predictions/P4/held
 N2.distil.P5,distil: prediction P5 held,None,,revision/experiment_results/silent_failure_battery_distilgpt2.json,predictions/P5/held
 N2.distil.P6,distil: prediction P6 held,False,False,revision/experiment_results/silent_failure_battery_distilgpt2.json,predictions/P6/held
+N2.qwen.sanity,qwen: battery sanity check passed,True,True,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,sanity_check/passed
+N2.qwen.cell.a,qwen: battery cell a,T2,T2,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,table/a
+N2.qwen.cell.b,qwen: battery cell b,pass,pass,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,table/b
+N2.qwen.cell.b-mean,qwen: battery cell b-mean,pass,pass,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,table/b-mean
+N2.qwen.cell.b-resample_seed2,qwen: battery cell b-resample_seed2,pass,pass,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,table/b-resample_seed2
+N2.qwen.cell.b-resample_seed3,qwen: battery cell b-resample_seed3,pass,pass,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,table/b-resample_seed3
+N2.qwen.cell.b-resample_seed4,qwen: battery cell b-resample_seed4,pass,pass,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,table/b-resample_seed4
+N2.qwen.cell.c_eager,qwen: battery cell c_eager,ignored silently,ignored silently,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,table/c_eager
+N2.qwen.cell.c_sdpa,qwen: battery cell c_sdpa,ignored with a warning,ignored with a warning,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,table/c_sdpa
+N2.qwen.cell.e_hook_z,qwen: battery cell e_hook_z,pass,pass,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,table/e_hook_z
+N2.qwen.cell.e_hook_attn_out,qwen: battery cell e_hook_attn_out,T2,T2,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,table/e_hook_attn_out
+N2.qwen.cell.d_k,qwen: battery cell d_k,T1,T1,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,table/d_k
+N2.qwen.cell.d_v,qwen: battery cell d_v,T1,T1,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,table/d_v
+N2.qwen.a.nfail.T1,qwen: a heads failing T1,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/a/summary/n_failing/T1
+N2.qwen.a.nfail.T2,qwen: a heads failing T2,336,336,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/a/summary/n_failing/T2
+N2.qwen.a.nfail.T3,qwen: a heads failing T3,336,336,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/a/summary/n_failing/T3
+N2.qwen.a.nfail.T4,qwen: a heads failing T4,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/a/summary/n_failing/T4
+N2.qwen.a.n,qwen: a heads tested,336,336,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/a/summary/n_layer_head
+N2.qwen.a.t4min,qwen: a min |d o| / |e|,0.1645,0.16445445120325997,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/a/summary/worst/T4_min_ratio
+N2.qwen.a.t4heads,qwen: a heads failing T4,,,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,computed: implementations/a/per_layer_head/*/T4 is False
+N2.qwen.e_hook_attn_out.nfail.T1,qwen: e_hook_attn_out heads failing T1,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/e_hook_attn_out/summary/n_failing/T1
+N2.qwen.e_hook_attn_out.nfail.T2,qwen: e_hook_attn_out heads failing T2,336,336,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/e_hook_attn_out/summary/n_failing/T2
+N2.qwen.e_hook_attn_out.nfail.T3,qwen: e_hook_attn_out heads failing T3,336,336,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/e_hook_attn_out/summary/n_failing/T3
+N2.qwen.e_hook_attn_out.nfail.T4,qwen: e_hook_attn_out heads failing T4,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/e_hook_attn_out/summary/n_failing/T4
+N2.qwen.e_hook_attn_out.n,qwen: e_hook_attn_out heads tested,336,336,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/e_hook_attn_out/summary/n_layer_head
+N2.qwen.e_hook_attn_out.t4min,qwen: e_hook_attn_out min |d o| / |e|,0.1574,0.15735302470304333,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/e_hook_attn_out/summary/worst/T4_min_ratio
+N2.qwen.e_hook_attn_out.t4heads,qwen: e_hook_attn_out heads failing T4,,,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,computed: implementations/e_hook_attn_out/per_layer_head/*/T4 is False
+N2.qwen.c_sdpa.applied,qwen: head_mask c_sdpa heads applied,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_sdpa/class_counts/applied
+N2.qwen.c_sdpa.applied_with_a_warning,qwen: head_mask c_sdpa heads applied with a warning,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_sdpa/class_counts/applied with a warning
+N2.qwen.c_sdpa.applied_incorrectly,qwen: head_mask c_sdpa heads applied incorrectly,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_sdpa/class_counts/applied incorrectly
+N2.qwen.c_sdpa.raises,qwen: head_mask c_sdpa heads raises,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_sdpa/class_counts/raises
+N2.qwen.c_sdpa.ignored,qwen: head_mask c_sdpa heads ignored with a warning,336,336,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_sdpa/class_counts/ignored with a warning
+N2.qwen.c_sdpa.ignored_silently,qwen: head_mask c_sdpa heads ignored silently,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_sdpa/class_counts/ignored silently
+N2.qwen.c_sdpa.below_noise_floor,qwen: head_mask c_sdpa heads below noise floor,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_sdpa/class_counts/below noise floor
+N2.qwen.c_eager.applied,qwen: head_mask c_eager heads applied,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_eager/class_counts/applied
+N2.qwen.c_eager.applied_with_a_warning,qwen: head_mask c_eager heads applied with a warning,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_eager/class_counts/applied with a warning
+N2.qwen.c_eager.applied_incorrectly,qwen: head_mask c_eager heads applied incorrectly,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_eager/class_counts/applied incorrectly
+N2.qwen.c_eager.raises,qwen: head_mask c_eager heads raises,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_eager/class_counts/raises
+N2.qwen.c_eager.ignored,qwen: head_mask c_eager heads ignored with a warning,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_eager/class_counts/ignored with a warning
+N2.qwen.c_eager.ignored_silently,qwen: head_mask c_eager heads ignored silently,336,336,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_eager/class_counts/ignored silently
+N2.qwen.c_eager.below_noise_floor,qwen: head_mask c_eager heads below noise floor,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_eager/class_counts/below noise floor
+N2.qwen.b.secs,qwen: b wall-clock seconds,201.5000,201.5,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/b/wall_clock_seconds
+N2.qwen.b-mean.secs,qwen: b-mean wall-clock seconds,197.6000,197.6,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/b-mean/wall_clock_seconds
+N2.qwen.b-resample_seed2.secs,qwen: b-resample_seed2 wall-clock seconds,213.8000,213.8,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/b-resample_seed2/wall_clock_seconds
+N2.qwen.e_hook_z.secs,qwen: e_hook_z wall-clock seconds,253.2000,253.2,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/e_hook_z/wall_clock_seconds
+N2.qwen.a.secs,qwen: a wall-clock seconds,224.5000,224.5,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/a/wall_clock_seconds
+N2.qwen.c_sdpa.secs,qwen: c_sdpa wall-clock seconds,193.7000,193.7,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_sdpa/wall_clock_seconds
+N2.qwen.b.t3,qwen: b worst T3 residual (rel),0.0000,2.3132048878860348e-06,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/b/summary/worst/T3_rel
+N2.qwen.d_k.median_heads_z_changed,Qwen d_k median_heads_z_changed,6.0000,6.0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/d_k/summary/median_heads_z_changed
+N2.qwen.d_k.n_layer_head,Qwen d_k n_layer_head,336,336,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/d_k/summary/n_layer_head
+N2.qwen.d_v.median_heads_z_changed,Qwen d_v median_heads_z_changed,6.0000,6.0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/d_v/summary/median_heads_z_changed
+N2.qwen.d_v.n_layer_head,Qwen d_v n_layer_head,336,336,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/d_v/summary/n_layer_head
+N2.qwen.P3,Qwen grouped-query prediction held,True,True,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,predictions/P3/held
+N2.qwen.P1,qwen: prediction P1 held,True,True,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,predictions/P1/held
+N2.qwen.P2,qwen: prediction P2 held,True,True,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,predictions/P2/held
+N2.qwen.P4,qwen: prediction P4 held,None,,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,predictions/P4/held
+N2.qwen.P5,qwen: prediction P5 held,True,True,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,predictions/P5/held
+N2.qwen.P6,qwen: prediction P6 held,True,True,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,predictions/P6/held

@@ -29,13 +29,13 @@ published circuit heads, while zero, mean and resample ablation at the correct p
 
 We check the intervention directly (Section~\ref{sec:battery}). Four
 activation checks test whether the intended head took the specified value
-and whether the other heads stayed unchanged. On GPT-2 and DistilGPT2, every correct
-implementation we tried passes on every head. The post-projection slice fails, and so does the same slice
-written in TransformerLens \citep{nanda2022transformerlens}. The test also found
-a second silent failure: under SDPA, the default attention for these models in the
-version of Hugging Face Transformers we used \citep{wolf-etal-2020-transformers},
-the \texttt{head\_mask} argument is ignored, with a warning printed only once per
-process.
+and whether the other heads stayed unchanged. All three models pass with pre-projection
+hooks and fail with post-projection slices in both our code and TransformerLens
+\citep{nanda2022transformerlens}. We also found that changing attention
+backends can remove a warning without fixing the problem. In Transformers
+4.57.3 \citep{wolf-etal-2020-transformers}, Qwen2.5 ignores
+\texttt{head\_mask} under both SDPA and eager attention. Only SDPA warns
+the user, once per process.
 
 On a copying task, the GPT-2 heads selected by pre-projection zero
 ablation pass held-out matched controls on

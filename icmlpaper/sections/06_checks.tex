@@ -25,8 +25,7 @@ $S$ = copying effect minus effect on a control task with the same template;
 $p$ against random sets. Row 5: effect of the same
 heads when their output is replaced by its mean or by another prompt's output
 instead of zero. For Qwen2.5, mean ablation selects the same five heads.
-``Not run'': not computed for Qwen2.5. ``Pending'': the run is planned but not
-finished.}
+``Not run'': not computed for Qwen2.5.}
 \label{tab:checks}
 \end{table*}
 
@@ -50,8 +49,14 @@ GPT-2 is correct on 97\%). The GPT-2 heads lower its log-probability by 0.45
 nats, more than they lower copying (0.41), so $S=-0.03$ ($p=0.57$). They matter
 for continuing this template, not for copying in particular. The DistilGPT2
 heads change the control task by 0.11 nats, no more than random sets
-($p=0.28$), and $S=0.47$ ($p=0.001$). For Qwen2.5 the format-matched control is
-pending. With arithmetic, Qwen2.5 is correct on none of the original
+($p=0.28$), and $S=0.47$ ($p=0.001$). Qwen2.5 answered 84 of 92 sequence prompts
+correctly. Its five heads had little effect on sequence continuation
+($-0.009$ nats under zero ablation), but removing them impaired copying.
+The contrast was $S=0.217$ for zero ablation and $0.163$ for mean
+replacement (both $p=0.001$). The effect was larger on copying even though the two tasks
+share a template.
+
+With arithmetic, Qwen2.5 is correct on none of the original
 prompts, because the answer carried a leading space; written without it, the
 model is correct on 23\% and $S=0.22$ ($p=0.009$), down from 0.38 in the
 original format.

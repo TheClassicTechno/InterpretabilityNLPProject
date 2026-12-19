@@ -44,9 +44,9 @@ For the 26 published heads involved in indirect object identification in
 GPT-2, this intervention gives a ranking AUC of 0.50 across layers.
 Three pre-projection methods reach 0.71--0.95. Four checks on activations
 detect the misplaced intervention and a second failure. In Transformers
-4.57.3, GPT-2 and DistilGPT2 ignore \texttt{head\_mask} under their default
-scaled dot-product attention (SDPA). The tested pre-projection methods pass
-on every head in both models. Yet the GPT-2 heads selected by zero ablation
+4.57.3, all three models ignore \texttt{head\_mask} under scaled dot-product
+attention (SDPA). Qwen2.5 also ignores it silently under eager attention.
+The tested pre-projection hooks pass on every head. Yet the GPT-2 heads selected by zero ablation
 affect a format-matched control as much as copying, and their copying effect
 nearly disappears under mean ablation.
 \end{abstract}
