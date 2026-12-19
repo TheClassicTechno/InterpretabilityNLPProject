@@ -191,6 +191,36 @@ D denotes DistilGPT2 and Q denotes Qwen2.5-1.5B-Instruct.}
 
 For the head-set controls we draw 1{,}000 random sets of five heads and
 1{,}000 layer-matched sets and compute $p=(k+1)/1001$. The result files
-record the seeds. Bootstrap intervals use 2{,}000 resamples of prompts.
+record the seeds. The main analyses use 2{,}000 bootstrap resamples of prompts.
 The table-generation script also records the source file and field for
 each entry in the claim map.
+
+\section{Does the sequence mix explain the contrast?}\label{app:strata}
+We kept the five heads chosen on copying discovery prompts and measured
+the drop in answer log probability when zeroing each head separately.
+We averaged over heads within a prompt. For each group, $S$ subtracts
+the group's mean drop from the mean drop on 100 held-out copying prompts.
+
+\begin{center}
+\footnotesize
+\makeatletter
+\setlength{\tabcolsep}{1pt}\scriptsize
+\def\StrataRows{\@@input tables/strata.tex }
+\makeatother
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Model and group & Drop (nats) & $S$ (nats)\\
+\midrule
+\StrataRows
+\bottomrule
+\end{tabular}
+\end{center}
+
+The 92 numeral prompts and the 37 other prompts give the same qualitative
+result. Both GPT-2 contrast intervals span zero. Both DistilGPT2 intervals
+lie above zero. Qwen2.5 uses a separate generator with no corresponding
+numeral group. We specified this exploratory comparison after seeing the
+pooled result. The brackets give percentile intervals from 10{,}000 prompt
+bootstrap draws (95\%, seed 20261218), sampling copying and each control
+group separately. The intervals condition on the selected heads and do
+not account for dependence between overlapping sequence windows.

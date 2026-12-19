@@ -18,8 +18,9 @@ these checks do not cover. We do not know how often any of these failures
 occurs in published work, and we make no claim about it.
 
 \paragraph{The tasks and ground truth.} The copying and control tasks are
-synthetic, and 92 of the 129 control prompts are numeral sequences, so the
-format-matched control mostly tests one kind of sequence. Recovering the IOI
+synthetic. Numerals account for 92 of 129 sequence prompts in the GPT-2
+family. We therefore repeated the analysis by prompt type
+(Appendix~\ref{app:strata}). Recovering the IOI
 circuit is a test against a ground truth found with mean ablation and path
 patching, which favors those methods (Section~\ref{sec:ioi}). Some of our
 smaller comparisons are weak: the DistilGPT2 resampling effect does not beat
@@ -27,11 +28,11 @@ random sets ($p=0.075$), and the DistilGPT2 mean-ablation comparison was made
 after the fact.
 
 \paragraph{Conclusion.} Zeroing a slice after projection mostly removes
-contributions from other heads. In GPT-2, the resulting ranking has an
-AUC of 0.50 across layers for the full 26-head IOI circuit and 0.69 for
-its nine core heads. The activation checks detect both the misplaced
+contributions from other heads. Among all 144 GPT-2 heads, this ranking yields an
+AUC of 0.50 for the 26 published IOI heads against the other 118 and
+0.69 for the nine core heads against the other 135. The activation checks detect both the misplaced
 hook and the ignored \texttt{head\_mask} argument.
-Heads that pass it can still fail later checks: the GPT-2 copying heads fail a
+Even when all four checks pass, the task comparison matters. The GPT-2 copying heads fail a
 format-matched control, and their effect vanishes under mean ablation.
 
 \section*{Impact Statement}
@@ -49,5 +50,5 @@ draft substantial parts of the manuscript. Its code covered the
 decomposition, the known-circuit comparison, several checks in
 Section~\ref{sec:checks} and the generation of tables and figures from
 saved results. We used OpenAI Codex to edit the manuscript, check claims
-against saved results and review the references. The authors are
+against saved results, review the references and write and run the sequence subgroup analysis. The authors are
 responsible for the analysis and conclusions.

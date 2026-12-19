@@ -40,9 +40,11 @@ the targeted head is untouched. We trace this failure to zeroing a slice of
 the attention block's output after the output projection has mixed the heads.
 Across GPT-2, DistilGPT2 and Qwen2.5-1.5B, the named head's median signed
 share of the removed slice is only about 5--6\% at the scored position.
-For the 26 published heads involved in indirect object identification in
-GPT-2, this intervention gives a ranking AUC of 0.50 across layers.
-Three pre-projection methods reach 0.71--0.95. Four checks on activations
+Ranking all 144 GPT-2 heads for indirect object identification gives
+the post-projection slice an AUC of 0.50 for the 26 published circuit
+heads against the remaining 118. Restricting the target to nine core
+heads against the other 135 raises it to 0.69. Three pre-projection
+methods reach 0.71--0.95 for the full circuit. Four checks on activations
 detect the misplaced intervention and a second failure. In Transformers
 4.57.3, all three models ignore \texttt{head\_mask} under scaled dot-product
 attention (SDPA). Qwen2.5 also ignores it silently under eager attention.
