@@ -3,13 +3,17 @@
 Structural checks on a tiny randomly initialised GPT-2 (no pretrained
 weights, nothing is measured): the restricted sweep equals the existing
 all-heads sweep, the selection rule matches the saved candidates, and the
-script refuses outputs it must not write.
+script refuses outputs it must not write. Amendment 1 (2026-12-19): joint
+top-5 ablation, the +/-10-point exact-match margin, layer-matched draws and
+the new output path.
 """
 import json
 import sys
 import tempfile
 import unittest
+from fractions import Fraction
 from pathlib import Path
+from unittest import mock
 
 import torch
 
@@ -72,13 +76,150 @@ class TestSelectionAndConfig(unittest.TestCase):
 
     def test_reuses_the_paper_constants(self):
         self.assertEqual((script.TOP_K, script.N_CONTROL_DRAWS, script.CONTROL_SAMPLING_SEED), (5, 1000, 42))
-        self.assertEqual(script.DEFAULT_OUTPUT.name, "qwen2.5-1.5b-instruct_sequence_control.json")
-        self.assertEqual(script.DEFAULT_OUTPUT.parent, script.RESULTS_DIR)
+
+    def test_output_is_under_revision_not_neurips(self):  # Amendment 1, item 3
+        self.assertEqual(script.DEFAULT_OUTPUT,
+                         script.REPO / "revision" / "experiment_results"
+                         / "qwen2.5-1.5b-instruct_sequence_control_task1.json")
+        self.assertEqual(script.SAVED_FILE.parent, script.REPO / "neurips" / "experiment_results")
 
     def test_forward_pass_count(self):
         passes = script.forward_passes_in_full_run(336)
         self.assertEqual(passes["sequence_92_sweeps"], 674)
-        self.assertEqual(sum(passes.values()), 2 + 1 + 12 + 2 + 674)
+        self.assertEqual(passes["copying_200_joint_zero_exact_match"], 1)
+        self.assertEqual(passes["sequence_92_joint_zero_exact_match"], 1)
+        self.assertEqual(sum(passes.values()), 2 + 1 + 12 + 2 + 674 + 1 + 1)
+
+
+class TestJointAblation(unittest.TestCase):
+    """Amendment 1, item 1: the top-5 heads are ablated together."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.ablator = tiny_ablator()
+        cls.qs = ["A B C D . E F G", "dog cat sun moon . dog cat sun"]
+        cls.ans = [" H", " moon"]
+        cls.means = cls.ablator.compute_head_means(cls.qs, cls.ans)
+
+    def logprob(self):
+        from src.metrics import logprob_of_continuation_batch
+        return logprob_of_continuation_batch(self.ablator.model, self.ablator.tokenizer, self.qs, self.ans, "cpu")
+
+    def test_one_head_equals_the_single_head_ablation(self):
+        for method, means in (("head_ablation", None), ("mean_ablation", self.means)):
+            _, single = script.head_effects(self.ablator, self.qs, self.ans, [(1, 2)], method, means)
+            with script.joint_ablation(self.ablator, [(1, 2)], method, means):
+                self.assertEqual(self.logprob(), single[(1, 2)])
+
+    def test_heads_are_ablated_together(self):
+        heads = [(0, 1), (0, 3), (1, 0)]
+        _, single = script.head_effects(self.ablator, self.qs, self.ans, heads, "head_ablation")
+        with script.joint_ablation(self.ablator, heads, "head_ablation"):
+            joint = self.logprob()
+        for h in heads:
+            self.assertNotEqual(joint, single[h])
+
+    def test_joint_zero_ablation_equals_zeroing_the_slices_by_hand(self):
+        from src.ablation import attention_modules
+        heads = [(0, 1), (0, 3), (1, 0)]
+        head_dim = 32 // 4
+
+        def hand_hook(hs):
+            def hook(module, inputs):
+                x = inputs[0].clone()
+                for h in hs:
+                    x[..., h * head_dim:(h + 1) * head_dim] = 0
+                return (x,) + tuple(inputs[1:])
+            return hook
+
+        handles = [attention_modules(self.ablator.model, layer)[1].register_forward_pre_hook(
+            hand_hook([h for l, h in heads if l == layer])) for layer in (0, 1)]
+        try:
+            expected = self.logprob()
+        finally:
+            for handle in handles:
+                handle.remove()
+        with script.joint_ablation(self.ablator, heads, "head_ablation"):
+            self.assertEqual(self.logprob(), expected)
+
+    def test_hooks_are_removed_even_on_error(self):
+        before = self.logprob()
+        with self.assertRaises(RuntimeError):
+            with script.joint_ablation(self.ablator, [(0, 0), (1, 1)], "head_ablation"):
+                raise RuntimeError("boom")
+        self.assertEqual(self.logprob(), before)
+
+    def test_exact_match_helper_restores_the_model(self):
+        from src.metrics import teacher_forced_exact_match_batch
+        before = teacher_forced_exact_match_batch(self.ablator.model, self.ablator.tokenizer, self.qs, self.ans, "cpu")
+        got = script.joint_ablation_exact_match(self.ablator, self.qs, self.ans, [(0, 0), (1, 1)])
+        self.assertEqual(len(got), 2)
+        after = teacher_forced_exact_match_batch(self.ablator.model, self.ablator.tokenizer, self.qs, self.ans, "cpu")
+        self.assertEqual(after, before)
+
+
+class TestExactMatchMargin(unittest.TestCase):
+    """Amendment 1, item 1: drops in percentage points, unablated minus
+    ablated; 'about the same' iff they differ by at most 10 points."""
+
+    def test_margin_is_10_points(self):
+        self.assertEqual(script.EM_MARGIN_PP, 10)
+
+    def test_drop_in_points_is_exact(self):
+        self.assertEqual(script.exact_match_drop_pp([True] * 198 + [False] * 2, [True] * 120 + [False] * 80),
+                         Fraction(39))
+        self.assertEqual(script.exact_match_drop_pp([True] * 84 + [False] * 8, [True] * 68 + [False] * 24),
+                         Fraction(1600, 92))
+        self.assertEqual(script.exact_match_drop_pp([False, True], [True, True]), Fraction(-50))  # can be negative
+
+    def test_drop_rejects_mismatched_or_empty_lists(self):
+        with self.assertRaises(ValueError):
+            script.exact_match_drop_pp([True, True], [True])
+        with self.assertRaises(ValueError):
+            script.exact_match_drop_pp([], [])
+
+    def test_classification_boundaries(self):
+        c = script.compare_drops
+        self.assertEqual(c(Fraction(39), Fraction(29)), "about the same")   # smaller by exactly 10
+        self.assertEqual(c(Fraction(39), Fraction(49)), "about the same")   # larger by exactly 10
+        self.assertEqual(c(Fraction(39), Fraction(39)), "about the same")
+        self.assertEqual(c(Fraction(39), Fraction(28.5)), "less")           # smaller by more than 10
+        self.assertEqual(c(Fraction(39), Fraction(1600, 92)), "less")       # the predicted sizes: 39 vs 17.4
+        self.assertEqual(c(Fraction(39), Fraction(49.5)), "more")           # larger by more than 10
+
+    def test_boundary_is_exact_not_floating_point(self):
+        # 100 * 23/92 - 100 * 3/200 is not exactly 10 in floats; the classification must use exact arithmetic
+        seq = Fraction(100 * 23, 92)
+        cop = seq - 10
+        self.assertEqual(script.compare_drops(cop, seq), "about the same")
+
+
+class TestLayerMatchedDraws(unittest.TestCase):
+    """Amendment 1, item 2: 1,000 layer-matched draws, seed 42."""
+
+    def test_seed_and_procedure(self):
+        from src.controls import sample_layer_matched_head_sets
+        self.assertEqual(script.LAYER_MATCHED_SEED, 42)
+        saved = json.loads(script.SAVED_FILE.read_text())
+        cands = [tuple(h) for h in saved["rq2_candidate_vs_controls"]["candidate_heads"]]
+        draws = script.layer_matched_draws(cands, 12)
+        self.assertEqual(len(draws), 1000)
+        self.assertEqual(draws, sample_layer_matched_head_sets(cands, 12, 1000, seed=42))
+        for d in draws:
+            self.assertEqual(sorted(l for l, _ in d), sorted(l for l, _ in cands))
+            self.assertFalse(set(d) & set(cands))
+
+    def test_reported_next_to_random_draws(self):
+        target = {(0, 0): 1.0, (0, 1): 0.2, (1, 0): 0.9, (1, 1): 0.1}
+        control = {(0, 0): 0.5, (0, 1): 0.0, (1, 0): 0.4, (1, 1): 0.3}
+        cands = [(0, 0), (1, 0)]
+        block = script.specificity_blocks(target, control, cands, [[(0, 1), (1, 1)]], [[(0, 1), (1, 1)]])
+        self.assertIn("layer_matched", block)
+        self.assertEqual(block["layer_matched"]["n_draws"], 1)
+        self.assertEqual(block["n_random_draws"], 1)
+        self.assertAlmostEqual(block["candidate_control_task_delta"], 0.45)
+        self.assertAlmostEqual(block["layer_matched"]["candidate_control_task_delta"], 0.45)
+        self.assertEqual(block["layer_matched"]["empirical_p_candidate_control_delta_ge_random"], 0.5)
 
 
 class TestSanityTolerance(unittest.TestCase):
@@ -104,14 +245,27 @@ class TestSanityTolerance(unittest.TestCase):
 
 
 class TestOutputGuards(unittest.TestCase):
+    """Every guard must fire before the model loads. ModelLoader is patched to
+    fail at once, so a missing guard fails the test instead of loading Qwen."""
+
+    def run_guarded(self, path, smoke):
+        with mock.patch.object(script, "ModelLoader", side_effect=AssertionError("guard did not fire: model load")):
+            with self.assertRaises(SystemExit):
+                script.run(path, smoke=smoke)
+
     def test_refuses_an_existing_output(self):
         with tempfile.NamedTemporaryFile(suffix=".json") as f:
-            with self.assertRaises(SystemExit):
-                script.run(Path(f.name), smoke=True)
+            self.run_guarded(Path(f.name), smoke=True)
+            self.run_guarded(Path(f.name), smoke=False)
+
+    def test_refuses_neurips_experiment_results(self):  # read-only (Amendment 1, item 3)
+        for name in ("should_not_exist.json", "sub/should_not_exist.json"):
+            target = script.REPO / "neurips" / "experiment_results" / name
+            self.run_guarded(target, smoke=False)
+            self.assertFalse(target.exists())
 
     def test_smoke_refuses_a_path_inside_the_repo(self):
-        with self.assertRaises(SystemExit):
-            script.run(script.REPO / "smoke_should_not_exist.json", smoke=True)
+        self.run_guarded(script.REPO / "smoke_should_not_exist.json", smoke=True)
         self.assertFalse((script.REPO / "smoke_should_not_exist.json").exists())
 
 

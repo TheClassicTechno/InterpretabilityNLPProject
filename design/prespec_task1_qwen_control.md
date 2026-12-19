@@ -222,3 +222,10 @@ The camera-ready design said Qwen was excluded from C1/C2 on cost; that sentence
 - [x] Sanity tolerance set to `SANITY_TOL` = 1e-4; zero primary, mean secondary (decisions 4, 5)
 - [ ] Julia: decisions 2, 6, 7. Nick: Prediction, What result would change our conclusion
 - [ ] Freeze this pre-spec (commit), then run the script once
+
+## Amendment 1 (2026-12-19, Nick)
+Written after the prediction was committed (2026-12-16, 84fee41), and after seeing the headline result of Juli's secondary J4 run (Qwen copying heads specific against her sequence task, S = 0.234, p = 0.001), but before any run of this pre-spec. It only defines terms the prediction already used and changes no predicted value.
+1. "±10-point margin": the sequence control's drop counts as "about the same" as copying's if the two drops in exact-match accuracy (percentage points, unablated minus ablated, top-5 heads under zero ablation) differ by at most 10 points; "less" if the sequence drop is smaller by more than 10 points; "more" if it is larger by more than 10 points.
+2. Layer-matched controls: add 1,000 layer-matched random 5-head draws (seed 42, same procedure as the paper's layer-matched control) alongside the existing 1,000 random draws, so prediction 3 is tested against both.
+3. Output: revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control_task1.json, opened with mode "x". neurips/experiment_results/ is not touched.
+4. Juli runs it on her machine.

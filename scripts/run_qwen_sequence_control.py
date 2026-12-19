@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """
 Task 1: format-matched sequence-continuation control for Qwen2.5-1.5B-Instruct
-(pre-spec: design/prespec_task1_qwen_control.md; modeled on C2 of
-scripts/run_camera_ready_robustness.py). NOT RUN as of writing.
+(pre-spec: design/prespec_task1_qwen_control.md, with Amendment 1 of
+2026-12-19; modeled on C2 of scripts/run_camera_ready_robustness.py).
+NOT RUN as of writing.
 
 The GPT-2 control ("1 2 3 4 . 5 6 7" -> " 8") keeps only 37 examples under
 Qwen's tokenizer, which splits " 8" into " " + "8". This script uses
@@ -26,9 +27,20 @@ Order of work:
      (seed 42) with the same add-one empirical p-value
      (contrast_vs_random from run_camera_ready_robustness.py).
      Zero candidates under zero ablation; mean candidates under mean ablation.
+     Amendment 1, item 2: each is also tested against 1,000 layer-matched
+     5-head draws (sample_layer_matched_head_sets, seed 42).
+  5. Amendment 1, item 1: exact match with the 5 zero candidates ablated
+     together (zero ablation), on the 200 copying examples (the 99.0%
+     baseline the prediction quotes; the held-out 100 are also reported) and
+     on the 92 sequence examples. Each drop is unablated minus ablated, in
+     percentage points; the sequence drop is "about the same" as copying's if
+     they differ by at most 10 points, "less" if it is smaller by more than
+     10, "more" if it is larger by more than 10 (exact fractions, no float
+     rounding at the boundary).
 
-Writes neurips/experiment_results/qwen2.5-1.5b-instruct_sequence_control.json
-with mode "x" (refuses to overwrite). Saved result files are only read.
+Writes revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control_task1.json
+with mode "x" (refuses to overwrite; Amendment 1, item 3). Refuses any output
+under neurips/experiment_results/, whose saved files are only read.
 
 --smoke: proves the code path only. Ablates 2 heads that are not saved
 candidates on 4 sequence examples; every other head's sequence Delta is a
@@ -42,7 +54,9 @@ import json
 import sys
 import time
 from collections import Counter
+from contextlib import contextmanager
 from datetime import datetime, timezone
+from fractions import Fraction
 from pathlib import Path
 
 import numpy as np
@@ -63,16 +77,18 @@ from scripts.run_neurips_experiments import (  # noqa: E402
     per_head_delta_means,
 )
 from src.ablation import ValidatedHeadAblator  # noqa: E402
-from src.controls import sample_random_head_sets  # noqa: E402
+from src.controls import sample_layer_matched_head_sets, sample_random_head_sets  # noqa: E402
 from src.dataset import get_induction_tasks, get_qwen_sequence_continuation_tasks  # noqa: E402
 from src.metrics import logprob_of_continuation_batch, teacher_forced_exact_match_batch  # noqa: E402
 from src.model_loader import PINNED_REVISIONS, ModelLoader  # noqa: E402
 
 MODEL = "Qwen/Qwen2.5-1.5B-Instruct"
-RESULTS_DIR = REPO / "neurips" / "experiment_results"
+RESULTS_DIR = REPO / "neurips" / "experiment_results"  # read-only
 SAVED_FILE = RESULTS_DIR / "qwen2.5-1.5b-instruct_meanablation_results.json"
-DEFAULT_OUTPUT = RESULTS_DIR / "qwen2.5-1.5b-instruct_sequence_control.json"
+DEFAULT_OUTPUT = REPO / "revision" / "experiment_results" / "qwen2.5-1.5b-instruct_sequence_control_task1.json"
 SEQUENCE_SEED = 0
+LAYER_MATCHED_SEED = 42  # Amendment 1, item 2 (the paper's layer-matched draws used CONTROL_SAMPLING_SEED + 1)
+EM_MARGIN_PP = 10        # Amendment 1, item 1
 SMOKE_HEADS = [(0, 0), (27, 11)]
 SMOKE_N_EXAMPLES = 4
 SMOKE_TIMING_PASSES = 3
@@ -92,6 +108,59 @@ def head_effects(ablator, questions, answers, heads, method, means=None):
         finally:
             handle.remove()
     return baseline, effects
+
+
+@contextmanager
+def joint_ablation(ablator, heads, method, means=None):
+    """Ablate every head in `heads` at once (one pre-hook per head, the same
+    hooks as the single-head sweep); all hooks are removed on exit."""
+    handles = []
+    try:
+        for layer_idx, head_idx in heads:
+            handles.append(ablator._register(layer_idx, head_idx, method, means))
+        yield
+    finally:
+        for handle in handles:
+            handle.remove()
+
+
+def joint_ablation_exact_match(ablator, questions, answers, heads, method="head_ablation", means=None):
+    """Teacher-forced exact match per example with `heads` ablated together."""
+    with joint_ablation(ablator, heads, method, means):
+        return teacher_forced_exact_match_batch(ablator.model, ablator.tokenizer, questions, answers, ablator.device)
+
+
+def exact_match_drop_pp(unablated, ablated):
+    """Unablated minus ablated exact match, in percentage points, as an exact Fraction."""
+    if len(unablated) != len(ablated) or not unablated:
+        raise ValueError(f"need two non-empty lists of equal length, got {len(unablated)} and {len(ablated)}")
+    return Fraction(100 * (sum(map(bool, unablated)) - sum(map(bool, ablated))), len(unablated))
+
+
+def compare_drops(copying_drop_pp, sequence_drop_pp, margin=EM_MARGIN_PP):
+    """Amendment 1, item 1: the sequence drop relative to copying's."""
+    diff = Fraction(sequence_drop_pp) - Fraction(copying_drop_pp)
+    if diff < -margin:
+        return "less"
+    if diff > margin:
+        return "more"
+    return "about the same"
+
+
+def layer_matched_draws(candidates, num_heads_per_layer):
+    """Amendment 1, item 2: the paper's layer-matched procedure, seed 42."""
+    return sample_layer_matched_head_sets(candidates, num_heads_per_layer, N_CONTROL_DRAWS, seed=LAYER_MATCHED_SEED)
+
+
+def specificity_blocks(target, control, candidates, random_draws, layer_draws):
+    """contrast_vs_random against the random draws (top level, as before) and
+    against the layer-matched draws (under "layer_matched")."""
+    block = contrast_vs_random(target, control, candidates, random_draws)
+    block["n_random_draws"] = len(random_draws)
+    block["layer_matched"] = contrast_vs_random(target, control, candidates, layer_draws)
+    block["layer_matched"]["n_draws"] = len(layer_draws)
+    block["layer_matched"]["seed"] = LAYER_MATCHED_SEED
+    return block
 
 
 def top_k_heads(per_head_delta, k=TOP_K):
@@ -134,6 +203,8 @@ def forward_passes_in_full_run(n_heads):
         "copying_100_sanity_heldout": 2 * (1 + TOP_K),    # 1c: baseline + 5 heads, zero and mean
         "sequence_92_baseline": 2,                        # 2: exact match + log-prob
         "sequence_92_sweeps": 2 * (1 + n_heads),          # 3: baseline + every head, zero and mean
+        "copying_200_joint_zero_exact_match": 1,          # 5: top-5 zero candidates ablated together
+        "sequence_92_joint_zero_exact_match": 1,          # 5: same, on the sequence control
     }
 
 
@@ -142,6 +213,8 @@ def run(output_path: Path, smoke: bool):
     timings = {}
     if output_path.exists():  # fail before hours of compute; the write below also uses "x"
         raise SystemExit(f"output exists, refusing to overwrite: {output_path}")
+    if RESULTS_DIR.resolve() in output_path.resolve().parents:
+        raise SystemExit(f"neurips/experiment_results/ is read-only: {output_path}")
     if smoke and (output_path.resolve() == REPO or REPO in output_path.resolve().parents):
         raise SystemExit(f"--smoke output must be outside the repository: {output_path}")
 
@@ -247,31 +320,78 @@ def run(output_path: Path, smoke: bool):
             delta_seq_mean.setdefault(h, 0.0)
     timings["sweeps"] = round(time.time() - t, 1)
 
-    # ---- 4. specificity against the same random draws -----------------------
+    # ---- 4. specificity against the same random draws, and layer-matched ---
     random_draws = sample_random_head_sets(all_heads, TOP_K, N_CONTROL_DRAWS, seed=CONTROL_SAMPLING_SEED)
     zero_held = {h: zero_saved["per_head_delta_heldout"][head_key(h)] for h in all_heads}
     mean_held = {h: mean_saved["per_head_delta_heldout"][head_key(h)] for h in all_heads}
-    zero_block = contrast_vs_random(zero_held, delta_seq_zero, zero_cands, random_draws)
+    zero_block = specificity_blocks(zero_held, delta_seq_zero, zero_cands, random_draws,
+                                    layer_matched_draws(zero_cands, num_heads))
     zero_block.update({"candidates": [list(h) for h in zero_cands], "ablation": "zero (pre-projection)",
                        "arith_reference_specificity_p": zero_saved["specificity"]["empirical_p_candidate_beats_random"]})
-    mean_block = contrast_vs_random(mean_held, delta_seq_mean, mean_cands, random_draws)
+    mean_block = specificity_blocks(mean_held, delta_seq_mean, mean_cands, random_draws,
+                                    layer_matched_draws(mean_cands, num_heads))
     mean_block.update({"candidates": [list(h) for h in mean_cands],
                        "ablation": "mean (reference means: copying discovery split, all non-padding positions)",
                        "arith_reference_specificity_p": mean_saved["specificity"]["empirical_p_candidate_beats_random"]})
     for label, blk in (("zero", zero_block), ("mean", mean_block)):
         if not smoke:
+            lm = blk["layer_matched"]
             print(f"  {label}: spec={blk['candidate_specificity']:.3f} p={blk['empirical_p_candidate_beats_random']:.3f} "
-                  f"seq-delta cand={blk['candidate_control_task_delta']:.3f}")
+                  f"seq-delta cand={blk['candidate_control_task_delta']:.3f} "
+                  f"p(seq-delta, random)={blk['empirical_p_candidate_control_delta_ge_random']:.3f} "
+                  f"p(seq-delta, layer-matched)={lm['empirical_p_candidate_control_delta_ge_random']:.3f}")
+
+    # ---- 5. exact match with the top-5 zero candidates ablated together -----
+    t = time.time()
+    joint_heads = SMOKE_HEADS if smoke else zero_cands
+    em_copy_q, em_copy_a, em_copy_base = copy_q, copy_a, copy_acc
+    em_seq_base = seq_acc[:len(seq_q)]
+    if smoke:
+        em_copy_q, em_copy_a, em_copy_base = copy_q[:SMOKE_N_EXAMPLES], copy_a[:SMOKE_N_EXAMPLES], copy_acc[:SMOKE_N_EXAMPLES]
+    copy_abl = joint_ablation_exact_match(ablator, em_copy_q, em_copy_a, joint_heads)
+    seq_abl = joint_ablation_exact_match(ablator, seq_q, seq_a, joint_heads)
+    copy_drop = exact_match_drop_pp(em_copy_base, copy_abl)
+    seq_drop = exact_match_drop_pp(em_seq_base, seq_abl)
+    em_block = {
+        "heads_ablated_together": [list(h) for h in joint_heads],
+        "ablation": "zero (pre-projection), all heads at once",
+        "copying": {"n": len(em_copy_q), "unablated_exact_match": float(np.mean(em_copy_base)),
+                    "ablated_exact_match": float(np.mean(copy_abl)), "drop_pp": float(copy_drop),
+                    "drop_pp_exact": str(copy_drop)},
+        "sequence_control": {"n": len(seq_q), "unablated_exact_match": float(np.mean(em_seq_base)),
+                             "ablated_exact_match": float(np.mean(seq_abl)), "drop_pp": float(seq_drop),
+                             "drop_pp_exact": str(seq_drop),
+                             "ablated_by_family": {
+                                 f: float(np.mean([a for a, ff in zip(seq_abl, seq_f) if ff == f]))
+                                 for f in Counter(seq_f)}},
+        "sequence_minus_copying_drop_pp": float(seq_drop - copy_drop),
+        "margin_pp": EM_MARGIN_PP,
+        "sequence_drop_vs_copying": compare_drops(copy_drop, seq_drop),
+        "rule": ("Amendment 1, item 1: 'about the same' if the drops differ by at most 10 points; 'less' if the "
+                 "sequence drop is smaller by more than 10; 'more' if larger by more than 10. Copying drop on all "
+                 "200 copying examples (the 99.0% baseline the prediction quotes)."),
+    }
+    if not smoke:
+        held_base, held_abl = copy_acc[half:], copy_abl[half:]  # the held-out split
+        em_block["copying_heldout_only"] = {
+            "n": len(held_base), "unablated_exact_match": float(np.mean(held_base)),
+            "ablated_exact_match": float(np.mean(held_abl)),
+            "drop_pp": float(exact_match_drop_pp(held_base, held_abl)),
+            "note": "descriptive only; the classification uses all 200",
+        }
+        print(f"  joint zero ablation of {joint_heads}: copying drop {float(copy_drop):.1f} pp, "
+              f"sequence drop {float(seq_drop):.1f} pp -> sequence drop is {em_block['sequence_drop_vs_copying']}")
+    timings["joint_exact_match"] = round(time.time() - t, 1)
 
     results = {
         "config": {
             "model_name": MODEL, "revision": revision, "device": device, "dtype": str(model.dtype),
             "torch_version": torch.__version__, "transformers_version": transformers.__version__,
             "git_commit": git_commit(), "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-            "design": "design/prespec_task1_qwen_control.md",
+            "design": "design/prespec_task1_qwen_control.md (with Amendment 1, 2026-12-19)",
             "smoke": smoke,
             "seeds": {"induction": INDUCTION_SEED, "sequence_order": SEQUENCE_SEED,
-                      "control_sampling": CONTROL_SAMPLING_SEED},
+                      "control_sampling": CONTROL_SAMPLING_SEED, "layer_matched": LAYER_MATCHED_SEED},
             "n_copying": len(copy_q), "n_sequence_control": len(seq_q), "n_sequence_control_available": n_seq_full,
             "heads_swept": len(swept), "top_k_candidates": TOP_K, "n_control_draws": N_CONTROL_DRAWS,
             "p_value": "add-one empirical: (1 + #draws >= candidate) / (1 + draws)",
@@ -284,6 +404,7 @@ def run(output_path: Path, smoke: bool):
         "sequence_control_baseline": seq_baseline,
         "zero_candidates_zero_ablation": zero_block,
         "mean_candidates_mean_ablation": mean_block,
+        "amendment1_joint_zero_exact_match": em_block,
         "per_head_delta_sequence_control_zero": jsonable_head_dict(delta_seq_zero),
         "per_head_delta_sequence_control_mean": jsonable_head_dict(delta_seq_mean),
     }
@@ -293,6 +414,7 @@ def run(output_path: Path, smoke: bool):
                                            "the statistics in this file are meaningless")
         results["runtime_estimate"] = runtime_estimate
     results["config"]["wall_clock_seconds"] = round(time.time() - t0, 1)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
     with open(output_path, "x") as f:  # "x": never overwrite
         json.dump(results, f, indent=2)
     print(f"Saved {output_path} ({results['config']['wall_clock_seconds']} s)")
