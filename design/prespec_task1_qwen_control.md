@@ -222,3 +222,15 @@ The camera-ready design said Qwen was excluded from C1/C2 on cost; that sentence
 - [x] Sanity tolerance set to `SANITY_TOL` = 1e-4; zero primary, mean secondary (decisions 4, 5)
 - [ ] Julia: decisions 2, 6, 7. Nick: Prediction, What result would change our conclusion
 - [ ] Freeze this pre-spec (commit), then run the script once
+
+## Execution freeze 2026-12-18, before the full Task 1 sweep
+
+The author approved the 92 examples as generated, with no padding, on the
+24 GB Mac, CPU float32, for Section 6 and Table 5. Run the generator and
+analysis from 84fee41 integrated on revision-2027. Save once with --output
+revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control_task1.json
+to keep the previous secondary J4 file separate. Report all outcomes.
+J4 results were already known before this freeze. Task 1 is not a blind
+replication. The endpoint is the existing log-probability contrast, zero
+primary and mean secondary. Do not score the exact-match prediction using
+a log-probability difference. No analysis rule or threshold changes.
