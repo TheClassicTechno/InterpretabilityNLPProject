@@ -1,0 +1,5 @@
+2026-12-18  task_stats.py -> computations/task_stats.json. Repo generators (src/dataset.py, src/revision_tasks.py),
+            GPT-2 tokenizer, seeds from result configs (copying 0, arithmetic 1, VL base 100, IOI 0; sequence
+            control deterministic). No forward passes. Sanity: copying token lengths 138/61/1 match J3 amendment 1;
+            arithmetic first example "Q: 5+19=" matches qwen arith_corrected_format.json; sequence n=129 and family
+            counts match gpt2_camera_ready_robustness.json; answer never in prompt (0/129).

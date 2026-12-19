@@ -1,0 +1,42 @@
+\section{Related work}\label{sec:related}
+
+\paragraph{Ablation as evidence.} Removing heads and measuring the change is
+an old tool: many heads can be pruned with little loss
+\citep{michel2019sixteen,voita-etal-2019-analyzing}. Ablation and activation
+patching also provide much of the evidence behind circuit accounts of specific
+behaviors \citep{vig2020causal,meng2022locating,olsson2022induction,wang2023interpretability,hanna2023greaterthan},
+and automated circuit discovery searches over such interventions
+\citep{conmy2023towards}. All of this work assumes that the intervention
+removes the component it names. We test that assumption directly.
+
+\paragraph{How analysis choices change conclusions.} The metric and the
+corruption method change which components appear important
+\citep{zhang2024towards,heimersheim2024patching}. Circuit faithfulness scores
+are sensitive to small changes in ablation methodology
+\citep{miller2024faithfulness}, and optimal ablation has been proposed as a
+better replacement value than zero or the mean \citep{li2024optimal}.
+\citet{mahale2026multiplicity} varies seven choices on GPT-2 IOI, including the
+discovery objective, the ablation operator and the metric, and finds that the
+derived claim changes across 73.2\% of pairs of specifications. It fixes
+the computational graph, so hook placement is not one of the choices.
+Section~\ref{sec:checks} applies the same concern to a single claim, where
+the replacement value decides the GPT-2 result.
+
+\paragraph{When an intervention does something other than intended.}
+\citet{makelov2024subspace} show that patching a subspace can produce the
+intended change in output through a pathway unrelated to the feature being
+patched, and \citet{hase2023localization} show that where causal tracing
+localizes a fact does not predict where editing it works best. These are
+cases where a correctly implemented intervention is misread. The failures in
+Section~\ref{sec:battery} come earlier: the code does not perform the stated
+intervention. \citet{makelov2024subspace} recommend validation beyond end-to-end
+evaluation; our test is one such check, applied to intermediate activations.
+
+\paragraph{Tools.} TransformerLens \citep{nanda2022transformerlens} exposes a
+per-head hook before the output projection (\texttt{hook\_z}) and the block
+output after it (\texttt{hook\_attn\_out}). NNsight
+\citep{fiottokaufman2025nnsight} gives access to the input and output of any
+module, and Hugging Face Transformers \citep{wolf-etal-2020-transformers}
+offers \texttt{head\_mask}. In each, the correct and the incorrect intervention
+are equally easy to write. Our test reads only activations, and we ran it on
+interventions written with Hugging Face and with TransformerLens.

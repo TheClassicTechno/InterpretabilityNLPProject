@@ -1,0 +1,110 @@
+\section{Where to intervene in an attention block}\label{sec:setup}
+
+Each attention head produces a vector. The block concatenates those
+vectors, applies an output projection and adds the resulting update to the
+residual stream. Before the projection, a slice of the concatenated vector
+identifies one head. Afterward, the same coordinates can contain
+contributions from every head. This distinction determines where to place
+a hook that replaces one head's output.
+
+\paragraph{The attention block as a sum of heads.}
+Consider layer $\ell$ with $H$ heads of width $d_h$, so the model width is
+$d = H d_h$. At position $t$, head $h$ produces $\mathbf{z}^{(\ell,h)}_t \in
+\mathbb{R}^{d_h}$. The block concatenates these vectors and applies the output
+projection $\mathbf{W}_O^{(\ell)} \in \mathbb{R}^{d\times d}$ with bias
+$\mathbf{b}^{(\ell)}$. Writing $\mathbf{W}_O^{(\ell,h)} \in \mathbb{R}^{d\times
+d_h}$ for the block of columns that multiplies head $h$,
+\begin{equation}
+  \mathbf{o}^{(\ell)}_t \;=\; \sum_{j=1}^{H} \mathbf{W}_O^{(\ell,j)}\,
+  \mathbf{z}^{(\ell,j)}_t \;+\; \mathbf{b}^{(\ell)} .
+  \label{eq:block}
+\end{equation}
+Each term of the sum belongs to exactly one head, which is why
+\citet{elhage2021framework} treat $\mathbf{W}_O^{(\ell,h)}$ as part of head
+$h$.
+
+\paragraph{Two places to put a hook.}
+A \emph{pre-projection} intervention replaces head $h$'s input to the
+projection with a value $\mathbf{c}$. By Eq.~\ref{eq:block}, this changes
+exactly one term:
+\begin{equation}
+  \tilde{\mathbf{o}}^{(\ell)}_t \;=\; \mathbf{o}^{(\ell)}_t \;-\;
+  \mathbf{W}_O^{(\ell,h)}\bigl(\mathbf{z}^{(\ell,h)}_t - \mathbf{c}\bigr).
+  \label{eq:valid}
+\end{equation}
+Zero ablation sets $\mathbf{c}=\mathbf{0}$, mean ablation uses the head's mean
+output on reference data, and resample ablation uses the head's output on
+another input. A \emph{post-projection} hook instead receives the mixed vector
+$\mathbf{o}^{(\ell)}_t$ and zeroes the $d_h$ coordinates
+$S_h=\{(h{-}1)d_h{+}1,\dots,h d_h\}$ that share head $h$'s index. What it
+removes is
+\begin{equation}
+\begin{split}
+  \bigl[\mathbf{o}^{(\ell)}_t\bigr]_{S_h}
+  \;=\;& \underbrace{\bigl[\mathbf{W}_O^{(\ell,h)}\mathbf{z}^{(\ell,h)}_t\bigr]_{S_h}}_{\text{head } h}
+  \;+\; \underbrace{\sum_{j\neq h}\bigl[\mathbf{W}_O^{(\ell,j)}\mathbf{z}^{(\ell,j)}_t\bigr]_{S_h}}_{\text{other heads}}\\
+  &+\; \bigl[\mathbf{b}^{(\ell)}\bigr]_{S_h}.
+\end{split}
+  \label{eq:naive}
+\end{equation}
+The two hooks agree only if every other head writes nothing into the
+coordinates $S_h$. That holds for all $h$ only when $\mathbf{W}_O^{(\ell)}$ is
+block-diagonal on this partition (Appendix~\ref{app:derivation}). Nothing in
+training makes it so. Both hooks run without error and return tensors of the
+same shape, so code alone does not reveal which one was used.
+Figure~\ref{fig:hooks} shows the two positions.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\small, >=stealth,
+  head/.style={draw, rounded corners=2pt, minimum width=7mm, minimum height=5mm},
+  box/.style={draw, rounded corners=2pt, minimum height=6mm, inner sep=3pt}]
+  \node[head] (h1) at (0,1.2) {$\mathbf{z}^{1}$};
+  \node[head, fill=gray!25] (h2) at (0,0.4) {$\mathbf{z}^{2}$};
+  \node at (0,-0.15) {$\vdots$};
+  \node[head] (hH) at (0,-0.8) {$\mathbf{z}^{H}$};
+  \node[box, minimum height=26mm] (cat) at (1.4,0.2) {\rotatebox{90}{concat}};
+  \node[box, minimum height=26mm] (wo) at (2.7,0.2) {$\mathbf{W}_O$};
+  \node[box, minimum height=26mm] (o) at (4.0,0.2) {\rotatebox{90}{$\mathbf{o}=\sum_j \mathbf{W}_O^{j}\mathbf{z}^{j}+\mathbf{b}$}};
+  \node[box] (res) at (5.6,0.2) {residual};
+  \draw[->] (h1) -- (cat.west |- h1);
+  \draw[->] (h2) -- (cat.west |- h2);
+  \draw[->] (hH) -- (cat.west |- hH);
+  \draw[->] (cat) -- (wo);
+  \draw[->] (wo) -- (o);
+  \draw[->] (o) -- (res);
+  \node[align=center, text=black] (pre) at (2.05,2.05) {\textbf{pre-projection}\\removes head 2 only};
+  \draw[->, thick] (pre.south) -- (2.05,0.4);
+  \node[align=center] (post) at (4.6,-1.75) {\textbf{post-projection}\\zeroes coordinates $S_2$:\\a slice of \emph{all} heads};
+  \draw[->, thick, dashed] (post.north) -- (4.0,-0.95);
+\end{tikzpicture}
+\caption{Where a head-ablation hook can sit. A pre-projection hook replaces
+one head's output before $\mathbf{W}_O$ mixes the heads (Eq.~\ref{eq:valid}).
+A post-projection hook zeroes the coordinates that share the head's index
+after mixing, which removes a slice of every head's contribution and of the
+bias (Eq.~\ref{eq:naive}).}
+\label{fig:hooks}
+\end{figure}
+
+\paragraph{Measuring a head's effect.}
+For an input $x$ with gold continuation $y$, the effect of ablating head
+$(\ell,h)$ is the drop it causes in a task score, averaged over a data set:
+the log-probability of $y$ for the copying tasks, and the logit difference
+between the indirect object and the subject for indirect object
+identification (IOI). Heads are ablated one at a time. Throughout, candidate
+heads are selected on a discovery split and evaluated on a held-out split.
+
+\paragraph{Models.}
+We chose models small enough to test each head on every example on a CPU.
+GPT-2
+small \citep{radford2019language} (12 layers, 12 heads each) is the model in
+which the IOI circuit was found \citep{wang2023interpretability}, so it is the
+only one of our models with a published circuit to test against. DistilGPT2 (6 layers, 12 heads), distilled from GPT-2 with the
+procedure of \citet{sanh2019distilbert}, checks that the findings are not
+specific to one set of weights, although it is not an independent model
+family. Qwen2.5-1.5B-Instruct \citep{qwen2025qwen25} (28 layers, 12 query
+heads and 2 key-value heads each, rotary positions, no output bias) tests a
+different and larger architecture. Its output projection also takes the
+concatenated head outputs, so Eq.~\ref{eq:block} applies with
+$\mathbf{b}^{(\ell)}=\mathbf{0}$.

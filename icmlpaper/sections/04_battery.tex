@@ -1,0 +1,83 @@
+\section{Detecting silent failures in head ablation}\label{sec:battery}
+
+An ablation can fail even when the code runs and the prediction changes.
+Can the same activation checks detect failures across implementations?
+We fixed the checks and predictions before testing the implementations.
+
+\paragraph{The test.} Fix a layer $\ell$, a head $h$ and a stated replacement
+$\mathbf{c}$. Run the same batch once without and once with the intervention,
+and read every head's output $\mathbf{z}^{(\ell,j)}$ and the block output
+$\mathbf{o}^{(\ell)}$ in both runs. The claim ``head $h$ was replaced by
+$\mathbf{c}$'' holds only if four checks pass:
+\begin{itemize}
+\item[T1] \emph{Locality}: every other head's output, and everything in earlier
+layers, is unchanged.
+\item[T2] \emph{Target}: $\mathbf{z}^{(\ell,h)}$ equals $\mathbf{c}$.
+\item[T3] \emph{Accounting}: the change in $\mathbf{o}^{(\ell)}$ equals
+$\mathbf{W}_O^{(\ell,h)}$ times the change in $\mathbf{z}^{(\ell,h)}$
+(Eq.~\ref{eq:valid}).
+\item[T4] \emph{Non-null}: $\mathbf{o}^{(\ell)}$ changes by at least 1\% of the
+change a correct ablation would cause.
+\end{itemize}
+T1--T3 use a tolerance of $10^{-5}$ relative to the largest activation in the
+layer, and T3 is computed in float64. T4 catches an intervention that is
+silently dropped. None of the checks looks at the model's prediction, because
+removing an unimportant head correctly can leave the prediction unchanged. We
+run the test on every head, on 20 held-out copying prompts.
+
+\paragraph{Implementations.} We test the ways a head ablation is commonly
+written: our pre-projection hook with zero, mean and resampled replacements;
+the per-head hook \texttt{hook\_z} and a slice of the block output
+\texttt{hook\_attn\_out} in TransformerLens \citep{nanda2022transformerlens};
+the \texttt{head\_mask} argument of Hugging Face Transformers under eager
+attention and under SDPA, which is the default attention for these models in
+the version we use (4.57.3); and the post-projection slice of
+Section~\ref{sec:setup}. Table~\ref{tab:battery} gives the results.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{tables/battery}
+\caption{The four-check test applied to every head (144 in GPT-2, 72 in
+DistilGPT2). ``Pass'': T1--T4 hold for every head. ``Fail'': the checks that
+fail and on how many heads; T4 lists the heads where the change was below 1\%
+of a correct ablation's. ``Ignored'': the block output did not change for any
+head. The key/value slice applies only to models with grouped-query attention.
+``Pending'': not yet run.}
+\label{tab:battery}
+\end{table}
+
+\paragraph{Results.} In GPT-2 and DistilGPT2, the pre-projection
+implementations passed on every head, including all three resampling seeds
+and TransformerLens's \texttt{hook\_z}. The GPT-2 zero-ablation hook also
+reproduced the saved per-head copying effects exactly. We observed two failures.
+
+\emph{Wrong object.} The post-projection slice fails T2 and T3 on every head:
+the head's own output is untouched, and the change in the block output is not
+the head's term. Slicing \texttt{hook\_attn\_out} in TransformerLens fails in
+the same way, so the mistake does not depend on the library. On one head in
+each model (11.8 in GPT-2, 5.8 in DistilGPT2) the slice also fails T4: it
+changes the block output by 0.2\% and 0.4\% of what removing the head would, so
+for that head it is close to a no-op.
+
+\emph{Dropped intervention.} Under SDPA, \texttt{head\_mask} is
+ignored for every head in both models: the outputs are identical to the clean
+run. The library prints a warning (``\texttt{sdpa} attention does not support
+\ldots\ \texttt{head\_mask}'') once per process, so in a loop over heads only
+the first call is flagged. Under eager attention the same argument works on
+every head.
+
+\paragraph{Predictions.} Five of our six predictions were testable on these
+models, and three held. The correct implementations passed (P1), \texttt{head\_mask} was
+applied under eager attention (P4) and ignored under SDPA on GPT-2 (P5). Two
+predictions failed, both for the same reason. We predicted that the
+post-projection slice would always pass T4 (P2) and that
+TransformerLens would behave the same way (P6); both fail only through the
+single near-no-op head in each model. The prediction about grouped-query
+models (P3) awaits the Qwen2.5 runs.
+
+\paragraph{Cost.} The test needs one clean forward pass and one more per
+head, and it reads only activations. On a CPU, each implementation took less than 45 seconds to check all
+heads of one model, excluding the separate sanity check. We provide it with our code as a
+single function that takes the two runs and the stated replacement.

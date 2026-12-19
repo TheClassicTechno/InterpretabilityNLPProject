@@ -1,0 +1,53 @@
+\section{Limitations and conclusion}\label{sec:limits}
+
+\paragraph{Scope.} Our models are small: GPT-2, DistilGPT2 and Qwen2.5-1.5B.
+The decomposition covers all three, but the test, the resplitting, the
+answer-offset check and the format-matched control have so far been run only
+on the first two, and the
+known-circuit comparison only on GPT-2, the one model with a published circuit
+we could use. We ran everything with one version of PyTorch (2.8.0) and of
+Transformers (4.57.3). Whether \texttt{head\_mask} is ignored under SDPA can
+change between library versions, and the test is the way to find out for a
+given setup.
+
+\paragraph{The test.} The four checks confirm that an intervention did what it
+states. They say nothing about whether the stated intervention is the right one
+to run, or about what a head does. We tested the implementations listed in
+Table~\ref{tab:battery}; other ways of writing a head ablation may fail in ways
+these checks do not cover. We do not know how often any of these failures
+occurs in published work, and we make no claim about it.
+
+\paragraph{The tasks and ground truth.} The copying and control tasks are
+synthetic, and 92 of the 129 control prompts are numeral sequences, so the
+format-matched control mostly tests one kind of sequence. Recovering the IOI
+circuit is a test against a ground truth found with mean ablation and path
+patching, which favors those methods (Section~\ref{sec:ioi}). Some of our
+smaller comparisons are weak: the DistilGPT2 resampling effect does not beat
+random sets ($p=0.075$), and the DistilGPT2 mean-ablation comparison was made
+after the fact.
+
+\paragraph{Conclusion.} Zeroing a slice after projection mostly removes
+contributions from other heads. In GPT-2, the resulting ranking has an
+AUC of 0.50 across layers for the full 26-head IOI circuit and 0.69 for
+its nine core heads. The activation checks detect both the misplaced
+hook and the ignored \texttt{head\_mask} argument.
+Heads that pass it can still fail later checks: the GPT-2 copying heads fail a
+format-matched control, and their effect vanishes under mean ablation.
+
+\section*{Impact Statement}
+This paper presents work whose goal is to advance the field of machine
+learning. Interpretability results are sometimes used as evidence that a behavior
+has been located in a model. An ablation that silently removes the wrong
+component can support such an argument with false evidence. The test we
+provide lowers that risk for one class of interventions; it does not validate
+the interpretation built on top of them.
+
+\section*{AI Disclosure Statement}
+We used Claude (Anthropic, Claude Opus 5.5) to draft analysis plans,
+write and run analysis code, search and summarize the literature, and
+draft substantial parts of the manuscript. Its code covered the
+decomposition, the known-circuit comparison, several checks in
+Section~\ref{sec:checks} and the generation of tables and figures from
+saved results. We used OpenAI Codex to edit the manuscript, check claims
+against saved results and review the references. The authors are
+responsible for the analysis and conclusions.

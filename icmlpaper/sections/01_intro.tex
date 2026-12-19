@@ -1,0 +1,56 @@
+\section{Introduction}\label{sec:intro}
+
+Suppose you try to remove one attention head and the model changes
+its prediction. How do you know you removed the intended head?
+Before the output projection, each head occupies a separate slice of the
+activation. The projection mixes those slices. Zeroing the same coordinates
+afterward can still change the prediction, even though the head itself keeps
+its original output. A ranking based on these changes can send a researcher
+looking for a circuit in the wrong set of heads.
+
+We ask three questions.
+\begin{enumerate}
+\item What does the post-projection hook actually remove?
+(Section~\ref{sec:decomp})
+\item How does hook placement affect recovery of a known circuit?
+(Section~\ref{sec:ioi})
+\item Once the right object is removed, which conclusions about the selected
+heads survive standard checks? (Section~\ref{sec:checks})
+\end{enumerate}
+
+In GPT-2, DistilGPT2 and Qwen2.5-1.5B, the named head accounts for a
+median signed share of about 5--6\% of the removed slice. Most of the rest
+comes from other heads. On the copying task, the two hooks give nearly
+uncorrelated effects (Pearson $r \le 0.11$). Their top five heads never
+overlap. On indirect object identification (IOI) in GPT-2 \citep{wang2023interpretability},
+the post-projection hook scores 0.50 AUC across layers for the 26
+published circuit heads, while zero, mean and resample ablation at the correct point reach
+0.71, 0.84 and 0.95.
+
+We check the intervention directly (Section~\ref{sec:battery}). Four
+activation checks test whether the intended head took the specified value
+and whether the other heads stayed unchanged. On GPT-2 and DistilGPT2, every correct
+implementation we tried passes on every head. The post-projection slice fails, and so does the same slice
+written in TransformerLens \citep{nanda2022transformerlens}. The test also found
+a second silent failure: under SDPA, the default attention for these models in the
+version of Hugging Face Transformers we used \citep{wolf-etal-2020-transformers},
+the \texttt{head\_mask} argument is ignored, with a warning printed only once per
+process.
+
+On a copying task, the GPT-2 heads selected by pre-projection zero
+ablation pass held-out matched controls on
+every one of 20 data splits. Yet the effect is as large on a format-matched
+control as it is on copying. The copying effect falls from 0.41 to 0.005 nats when their output is
+replaced by its mean instead of zero.
+
+\paragraph{Relation to prior work.} The ablation method and the metric
+can change which components appear important
+\citep{zhang2024towards,miller2024faithfulness}, and better replacement values
+than zero or the mean have been proposed \citep{li2024optimal}.
+\citet{mahale2026multiplicity} varies seven such choices on GPT-2 and finds that
+the derived claim about the IOI circuit changes across most pairs of
+specifications. We ask whether the code carried out the
+intervention the researcher chose. We measure what the misplaced hook
+removes, compare its ranking with a published circuit and test the
+implementation directly. We do not estimate how often these failures occur
+in published work.
