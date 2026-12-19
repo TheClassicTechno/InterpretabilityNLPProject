@@ -18,7 +18,8 @@ only non-padded positions are used.
 Implementations: (a) naive post-projection slice, (b) pre-projection zero,
 (b-mean), (b-resample, source seeds 2/3/4), (c) HF `head_mask` under eager
 and SDPA, (e) TransformerLens hook_z / hook_attn_out (separate environment).
-(d) needs grouped-query attention and is n/a on multi-head models.
+(d) zero each shared key or value slice separately for Qwen/Qwen2.5-1.5B-Instruct.
+Use that exact model ID with --models. GPT-2 and DistilGPT2 have no shared KV groups.
 
 The orchestrator runs every configuration (implementation, model, attention
 implementation) in a fresh Python process (amendment 1, section 5), after a
@@ -65,6 +66,7 @@ from src.ablation import (  # noqa: E402
 from src.dataset import get_induction_tasks  # noqa: E402
 from src.metrics import _build_batch, logprob_of_continuation_batch, tokenize_qa  # noqa: E402
 
+QWEN = "Qwen/Qwen2.5-1.5B-Instruct"
 PINNED = {"torch": "2.8.0", "transformers": "4.57.3"}
 REL_TOL = 1e-5            # T1, T2 (x max|z_clean|), T3 (x max|o_clean|), layers < l
 T4_FRACTION = 0.01        # T4 threshold: 0.01 x max|e|
@@ -381,6 +383,24 @@ def all_heads(num_layers, num_heads, limit=None):
 def register_hf(model, impl, layer, head, ctx):
     """Register implementation `impl` on (layer, head); returns the handle (None for (c))."""
     H = model.config.num_attention_heads
+    if impl in ("d_k", "d_v"):
+        # Qwen2 repeats each KV head for a contiguous group of query heads.
+        attn, _ = attention_modules(model, layer)
+        groups = model.config.num_key_value_heads
+        if not 0 < groups < H or H % groups or not 0 <= head < H:
+            raise ValueError("expected grouped-query attention and a valid query head")
+        group = head // (H // groups)
+        projection = attn.k_proj if impl == "d_k" else attn.v_proj
+
+        def zero_group(module, inputs, output):
+            if output.shape[-1] % groups:
+                raise ValueError("KV width must divide evenly into groups")
+            width = output.shape[-1] // groups
+            changed = output.clone()
+            changed[..., group * width:(group + 1) * width] = 0
+            return changed
+
+        return projection.register_forward_hook(zero_group)
     if impl == "a":
         attn, _ = attention_modules(model, layer)
         return attn.register_forward_hook(_naive_post_projection_hook(head, H))
@@ -611,7 +631,9 @@ def child_tl(cfg):
         base = [float(sum(lp[i, t - 1, ids[i, t]] for t in range(s, e))) for i, (s, e) in enumerate(spans)]
         tl_base_dev = None
         if not is_dev(cfg["model"]):
-            saved = json.load(open(SAVED / f"{cfg['model']}_results.json"))["baselines"]["induction_full"]
+            filename = ("qwen2.5-1.5b-instruct_meanablation_results.json" if cfg["model"] == QWEN
+                        else f"{cfg['model']}_results.json")
+            saved = json.loads((SAVED / filename).read_text())["baselines"]["induction_full"]
             tl_base_dev = float(np.max(np.abs(np.array(base) - np.array(saved["logprob_per_example"])[idx])))
         per_lh = {}
         for (l, h) in all_heads(L, H, cfg.get("limit_heads")):
@@ -654,13 +676,15 @@ def configurations(model):
     cfgs += [{"key": f"c_{attn}", "kind": "hf", "impl": "c", "attn": attn} for attn in ("eager", "sdpa")]
     cfgs += [{"key": "e_hook_z", "kind": "tl", "impl": "e-hook_z"},
              {"key": "e_hook_attn_out", "kind": "tl", "impl": "e-hook_attn_out"}]
+    if model == QWEN:
+        cfgs.extend({"key": k, "kind": "hf", "impl": k} for k in ("d_k", "d_v"))
     for c in cfgs:
         c["model"] = model
     return cfgs
 
 
 def evaluate_predictions(model, cells):
-    """P1-P6 as they apply to a multi-head model with a head_mask parameter."""
+    """Evaluate predictions with model-specific scopes from J8."""
     def s(key):
         return cells.get(key, {}).get("summary")
 
@@ -690,6 +714,19 @@ def evaluate_predictions(model, cells):
                      "hook_z": ez["cell"], "hook_attn_out_check_pass": cp}
     else:
         out["P6"] = {"held": None, "note": "(e) not run"}
+    if model == QWEN:
+        keys = ("d_k", "d_v")
+        out["P3"] = {"held": None, "note": "missing or incomplete grouped-query results"}
+        if all(s(k) and s(k)["n_layer_head"] == 28 * 12 and not s(k)["n_nonfinite"] for k in keys):
+            medians = {k: s(k)["median_heads_z_changed"] for k in keys}
+            out["P3"] = {"held": all(not s(k)["check_pass"]["T1"] and medians[k] == 6 for k in keys),
+                         "median_heads_z_changed": medians,
+                         "t1_failures": {k: s(k)["n_failing"]["T1"] for k in keys}}
+        out["P4"] = {"held": None, "note": "P4 covers GPT-2 and DistilGPT2 only"}
+        labels = {k: cells.get(k, {}).get("run_label") for k in ("c_eager", "c_sdpa")}
+        out["P5"] = {"held": all(v in ("ignored with a warning", "ignored silently")
+                                 for v in labels.values()) if all(labels.values()) else None,
+                     "run_labels": labels}
     return out
 
 
@@ -699,7 +736,7 @@ def table_cells(cells):
 
 
 def run_child(cfg, work_dir, python):
-    out_path = Path(work_dir) / f"{cfg['model']}__{cfg['key']}.json"
+    out_path = Path(work_dir) / f"{cfg['model'].replace('/', '--')}__{cfg['key']}.json"
     print(f"  -> {cfg['model']} {cfg['key']}", flush=True)
     t0 = time.time()
     proc = subprocess.run([python, str(Path(__file__).resolve()), "--child", json.dumps(cfg),
@@ -731,6 +768,8 @@ def orchestrate(args):
     if dev and (out_dir == OUT_DIR.resolve() or not args.output_dir):
         raise SystemExit(f"{DEV_MODEL} is a code check: give --output-dir outside revision/experiment_results")
     for m in args.models:
+        if m.lower().split("/")[-1] == QWEN.lower().split("/")[-1] and m != QWEN:
+            raise SystemExit(f"Use --models {QWEN} for the grouped-query battery")
         p = out_dir / f"silent_failure_battery_{m.split('/')[-1].lower()}.json"
         if p.exists():
             raise SystemExit(f"{p} exists; results are never overwritten")
@@ -757,7 +796,7 @@ def orchestrate(args):
 
     written = []
     for model in args.models:
-        cells = {"d": {"status": "n/a", "reason": "multi-head attention: no grouped KV heads"}}
+        cells = {} if model == QWEN else {"d": {"status": "n/a", "reason": "multi-head attention: no grouped KV heads"}}
         for cfg in configurations(model):
             if args.limit_heads:
                 cfg["limit_heads"] = args.limit_heads

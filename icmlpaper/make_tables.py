@@ -288,7 +288,7 @@ for model, tag in (("gpt2", "gpt2"), ("distilgpt2", "distil"), ("qwen2.5-1.5b-in
     for impl in j["table"]:
         bclaim(f"N2.{tag}.cell.{impl}", f"{tag}: battery cell {impl}", tag, ("table", impl))
     for impl in ("a", "e_hook_attn_out"):
-        if impl in j["implementations"]:
+        if "summary" in j["implementations"].get(impl, {}):
             for t in ("T1", "T2", "T3", "T4"):
                 bclaim(f"N2.{tag}.{impl}.nfail.{t}", f"{tag}: {impl} heads failing {t}", tag,
                        ("implementations", impl, "summary", "n_failing", t))
@@ -306,9 +306,15 @@ for model, tag in (("gpt2", "gpt2"), ("distilgpt2", "distil"), ("qwen2.5-1.5b-in
         bclaim(f"N2.{tag}.c_eager.applied", f"{tag}: head_mask under eager, heads applied", tag,
                ("implementations", "c_eager", "class_counts", "applied"))
     for impl in ("b", "b-mean", "b-resample_seed2", "e_hook_z", "a", "c_sdpa"):
-        if impl in j["implementations"]:
+        if "summary" in j["implementations"].get(impl, {}):
             bclaim(f"N2.{tag}.{impl}.secs", f"{tag}: {impl} wall-clock seconds", tag, ("implementations", impl, "wall_clock_seconds"))
     bclaim(f"N2.{tag}.b.t3", f"{tag}: b worst T3 residual (rel)", tag, ("implementations", "b", "summary", "worst", "T3_rel"))
+    if tag == "qwen":
+        for impl in ("d_k", "d_v"):
+            for key in ("median_heads_z_changed", "n_layer_head"):
+                bclaim(f"N2.{tag}.{impl}.{key}", f"Qwen {impl} {key}", tag,
+                       ("implementations", impl, "summary", key))
+        bclaim("N2.qwen.P3", "Qwen grouped-query prediction held", tag, ("predictions", "P3", "held"))
     for pk in ("P1", "P2", "P4", "P5", "P6"):
         bclaim(f"N2.{tag}.{pk}", f"{tag}: prediction {pk} held", tag, ("predictions", pk, "held"))
 
@@ -380,7 +386,15 @@ if BAT:
     def cell(tag, impl):
         if tag not in BAT:
             return "pending"
+        if tag == "qwen" and impl == "d":
+            table = BAT[tag][0]["table"]
+            return f"K: {table['d_k']}, V: {table['d_v']}"
         v = BAT[tag][0]["table"].get(impl)
+        if v == "not run":
+            return v
+        if tag == "qwen" and impl in ("a", "e_hook_attn_out"):
+            counts = BAT[tag][0]["implementations"][impl]["summary"]["n_failing"]
+            return ", ".join(f"{k}: {n}" for k, n in counts.items() if n) or v
         if v is None:
             return "pending"
         if impl in ("a", "e_hook_attn_out"):
