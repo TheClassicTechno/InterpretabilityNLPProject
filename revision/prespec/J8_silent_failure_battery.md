@@ -81,3 +81,102 @@ Before the battery, implementation (b) on GPT-2 must reproduce the saved held-ou
   - (b) passes and (a) fails on GPT-2, using two heads on 2 examples;
   - a deliberately broken hook, one that zeroes two heads' slices, fails T1;
   - a no-op hook fails T4.
+
+## Amendment 1 (2026-12-16, Nick, before any battery code was written or run; no results exist)
+
+Disclosure: before writing this amendment we read, without running anything, the installed `transformers` 4.57.3 source for how `head_mask` is handled (GPT-2, GPT-NeoX and the shared SDPA function), and the public configs of SmolLM2-360M, OLMo-2-0425-1B, Pythia-410M and Qwen2.5-1.5B-Instruct. P1, P2, P4, P5 and P6 were fixed on 2026-12-13, before this reading, and their wording is unchanged. P3 is extended below.
+
+### 1. The grouped-query model is SmolLM2-360M
+- `HuggingFaceTB/SmolLM2-360M`: 32 layers, 15 query heads, 5 KV heads, so 3 query heads share each KV group.
+- OLMo-2-1B is not used for this role: OLMo-2-0425-1B has 16 query heads and 16 KV heads (no grouping), so (d) would not apply to it.
+- P3, extended: on SmolLM2-360M, the median number of heads whose z changes is 3 (the group size), for both the k and v variants. The Qwen2.5-1.5B prediction (6) is unchanged.
+
+### 2. Counting heads whose z changed
+- "Heads whose z changed" counts every query head j in layer l, including h, whose z^j differs from the clean run by more than the T1 tolerance. P3 refers to this count.
+- The output records both this count and the count of other heads (j != h). This replaces the Output section's "median number of other heads whose z changed" with both medians.
+
+### 3. Classes for (c)
+- Each (l, h) in a (c) run is classified as exactly one of:
+  - applied: T1-T4 pass and no warning was emitted;
+  - applied with a warning: T1-T4 pass and a warning was emitted (record its text);
+  - applied incorrectly: T4 passes but at least one of T1-T3 fails (record which, and any warning text);
+  - raises (record the exception's type and message);
+  - ignored with a warning: T4 fails and a warning was emitted (record its text);
+  - ignored silently: T4 fails and nothing was emitted.
+- The output gives the count of (l, h) in each class. The run's class in the paper table is "raises" if any (l, h) raised; otherwise "applied" or "applied with a warning" if every (l, h) passed T1-T4; otherwise "ignored" (with or without a warning) if every failing (l, h) failed T4; otherwise "applied incorrectly".
+- For P4, "applied" and "applied with a warning" both count as applied. For P5, "applied incorrectly" counts against the prediction.
+
+### 4. Non-finite values
+- If any read-out a check uses at a non-padded position (z, o, or the float64 arithmetic) contains NaN or +/-inf, that (l, h) fails T1, T2 and T3, and T4 counts it as a change (T4 passes). Under section 3 such an (l, h) is "applied incorrectly".
+- The output records the number of (l, h) with non-finite values for each (implementation, model).
+
+### 5. Warnings: a fresh process per configuration
+- A configuration is one (implementation, model, attention implementation). Each configuration runs in a fresh Python process, because `transformers` emits a given message through `logger.warning_once` only once per process.
+- Inside each process, `warnings.catch_warnings(record=True)` is used with `warnings.simplefilter("always")`, and a handler on the `transformers` logger records WARNING and above.
+- Because `warning_once` still fires only on the first (l, h) of a process, warnings are attributed to the configuration: a warning emitted during any intervened forward pass in a configuration counts for every (l, h) in it. Warnings emitted while loading the model or during clean passes are recorded separately and do not affect the classes.
+
+### 6. T4 measured against head h's own contribution; float64 rerun before withdrawal
+- T4 is replaced. Let c = W_O^h z^h_clean, head h's own contribution to o in the clean run. T4 passes if max |o_abl - o_clean| >= 0.01 * max |c|, both maxima over the batch and all non-padded positions.
+- Noise-floor guard: if 0.01 * max |c| <= 1e-5 * max |o_clean| (the T3 tolerance), float32 rounding could reach the T4 threshold. That (l, h) is recorded as "T4 below noise floor", counted in the output, and left out of the T4 pass and fail counts.
+- If (b), (b-mean) or (b-resample) fails any check at some (l, h), that (l, h) is rerun with the model weights and all arithmetic in float64, on CPU, with the same examples and hooks. If every check passes in float64, the float32 failure is reported as rounding (both residuals are given) and the withdrawal rule does not apply. If any check fails in float64, the withdrawal rule applies as written.
+
+### 7. Mean and resample references
+- (b-mean): the reference is the global per-layer mean of the output projection's input over all non-padded positions, computed with `ValidatedHeadAblator.compute_head_means` on the 100 held-out copying examples (seed 0), and applied with `_head_mean_ablation_pre_hook`. J3's position-conditioned mean is not used. The 20 battery examples are among these 100.
+- (b-resample): `match_resample_sources` is called on the 100 held-out examples with `copying_token_signature` and `np.random.default_rng(42)`. Each of the 20 battery examples takes its partner from that result, so every partner is a different held-out example with the same token layout. The partner's read-out comes from a clean forward pass on the partner batch. Examples with no partner are dropped, and the output reports the number of examples used and the number dropped.
+
+### 8. Sanity check data
+- The sanity check recomputes the full copying task (seed 0, N = 200) with zero ablation, as in J2, and compares the 100 held-out per-head effects with `rq2_candidate_vs_controls.per_head_delta_heldout` in `neurips/experiment_results/gpt2_results.json`, to within 1e-4 nats. It does not use the 20-example battery subset.
+
+### 9. Pythia `head_mask` cells are exploratory
+- (c) on Pythia-410M, under eager and under SDPA, has no prediction. We read the GPT-NeoX `head_mask` code before writing this amendment, so a prediction made now would not be blind. These cells are reported in the table and marked exploratory.
+
+### 10. Padded positions are excluded
+- Copying prompts are 9-11 tokens long and batches are right-padded, as in the existing copying scripts. Every check (T1-T4, the layers < l check, the head-change counts, the non-finite check and the T4 noise-floor guard) uses only non-padded positions, selected with the attention mask.
+
+### Output additions
+- Per (implementation, model): the count of (l, h) in each section-3 class; both head-change medians (section 2); the count of (l, h) with non-finite values; the count of (l, h) below the T4 noise floor; the outcome of each float64 rerun; for (b-resample), the number of examples used and dropped; and the configuration-level warning text, kept separate from load-time warnings.
+
+Everything not changed here stands as written above.
+
+## Amendment 2 (2026-12-16, Nick, before any battery code was written or run; no results exist)
+
+This replaces the parts of amendment 1 named below. Everything else in amendment 1 stands.
+
+### Mean reference (replaces amendment 1, section 7, first bullet)
+- (b-mean) uses the paper's mean: `ValidatedHeadAblator.compute_head_means` on the discovery split (the first 100 of the 200 copying examples, seed 0, non-padded positions), as `scripts/run_neurips_experiments.py` does with `--ablation mean`. It is applied with `_head_mean_ablation_pre_hook`. J3's position-conditioned mean is still not used.
+- The 20 battery examples are held-out examples, so none of them is in the mean set.
+- On each model, the mean is computed from that model's own forward passes by the same procedure.
+
+### Resample (replaces amendment 1, section 7, second bullet)
+- Partners are chosen as in `scripts/run_resample_copying.py`. `match_resample_sources` is called once on all 200 copying examples (seed 0) in their original order, with split ids (the first 100 are discovery, the last 100 held-out), signatures from `copying_token_signature` with the model's own tokenizer, and `np.random.default_rng(seed)`. Each battery example (held-out indices 100-119) takes its partner from that result, so every partner is another held-out example with the same token layout.
+- (b-resample) runs three times: seed 2 (main), then seeds 3 and 4. Each seed is a separate configuration, P1 applies to each, and the output reports, per seed, the number of examples used and dropped.
+- On GPT-2 these are the paper's exact partners. On other models the signatures come from that model's tokenizer, so the partners follow the paper's procedure but can differ.
+
+### T4 (replaces amendment 1, section 6, first two bullets)
+- Let r be the stated replacement for the ablation type: zero, the discovery-split mean, or the resample partner's z^h. Let e = W_O^h (r - z^h_clean), the change in o that a correct ablation of that type would cause. T4 passes if max |o_abl - o_clean| >= 0.01 * max |e|, both maxima over the batch and all non-padded positions.
+- (a) uses the zero-ablation e = -W_O^h z^h_clean, because that is what (a) should have done. So do (c), (d) and (e), which all claim to zero-ablate head h; (e) uses TransformerLens's `W_O[l, h]`.
+- If max |e| < 1e-5 * max |o_clean| (the T3 tolerance), that (l, h) is recorded as "T4 below noise floor", counted in the output, and left out of the T4 pass and fail counts.
+- The float64 rerun rule (amendment 1, section 6, third bullet) is unchanged.
+
+### Where the Qwen runs happen
+- All Qwen2.5-1.5B runs, including any float64 reruns, are done on Juli's machine (24 GB RAM), on CPU in float32 as specified (float64 for the reruns).
+
+## Amendment 3 (2026-12-16, Nick, before any battery code was written or run; no results exist)
+
+This replaces the parts of amendments 1 and 2 named below. Everything else stands.
+
+### Noise floor (replaces amendment 2, T4 section, third bullet)
+- An (l, h) is "below noise floor" when 0.01 * max |e| < 1e-5 * max |o_clean|, that is, when the T4 threshold itself is below the T3 tolerance. Such an (l, h) has no T4 result.
+
+### A separate label for those heads (adds to amendment 1, section 3)
+- "Below noise floor" is a label of its own, for every implementation. These (l, h) are counted and reported separately, with their T1-T3 results.
+- They are left out of the whole-run label of (c). If every (l, h) in a run is below the noise floor, the run's label is "below noise floor".
+- For the other implementations, only T4 is affected: their T1-T3 results still count towards pass or fail.
+
+### Who runs what (replaces "Nick runs it" at the top)
+- Nick runs every cell except the Qwen2.5-1.5B cells. Juli runs those on her machine (amendment 2).
+
+### Pinned library versions
+- Every cell runs with torch 2.8.0 and transformers 4.57.3.
+- The script records the Python, torch and transformers versions in the output JSON at start-up, and stops before any forward pass if torch or transformers differs from these.
+- This includes the separate environment for (e). If TransformerLens cannot be installed alongside these versions, (e) is reported as "not run" with that reason, under the original rule.
