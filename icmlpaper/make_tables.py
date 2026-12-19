@@ -272,16 +272,18 @@ if TASK1.exists():
     task_p = S6["S6.qwen.task1.zero.empirical_p_candidate_beats_random"]
 
 
-# The GPT-2 and DistilGPT2 inputs are versioned in this repository.
+# Original GPT-2 and DistilGPT2 source b9eba2359d29e13c05a2ec7392251755c3a2f644.
+# All three batteries are bundled. No collaborator ref is needed.
+from battery_check import validate
 BAT = {}
 def battery(model):
     rel = f"revision/experiment_results/silent_failure_battery_{model}.json"
     path = ROOT / rel
-    if not path.exists() and model == "qwen2.5-1.5b-instruct":
-        return None, rel
+
     record = json.loads(path.read_text())
     if record.get("stopped") or not record["sanity_check"]["passed"]:
         raise ValueError(f"Battery incomplete or failed sanity check: {rel}")
+    validate(model, record)
     return record, rel
 
 def bclaim(cid, desc, model, keys):
@@ -334,6 +336,18 @@ for model, tag in (("gpt2", "gpt2"), ("distilgpt2", "distil"), ("qwen2.5-1.5b-in
 
 # ---- outputs -------------------------------------------------------------------
 (HERE / "tables").mkdir(exist_ok=True)
+strata = []
+for model, label in (("gpt2","GPT-2"),("distilgpt2","DistilGPT2")):
+    for group in ("numerals","other"):
+        cells = [label + ", " + group]
+        for metric in ("drop","contrast"):
+            vals = [claim(f"strata.{model}.{group}.{metric}.{j}", f"{label} {group} {metric} {part}",
+                          REV / "sequence_strata.json", (model,"estimates",group,metric,str(j)))
+                    for j,part in enumerate(("mean","lower","upper"))]
+            cells.append("$%.3f$ $[%.3f,%.3f]$" % tuple(vals))
+        strata.append(" & ".join(cells) + chr(92)*2)
+(HERE / "tables/strata.tex").write_text(chr(10).join(strata)+chr(10))
+
 with open(HERE / "claim_map.csv", "w", newline="") as f:
     w = csv.DictWriter(f, lineterminator="\n", fieldnames=["id", "claim", "value", "raw", "source", "json_path"])
     w.writeheader()
