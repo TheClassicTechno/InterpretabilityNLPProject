@@ -1,10 +1,11 @@
 \section{What do the selected heads do?}\label{sec:checks}
 
+% Source: icmlpaper/sections/appendix.tex, icmlpaper/claim_map.csv
 Do the heads that affect copying respond specifically to repeated words?
-We examine the claim ``these heads copy'' and
-apply five checks to it where data are available. The claim comes from a copying
-task: a prompt such as ``\textit{w1 w2 w3 w4 . w1 w2 w3}'' must be continued
-with ``\textit{w4}'' (200 prompts of single-token words). We rank heads by how
+For example, the prompt ``\textit{w1 w2 w3 w4 . w1 w2 w3}'' calls for
+``\textit{w4}.'' We use 200 such prompts made of single-token words.
+A large effect on these prompts alone could reflect a more general
+ability to continue a sequence. We rank heads by how
 much zero ablation at the pre-projection point lowers the log-probability of
 the correct word on the first 100 prompts, keep the top five, and test them on
 the other 100. Table~\ref{tab:checks} shows which checks we ran for each model.

@@ -1,13 +1,11 @@
 \section{Related work}\label{sec:related}
 
-\paragraph{Ablation as evidence.} Removing heads and measuring the change is
-an old tool: many heads can be pruned with little loss
+\paragraph{Ablation as evidence.} Early pruning experiments showed that models can lose many heads with little change in performance
 \citep{michel2019sixteen,voita-etal-2019-analyzing}. Ablation and activation
 patching also provide much of the evidence behind circuit accounts of specific
 behaviors \citep{vig2020causal,meng2022locating,olsson2022induction,wang2023interpretability,hanna2023greaterthan},
 and automated circuit discovery searches over such interventions
-\citep{conmy2023towards}. All of this work assumes that the intervention
-removes the component it names. We test that assumption directly.
+\citep{conmy2023towards}. Interpreting an effect as evidence about a particular head requires knowing which activation changed. Our checks test that step directly.
 
 \paragraph{How analysis choices change conclusions.} The metric and the
 corruption method change which components appear important

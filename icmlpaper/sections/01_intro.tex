@@ -1,7 +1,6 @@
 \section{Introduction}\label{sec:intro}
 
-Suppose you try to remove one attention head and the model changes
-its prediction. How do you know you removed the intended head?
+Suppose a model can no longer predict the next word after you zero a slice of an attention layer. Which head deserves credit for the original prediction?
 Before the output projection, each head occupies a separate slice of the
 activation. The projection mixes those slices. Zeroing the same coordinates
 afterward can still change the prediction, even though the head itself keeps
@@ -14,8 +13,7 @@ We ask three questions.
 (Section~\ref{sec:decomp})
 \item How does hook placement affect recovery of a known circuit?
 (Section~\ref{sec:ioi})
-\item Once the right object is removed, which conclusions about the selected
-heads survive standard checks? (Section~\ref{sec:checks})
+\item When the hook changes the intended head, how specific is its effect to the task used to select it? (Section~\ref{sec:checks})
 \end{enumerate}
 
 In GPT-2, DistilGPT2 and Qwen2.5-1.5B, the named head accounts for a

@@ -79,7 +79,7 @@ Figure~\ref{fig:hooks} shows the two positions.
   \node[align=center] (post) at (4.6,-1.75) {\textbf{post-projection}\\zeroes coordinates $S_2$:\\a slice of \emph{all} heads};
   \draw[->, thick, dashed] (post.north) -- (4.0,-0.95);
 \end{tikzpicture}
-\caption{Where a head-ablation hook can sit. A pre-projection hook replaces
+\caption{Only the slice before projection corresponds to one head. A pre-projection hook replaces
 one head's output before $\mathbf{W}_O$ mixes the heads (Eq.~\ref{eq:valid}).
 A post-projection hook zeroes the coordinates that share the head's index
 after mixing, which removes a slice of every head's contribution and of the

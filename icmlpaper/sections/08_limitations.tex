@@ -27,21 +27,19 @@ smaller comparisons are weak: the DistilGPT2 resampling effect does not beat
 random sets ($p=0.075$), and the DistilGPT2 mean-ablation comparison was made
 after the fact.
 
+% Source: icmlpaper/claim_map.csv, icmlpaper/tables/ioi_recovery.tex, icmlpaper/tables/strata.tex
 \paragraph{Conclusion.} Zeroing a slice after projection mostly removes
 contributions from other heads. Among all 144 GPT-2 heads, this ranking yields an
 AUC of 0.50 for the 26 published IOI heads against the other 118 and
 0.69 for the nine core heads against the other 135. The activation checks detect both the misplaced
 hook and the ignored \texttt{head\_mask} argument.
-Even when all four checks pass, the task comparison matters. The GPT-2 copying heads fail a
-format-matched control, and their effect vanishes under mean ablation.
+All four checks pass for the pre-projection hooks. Yet zeroing the selected GPT-2 heads affects both copying and the matched control, and the copying effect nearly disappears under mean ablation.
 
 \section*{Impact Statement}
-This paper presents work whose goal is to advance the field of machine
-learning. Interpretability results are sometimes used as evidence that a behavior
-has been located in a model. An ablation that silently removes the wrong
-component can support such an argument with false evidence. The test we
-provide lowers that risk for one class of interventions; it does not validate
-the interpretation built on top of them.
+A researcher may attribute a behavior to the wrong head if an intervention
+changes several heads' contributions at once. Checking the activations can
+catch that mistake before the researcher draws a circuit diagram. Establishing
+what the head does still requires comparisons across tasks and interventions.
 
 \section*{AI Disclosure Statement}
 We used Claude (Anthropic, Claude Opus 5.5) to draft analysis plans,
