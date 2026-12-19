@@ -195,16 +195,18 @@ class TestExactMatchMargin(unittest.TestCase):
 
 
 class TestLayerMatchedDraws(unittest.TestCase):
-    """Amendment 1, item 2: 1,000 layer-matched draws, seed 42."""
+    """Amendment 1, item 2, with Amendment 1a: 1,000 layer-matched draws, seed 43
+    (CONTROL_SAMPLING_SEED + 1, as in scripts/run_neurips_experiments.py)."""
 
     def test_seed_and_procedure(self):
         from src.controls import sample_layer_matched_head_sets
-        self.assertEqual(script.LAYER_MATCHED_SEED, 42)
+        self.assertEqual(script.LAYER_MATCHED_SEED, 43)
+        self.assertEqual(script.LAYER_MATCHED_SEED, script.CONTROL_SAMPLING_SEED + 1)
         saved = json.loads(script.SAVED_FILE.read_text())
         cands = [tuple(h) for h in saved["rq2_candidate_vs_controls"]["candidate_heads"]]
         draws = script.layer_matched_draws(cands, 12)
         self.assertEqual(len(draws), 1000)
-        self.assertEqual(draws, sample_layer_matched_head_sets(cands, 12, 1000, seed=42))
+        self.assertEqual(draws, sample_layer_matched_head_sets(cands, 12, 1000, seed=43))
         for d in draws:
             self.assertEqual(sorted(l for l, _ in d), sorted(l for l, _ in cands))
             self.assertFalse(set(d) & set(cands))

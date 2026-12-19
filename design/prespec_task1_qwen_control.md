@@ -229,3 +229,5 @@ Written after the prediction was committed (2026-12-16, 84fee41), and after seei
 2. Layer-matched controls: add 1,000 layer-matched random 5-head draws (seed 42, same procedure as the paper's layer-matched control) alongside the existing 1,000 random draws, so prediction 3 is tested against both.
 3. Output: revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control_task1.json, opened with mode "x". neurips/experiment_results/ is not touched.
 4. Juli runs it on her machine.
+
+Amendment 1a (2026-12-19, Nick): the layer-matched seed is 43, matching the paper's procedure (scripts/run_neurips_experiments.py:114); '42' in Amendment 1 was an error. Written before any run.

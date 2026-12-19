@@ -28,7 +28,8 @@ Order of work:
      (contrast_vs_random from run_camera_ready_robustness.py).
      Zero candidates under zero ablation; mean candidates under mean ablation.
      Amendment 1, item 2: each is also tested against 1,000 layer-matched
-     5-head draws (sample_layer_matched_head_sets, seed 42).
+     5-head draws (sample_layer_matched_head_sets, seed 43 =
+     CONTROL_SAMPLING_SEED + 1, as in the paper; Amendment 1a).
   5. Amendment 1, item 1: exact match with the 5 zero candidates ablated
      together (zero ablation), on the 200 copying examples (the 99.0%
      baseline the prediction quotes; the held-out 100 are also reported) and
@@ -87,7 +88,7 @@ RESULTS_DIR = REPO / "neurips" / "experiment_results"  # read-only
 SAVED_FILE = RESULTS_DIR / "qwen2.5-1.5b-instruct_meanablation_results.json"
 DEFAULT_OUTPUT = REPO / "revision" / "experiment_results" / "qwen2.5-1.5b-instruct_sequence_control_task1.json"
 SEQUENCE_SEED = 0
-LAYER_MATCHED_SEED = 42  # Amendment 1, item 2 (the paper's layer-matched draws used CONTROL_SAMPLING_SEED + 1)
+LAYER_MATCHED_SEED = CONTROL_SAMPLING_SEED + 1  # 43: Amendment 1a, the paper's seed (run_neurips_experiments.py:114)
 EM_MARGIN_PP = 10        # Amendment 1, item 1
 SMOKE_HEADS = [(0, 0), (27, 11)]
 SMOKE_N_EXAMPLES = 4
@@ -148,7 +149,7 @@ def compare_drops(copying_drop_pp, sequence_drop_pp, margin=EM_MARGIN_PP):
 
 
 def layer_matched_draws(candidates, num_heads_per_layer):
-    """Amendment 1, item 2: the paper's layer-matched procedure, seed 42."""
+    """Amendment 1, item 2 (seed per Amendment 1a): the paper's layer-matched procedure, seed 43."""
     return sample_layer_matched_head_sets(candidates, num_heads_per_layer, N_CONTROL_DRAWS, seed=LAYER_MATCHED_SEED)
 
 
@@ -388,7 +389,7 @@ def run(output_path: Path, smoke: bool):
             "model_name": MODEL, "revision": revision, "device": device, "dtype": str(model.dtype),
             "torch_version": torch.__version__, "transformers_version": transformers.__version__,
             "git_commit": git_commit(), "timestamp_utc": datetime.now(timezone.utc).isoformat(),
-            "design": "design/prespec_task1_qwen_control.md (with Amendment 1, 2026-12-19)",
+            "design": "design/prespec_task1_qwen_control.md (with Amendments 1 and 1a, 2026-12-19)",
             "smoke": smoke,
             "seeds": {"induction": INDUCTION_SEED, "sequence_order": SEQUENCE_SEED,
                       "control_sampling": CONTROL_SAMPLING_SEED, "layer_matched": LAYER_MATCHED_SEED},
