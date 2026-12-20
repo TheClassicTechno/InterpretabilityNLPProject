@@ -51,7 +51,8 @@ detect the misplaced intervention and a second failure. In Transformers
 4.57.3, all three models ignore \texttt{head\_mask} under scaled dot-product
 attention (SDPA). Qwen2.5 also ignores it silently under eager attention.
 The tested pre-projection hooks pass on every head. Even so, zeroing the selected GPT-2 heads affects a format-matched control about as much as copying. Replacing their outputs with the mean nearly eliminates the copying effect.
-On 50 held-out multiple-choice questions, a learned replacement better preserved the answer distribution than the mean on Qwen3-8B, but the same advantage did not appear on Qwen3-1.7B.
+% Source: revision/qwen_transfer/{1.7b,8b}/native.json and robustness_dec19/results.json
+On 50 held-out questions, a learned replacement changed the answer distribution less than the mean on Qwen3-8B. In a separate replay, the difference was too uncertain to establish an advantage.
 \end{abstract}
 
 \input{sections/01_intro}

@@ -1,0 +1,8 @@
+Manuscript integration, December 19
+Target icmlpaper/main.tex
+Evidence robustness_dec19/results.json, audit.py and README.md
+
+1. Qualify the learned replacement comparison in the transfer section. Report head selection frequencies and paired KL intervals in the appendix. Keep native estimates primary, disclose replay error and distinguish the copying splits.
+2. Check every added number against the saved results. Label the analysis exploratory and state the unit of resampling or pairing. Preserve the original experiments and citations.
+3. Build from tracked inputs in isolation. Inspect the PDF, check the page count, references, fonts and layout, and rerun the statistical tests.
+4. Commit the plan, revised sources and PDF together on the research branch. Verify the pushed commit.

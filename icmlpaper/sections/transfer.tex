@@ -22,6 +22,7 @@ Resample & .0240 & 19 & .7792 & 26\\
 \label{tab:transfer}
 \end{table}
 
-On the 8B model, resampling changed the distribution much more than zeroing did, yet both gave the same number of correct choices (Table~\ref{tab:transfer}). The learned replacement improved on the mean by this divergence measure only on the larger model. Even there, zeroing gave a slightly smaller divergence.
+% Source: robustness_dec19/results.json and revision/qwen_transfer/{1.7b,8b}/native.json
+On the 8B model, resampling changed the distribution much more than zeroing did, yet both gave the same number of correct choices (Table~\ref{tab:transfer}). In the full model, the learned constant gave lower divergence than the mean only on 8B. A separate replay showed how sensitive this ordering was to the computation. On 1.7B the order reversed, and on both models the interval for the difference included zero (Appendix~\ref{app:headstability}).
 
 We also asked whether a later head could compensate for an earlier edit \citep{mcgrath2023hydra}. For each model, we zeroed one penultimate-layer head and compared the resulting predictions with and without restoring a final-layer head to its original output. Neither model gave clear evidence of compensation in this probe (Appendix~\ref{app:transfer}). The small effects of the initial edits leave little room to detect repair.
