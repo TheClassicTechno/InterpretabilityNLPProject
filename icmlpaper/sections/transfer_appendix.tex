@@ -35,3 +35,32 @@ Model & Baseline & Difference & 95\% interval\\
 
 % Source: robustness_dec19/results.json, copying
 The copying experiment asks a different question. Across 20 saved splits, how often did two splits select the same five heads? The sets were identical in 171 of 190 pairs for GPT-2 and all 190 for DistilGPT2. The pairs share splits and examples, so these counts describe overlap and cannot serve as independent trials.
+
+\subsection{What changes when we fit the replacement again?}
+\label{app:refit}
+% Source: extensions_dec20/refit.py and results.json
+We first held the 50 evaluation questions fixed. We drew 20 questions with replacement from the original discovery set ten times. For each draw we refitted the replacement twice, once for the original head and once for the head with the largest average KL divergence after zeroing on that draw. We initialized the constant at the draw's mean head output and kept the lowest discovery loss across initialization and 40 Adam updates. Model weights stayed frozen.
+
+% Source: extensions_dec20/results.json, fixed and refit
+On Qwen3-1.7B the learned constant beat the mean on five draws with head 14 fixed. Reselecting the head changed exactly those five draws to head 12 and erased all five wins. On Qwen3-8B every draw selected head 25, so both procedures gave identical results.
+
+% Source: extensions_dec20/results.json, split
+We then shuffled all 70 questions into ten more partitions, each with 20 discovery and 50 evaluation items. We repeated selection and fitting within each discovery set. On 8B, the learned constant beat zero in seven partitions, compared with just one draw on the original evaluation set. The ordering therefore depends on which questions enter each set, even when the head stays the same.
+
+% Source: extensions_dec20/results.json
+\begin{table}[ht]
+\centering\small
+\caption{Number of fits out of ten in which the learned constant gave lower held-out KL divergence than each alternative. The last row changes both sets. All rows reuse questions and share the numerical limits of CPU replay.}
+\label{tab:refit}
+\begin{tabular}{lrrrr}
+\toprule
+&\multicolumn{2}{c}{1.7B}&\multicolumn{2}{c}{8B}\\
+Procedure & Mean & Zero & Mean & Zero\\
+\midrule
+Fixed head &5&9&10&1\\
+Reselected head &0&9&10&1\\
+New partitions &6&9&8&7\\
+\bottomrule
+\end{tabular}
+\end{table}
+The counts describe sensitivity within this sample. They cannot establish a general advantage for a replacement rule or an effect of model size.
