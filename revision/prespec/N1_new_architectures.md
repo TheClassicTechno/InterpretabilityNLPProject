@@ -185,3 +185,97 @@ Here `<model>` is `pythia-410m` or `smollm2-360m`.
     - `run_neurips_experiments.run()` opens its output with mode "w" and defaults to `neurips/experiment_results/`;
     - the robustness and resample scripts read their reference numbers from `neurips/experiment_results/` and accept only GPT-2 and DistilGPT2.
 - One model is loaded at a time (8 GB laptop, about 1.9 GB peak per model in the tests).
+
+## Outcomes vs predictions (written 2026-12-20, after both runs)
+
+Everything above this section is unchanged since the freeze in 681e3c2. This section grades the five predictions and the decision rules against the results. Nothing here changes them.
+
+Runs and files:
+- Both models were run with `scripts/run_new_architectures.py` as committed in 0cc12c5, steps A-D.
+- Pythia-410M results: commit d82deb4. SmolLM2-360M results: commit 0a512d2.
+- Holm correction and decision rules: `run_new_architectures.py --summarize`, saved to `revision/experiment_results/n1_summary.json`.
+- Every sanity check passed on both models, with a maximum deviation of 0.00e+00 (GPT-2 reproduction, B, C (i) and (ii), D).
+- Resample exclusions were as expected: 1 discovery example on Pythia (index 63), none on SmolLM2.
+- All p-values are one-sided, p = (k+1)/1001, so the smallest possible value is 0.001. "Holm" means adjusted across the two models within one test family.
+
+### Summary
+
+| Prediction | Pythia-410M | SmolLM2-360M | Grade |
+|---|---|---|---|
+| 1. Shortcut and correct hook pick different heads | overlap 0/5, r = 0.066 | overlap 1/5, r = 0.250 | Held |
+| 2. Top 5 beat random and same-layer controls | p = 0.001 and 0.001 | p = 0.001 and 0.001 | Held |
+| 3. Arithmetic specificity borderline, near p = 0.05 | p = 0.001 | p = 0.007 | Failed |
+| 4. Mean shares about 1/5 (Pythia) and 3-4/5 (SmolLM2) with zero | 4/5 | 5/5 | Failed |
+| 5. Resample in between; Pythia closer to mean, SmolLM2 closer to zero | keeps 38% | keeps 144% | Partially held |
+
+No prediction was untestable.
+
+### Prediction 1: held on both models
+- Pythia: top-5 overlap 0/5; per-head Pearson r = 0.066 (Spearman 0.037).
+- SmolLM2: top-5 overlap 1/5; per-head Pearson r = 0.250 (Spearman 0.164).
+- Both are within "overlap ≤ 1/5". The prediction gave no number for "low per-head correlation"; both r values are below the 0.5 of the decision rule.
+
+### Prediction 2: held on both models
+Zero-selected top 5, held-out Delta against 1,000 random and 1,000 same-layer sets.
+- Pythia: Delta = 0.664 (95% CI 0.564 to 0.766). Random: mean 0.018, 95th percentile 0.086, p = 0.001. Same-layer: mean 0.0003, 95th percentile 0.044, p = 0.001.
+- SmolLM2: Delta = 1.570 (95% CI 1.306 to 1.828). Random: mean 0.026, 95th percentile 0.172, p = 0.001. Same-layer: mean 0.236, 95th percentile 0.422, p = 0.001.
+- Holm-adjusted p = 0.002 for every one of these four tests.
+
+### Prediction 3: failed on both models
+The prediction was a borderline result near p = 0.05, not clearly established. Specificity was clearly established on both.
+- Pythia: S = 0.508 (random 5th to 95th percentile -0.077 to 0.105), p = 0.001, Holm p = 0.002.
+- SmolLM2: S = 0.468 (random 5th to 95th percentile -0.160 to 0.191), p = 0.007, Holm p = 0.007.
+
+### Prediction 4: failed
+- Pythia: the mean-selected top 5 share 4 of 5 heads with the zero-selected top 5, not about 1. This half failed. Zero and mean also agree closely per head on discovery (Pearson r = 0.960).
+- SmolLM2: the two top 5 sets are identical, 5 of 5, which is outside the stated 3-4. As written, this half also failed (see Exceptions).
+- The predicted contrast between the models (Pythia GPT-2-like, SmolLM2 Qwen-like) did not appear. Both are Qwen-like on this measure.
+
+### Prediction 5: partially held
+The prediction has three parts. R3 describes "in between overall", which has no threshold, so that part is graded on the measures R1 and R3 report.
+
+Fraction of the zero-selected heads' held-out effect kept under each replacement (zero = 100% by definition):
+
+| | Zero | Mean | Resample (seed 2) |
+|---|---|---|---|
+| Pythia | 100% (Delta 0.664) | 75% (0.496) | 38% (0.254) |
+| SmolLM2 | 100% (1.570) | 132% (2.080) | 144% (2.259) |
+
+Per-head Pearson r on discovery: Pythia zero-mean 0.960, resample-zero 0.699, resample-mean 0.798. SmolLM2 zero-mean 0.834, resample-zero 0.850, resample-mean 0.880.
+
+- Pythia, "closer to mean (the zero-picked heads lose most of their effect)": the stated consequence held. The heads keep 38% under resample, and the same held at source seeds 3 and 4 (Delta 0.265 and 0.254). Resample is also closer to mean than to zero per head (0.798 vs 0.699). Held.
+- SmolLM2, "closer to zero (they keep most of it)": the heads keep most of their effect (144%), so the stated consequence held. But resample is not closer to zero than to mean on either measure: per head r is 0.850 with zero and 0.880 with mean, and 144% is further from zero's 100% than from mean's 132%. Held for "keep most of it", failed for "closer to zero".
+- "In between overall": failed on Pythia. Resample is not between zero and mean there; it is the outlier. It keeps less than mean (38% vs 75%), agrees less with either one per head than they agree with each other (0.699 and 0.798 vs 0.960), and its top 5 share only 1 head with zero's and 1 with mean's, while zero and mean share 4. On SmolLM2 it is mixed: per head, resample agrees with each more than they agree with each other, and all three select the same 5 heads, but the fraction kept (144%) is outside the zero-mean range.
+
+### Decision rules ("What would change the conclusion")
+
+| Rule | Pythia-410M | SmolLM2-360M |
+|---|---|---|
+| Shortcut confound | Generalizes (0/5, r = 0.066) | Generalizes (1/5, r = 0.250) |
+| Top 5 vs controls | Heads matter (Holm p = 0.002, 0.002) | Heads matter (Holm p = 0.002, 0.002) |
+| Specificity | Established (Holm p = 0.002) | Established (Holm p = 0.007) |
+| Replacement value changes the result | No | No |
+
+Replacement value, the three conditions:
+- Mean top 5 share ≤ 2 with zero's: Pythia 4, SmolLM2 5. Not met.
+- Zero-picked heads keep < 50% under mean: Pythia 75%, SmolLM2 132%. Not met.
+- Zero-picked heads' resample p > 0.05: Pythia raw p = 0.008 (Holm 0.008), SmolLM2 0.001 (Holm 0.002). Not met.
+
+Supporting evidence for specificity, the sequence task (C2, zero-selected heads, specificity against random sets):
+- Pythia (N = 129): S = 0.148, p = 0.003.
+- SmolLM2 (N = 37, no numerals, weaker evidence as decided at freezing): S = 0.295, p = 0.001.
+
+Model dependence: the two models reach the same verdict on all four rules, so none is reported. On question (2), both new models follow the Qwen2.5 pattern under the frozen rule: the replacement value does not change the result.
+
+### Exceptions to the grades above
+- Prediction 4, SmolLM2: 5/5 is one head outside "about 3-4" and on the predicted (Qwen-like) side. If "about 3-4" is read to include 5, this half held. Prediction 4 still fails overall because of Pythia.
+- Prediction 5, SmolLM2, "closer to zero": the difference in per-head r is small (0.850 vs 0.880).
+
+### Post-hoc observations (not predicted; not part of any decision rule)
+1. Pythia under resample. The zero-selected heads keep only 38% of their effect, which is reading "C" under the camera-ready R1 reading rule (p ≤ 0.05 but less than half the zero effect). The frozen replacement-value rule tests only resample p > 0.05, and p = 0.008, so the rule says the result does not change. On this model, resample removes most of the effect even though the rule is not triggered.
+2. SmolLM2's selected heads all sit in layer 0 (heads 0, 1, 2, 6 and 9), under zero, mean and resample. Pythia's sit in layers 4, 5, 7 and 8. (Layer location was listed as exploratory.)
+3. SmolLM2's heads also damage the control tasks heavily. Mean arithmetic Delta of the five heads is 1.101 against held-out copying Delta 1.570, and sequence-task Delta is 1.275. Specificity passes, but the heads are far from copying-only. For Pythia the arithmetic Delta is 0.156 against 0.664.
+4. On SmolLM2 the zero-selected heads have a larger effect under mean (132%) and resample (144%) than under zero. Head (0, 2) goes from 2.058 under zero to 4.538 under mean.
+5. SmolLM2's mean-selected heads fail the sequence specificity contrast under mean ablation: S = -0.182, p = 0.959. They damage the sequence task (Delta 2.262) more than held-out copying (2.080). This was the secondary C2 contrast, listed as exploratory. Pythia's passes (S = 0.212, p = 0.001).
+6. Both models score 0% exact match on arithmetic in the original format (log-probability -7.133 on Pythia, -3.855 on SmolLM2), so the arithmetic contrast is against a task at floor. In the no-space format they score 9.5% and 17.0%. SmolLM2's no-space rescoring gives zero-selected specificity S = 0.942, p = 0.002 (original format 0.468, p = 0.007).
+7. The 20 random partitions (C1) agree with the main split on both models: p ≤ 0.05 against random, same-layer and arithmetic controls in 20/20 partitions each, and the reselected top 5 share at least 3 heads (Pythia) and 4 heads (SmolLM2) with the original candidates.

@@ -1,0 +1,194 @@
+{
+  "models": [
+    "pythia-410m",
+    "smollm2-360m"
+  ],
+  "alpha": 0.05,
+  "holm": {
+    "top5_vs_random": {
+      "pythia-410m": {
+        "p": 0.000999000999000999,
+        "p_holm": 0.001998001998001998
+      },
+      "smollm2-360m": {
+        "p": 0.000999000999000999,
+        "p_holm": 0.001998001998001998
+      }
+    },
+    "top5_vs_layer_matched": {
+      "pythia-410m": {
+        "p": 0.000999000999000999,
+        "p_holm": 0.001998001998001998
+      },
+      "smollm2-360m": {
+        "p": 0.000999000999000999,
+        "p_holm": 0.001998001998001998
+      }
+    },
+    "arith_specificity": {
+      "pythia-410m": {
+        "p": 0.000999000999000999,
+        "p_holm": 0.001998001998001998
+      },
+      "smollm2-360m": {
+        "p": 0.006993006993006993,
+        "p_holm": 0.006993006993006993
+      }
+    },
+    "resample_r1_vs_random": {
+      "pythia-410m": {
+        "p": 0.007992007992007992,
+        "p_holm": 0.007992007992007992
+      },
+      "smollm2-360m": {
+        "p": 0.000999000999000999,
+        "p_holm": 0.001998001998001998
+      }
+    }
+  },
+  "per_model": {
+    "pythia-410m": {
+      "shortcut_confound": {
+        "top5_overlap": 0,
+        "pearson_r": 0.06599166016337998,
+        "verdict": "generalizes"
+      },
+      "top5_vs_controls": {
+        "p_random_holm": 0.001998001998001998,
+        "p_layer_matched_holm": 0.001998001998001998,
+        "heads_matter": true
+      },
+      "specificity_vs_arithmetic": {
+        "p_holm": 0.001998001998001998,
+        "established": true
+      },
+      "replacement_value": {
+        "mean_top5_overlap_with_zero": 4,
+        "zero_selected_fraction_kept_under_mean": 0.7472438101632467,
+        "zero_selected_resample_p_holm": 0.007992007992007992,
+        "conditions": {
+          "mean_top5_shares_le_2_with_zero": false,
+          "zero_selected_keep_lt_half_under_mean": false,
+          "zero_selected_resample_p_gt_0.05": false
+        },
+        "changes_the_result": false
+      },
+      "observed_for_predictions": {
+        "P1_top5_overlap_and_r": [
+          0,
+          0.06599166016337998
+        ],
+        "P2_p_random_and_p_layer_raw": [
+          0.000999000999000999,
+          0.000999000999000999
+        ],
+        "P3_arith_specificity_p_raw": 0.000999000999000999,
+        "P4_mean_top5_overlap_with_zero": 4,
+        "P5_fraction_kept_under_resample": 0.38286791618583854,
+        "P5_fraction_kept_under_mean": 0.7472438101632467,
+        "P5_resample_vs_zero_and_mean_pearson_discovery": [
+          0.6994474806455574,
+          0.7979222791313386
+        ]
+      },
+      "supporting_sequence_control": {
+        "n": 129,
+        "family_counts": {
+          "numerals": 92,
+          "months": 5,
+          "letters": 19,
+          "number_words": 13
+        },
+        "p_zero_candidates": 0.002997002997002997,
+        "weaker_evidence": false
+      }
+    },
+    "smollm2-360m": {
+      "shortcut_confound": {
+        "top5_overlap": 1,
+        "pearson_r": 0.24977246785805257,
+        "verdict": "generalizes"
+      },
+      "top5_vs_controls": {
+        "p_random_holm": 0.001998001998001998,
+        "p_layer_matched_holm": 0.001998001998001998,
+        "heads_matter": true
+      },
+      "specificity_vs_arithmetic": {
+        "p_holm": 0.006993006993006993,
+        "established": true
+      },
+      "replacement_value": {
+        "mean_top5_overlap_with_zero": 5,
+        "zero_selected_fraction_kept_under_mean": 1.3250679401668557,
+        "zero_selected_resample_p_holm": 0.001998001998001998,
+        "conditions": {
+          "mean_top5_shares_le_2_with_zero": false,
+          "zero_selected_keep_lt_half_under_mean": false,
+          "zero_selected_resample_p_gt_0.05": false
+        },
+        "changes_the_result": false
+      },
+      "observed_for_predictions": {
+        "P1_top5_overlap_and_r": [
+          1,
+          0.24977246785805257
+        ],
+        "P2_p_random_and_p_layer_raw": [
+          0.000999000999000999,
+          0.000999000999000999
+        ],
+        "P3_arith_specificity_p_raw": 0.006993006993006993,
+        "P4_mean_top5_overlap_with_zero": 5,
+        "P5_fraction_kept_under_resample": 1.4392894999022645,
+        "P5_fraction_kept_under_mean": 1.3250679401668557,
+        "P5_resample_vs_zero_and_mean_pearson_discovery": [
+          0.8497464843949332,
+          0.8799190931283757
+        ]
+      },
+      "supporting_sequence_control": {
+        "n": 37,
+        "family_counts": {
+          "months": 5,
+          "letters": 19,
+          "number_words": 13
+        },
+        "p_zero_candidates": 0.000999000999000999,
+        "weaker_evidence": true
+      }
+    }
+  },
+  "model_dependence": {
+    "shortcut_confound": false,
+    "top5_vs_controls": false,
+    "specificity_vs_arithmetic": false,
+    "replacement_value": false
+  },
+  "config": {
+    "design": "revision/prespec/N1_new_architectures.md (What would change the conclusion)",
+    "git_commit": "0a512d28470b39f123dbee8739f06fb8a1b75fb5",
+    "git_branch": "nick/n1-architectures",
+    "code_files_modified_since_commit": [],
+    "timestamp_utc": "2026-12-20T05:34:41.791267+00:00",
+    "inputs": {
+      "pythia-410m": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "smollm2-360m": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ]
+    },
+    "reading_notes": [
+      "Predictions 2-3 and their rules use the zero-selected heads (zero is primary).",
+      "'resample p' is R1 against random sets, primary source seed, as the camera-ready reading rule; Holm-adjusted across the two models like every other family.",
+      "'keep < 50% under mean' is the zero-selected heads' mean held-out Delta under mean ablation divided by the same under zero ablation."
+    ]
+  }
+}
