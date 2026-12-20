@@ -1,0 +1,12 @@
+\section{Do the refits transfer to new subjects?}
+\label{app:nativecheck}
+A head can be sensitive to one edit yet respond quite differently to another. Related work separates where a model stores information from where an edit succeeds \citep{hase2023localization}. Here we ask a narrower question about fitted replacements \citep{li2024optimal}. Does the same replacement rule preserve the original distribution on subjects absent from fitting?
+
+% Source: round2/native.py, report.py and result.json
+We first checked every fit in Table~\ref{tab:refit} using the quantized models. We ran each prompt through the layers preceding the final block once, then reran the full final block for each distinct intervention at the last token. We verified the intact answer logits against the saved values. All 60 comparisons with the mean agreed with CPU replay. Against zero, the native counts for 1.7B were 8, 8 and 10 wins in table order, compared with 9, 9 and 9 on CPU. All 8B comparisons agreed.
+
+% Source: round2/select_items.py, recreate.py and result.json
+For a separate test we excluded history, math and psychology from both head selection and fitting. We sampled 20 other validation questions from MMLU-Pro \citep{wang2024mmlupro}, selected the head most sensitive to zeroing and fitted one constant per model. We sampled ten test questions with ten options per excluded subject, skipping repeated stems after case and whitespace normalization (seed 20261220).
+
+% Source: round2/result.json, fresh, math and history
+Across the 30 questions, mean KL divergence from the intact answer distribution was 0.00237 nats for the fitted constant versus 0.00218 for the mean on 1.7B. On 8B the corresponding values were 0.03052 and 0.03230. Math reversed both comparisons. On 8B the fitted constant increased divergence from 0.02367 to 0.04525 on math but reduced it from 0.06995 to 0.04531 on history. One fit per model and ten questions per subject leave the overall comparison sensitive to the subject mix.

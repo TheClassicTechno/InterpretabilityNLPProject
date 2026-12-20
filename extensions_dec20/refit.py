@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 
 
-def run(folder, model, name, fixed=False, split=False):
+def run(folder, model, name, fixed=False, split=False, export=None, extra=None):
     import mlx.core as mx
 
     mx.set_default_device(mx.cpu)
@@ -68,14 +68,14 @@ def run(folder, model, name, fixed=False, split=False):
         return np.array(mx.sum(mx.exp(p) * (p - q), axis=1)).astype(float)
 
     discovery = np.column_stack(
-        [kl(slice(70 if split else 20), h, 0.0) for h in range(n)]
+        [kl(slice(70 if split or extra is not None else 20), h, 0.0) for h in range(n)]
     )
 
     full_x, full_z, full_p = x, z, base
     runs = []
     if split and fixed:
         raise ValueError("Use discovery-only selection on each new split")
-    for idx, test in partitions(split):
+    for idx, test in (partitions(split) if extra is None else [(extra,np.arange(20,70))]):
         ix = mx.array(idx)
         x, z, original = full_x[ix], full_z[ix], full_p[ix]
         h = int(
@@ -123,7 +123,11 @@ def run(folder, model, name, fixed=False, split=False):
                 best, fitted = cur, v
 
         start = loss(mean).item()
+        if export is not None:
+            export.append((h, np.asarray(mean), np.asarray(fitted),order[test] if extra is None else np.arange(70,100)))
         x, z = full_x, full_z
+        if extra is not None:
+            continue  # New subjects are scored only in the native model.
         vals = [
             kl(mx.array(test) if split else slice(20, None), h, t).mean()
             for t in (0.0, mean, fitted)

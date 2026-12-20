@@ -1,0 +1,106 @@
+{
+  "1.7b": {
+    "fixed": {
+      "mean": {
+        "wins": 5,
+        "cpu_disagreements": 0
+      },
+      "zero": {
+        "wins": 8,
+        "cpu_disagreements": 1
+      }
+    },
+    "refit": {
+      "mean": {
+        "wins": 0,
+        "cpu_disagreements": 0
+      },
+      "zero": {
+        "wins": 8,
+        "cpu_disagreements": 1
+      }
+    },
+    "split": {
+      "mean": {
+        "wins": 6,
+        "cpu_disagreements": 0
+      },
+      "zero": {
+        "wins": 10,
+        "cpu_disagreements": 1
+      }
+    },
+    "fresh": {
+      "zero": 0.006235144906936237,
+      "mean": 0.0021810819015029162,
+      "learned": 0.0023709227034227486
+    },
+    "history": {
+      "zero": 0.0015304173557430575,
+      "mean": 0.0014392986641785358,
+      "learned": 0.0028252293270349125
+    },
+    "math": {
+      "zero": 0.016010364513645743,
+      "mean": 0.004859819992010895,
+      "learned": 0.0038787004480724543
+    },
+    "psychology": {
+      "zero": 0.0011646528514199107,
+      "mean": 0.0002441270483193168,
+      "learned": 0.00040883833516087997
+    }
+  },
+  "8b": {
+    "fixed": {
+      "mean": {
+        "wins": 10,
+        "cpu_disagreements": 0
+      },
+      "zero": {
+        "wins": 1,
+        "cpu_disagreements": 0
+      }
+    },
+    "refit": {
+      "mean": {
+        "wins": 10,
+        "cpu_disagreements": 0
+      },
+      "zero": {
+        "wins": 1,
+        "cpu_disagreements": 0
+      }
+    },
+    "split": {
+      "mean": {
+        "wins": 8,
+        "cpu_disagreements": 0
+      },
+      "zero": {
+        "wins": 7,
+        "cpu_disagreements": 0
+      }
+    },
+    "fresh": {
+      "zero": 0.033134403281493946,
+      "mean": 0.032300725432765874,
+      "learned": 0.03052246493158932
+    },
+    "history": {
+      "zero": 0.07896362706034508,
+      "mean": 0.06994993973902465,
+      "learned": 0.04531210442634749
+    },
+    "math": {
+      "zero": 0.010252154907404429,
+      "mean": 0.023669092017303953,
+      "learned": 0.04524885734245443
+    },
+    "psychology": {
+      "zero": 0.010187427876732328,
+      "mean": 0.003283144541969021,
+      "learned": 0.0010064330259660478
+    }
+  }
+}
