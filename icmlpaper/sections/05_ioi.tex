@@ -1,0 +1,71 @@
+\section{Can each method recover a known circuit?}\label{sec:ioi}
+
+The two hooks select different heads. Which ranking better matches a
+circuit identified independently? For indirect object identification
+(IOI) in GPT-2 small, \citet{wang2023interpretability} traced the circuit
+that completes sentences like ``When Mary and John went to the store, John gave
+a drink to'' with `` Mary'', and named the heads involved. We ask how well each
+method ranks those heads above all other heads.
+
+\paragraph{Setup.} We use 200 prompts built from the 15 templates of
+\citet{wang2023interpretability}, with single-token names, places, and
+objects. GPT-2 prefers the indirect object over the subject on 97\% and 100\%
+of the prompts in the two halves of the data (mean logit difference 3.44 and
+3.53), so the task has room to drop. Each of the 144 heads is ablated alone, and
+its effect is the drop in the logit difference between the indirect object and
+the subject. We compare the post-projection hook (zeroing) with three
+pre-projection hooks: zero, mean (the head's average output over all positions
+of the 100 discovery prompts), and resample (the head's output on another
+prompt of the same template in which the second mention of the subject is
+replaced by a third name, the ``ABC'' prompts of \citealt{wang2023interpretability}). Our primary reference set consists of the 26 heads in the circuit
+figure of \citet{wang2023interpretability}: name movers, negative name movers,
+S-inhibition, induction, duplicate-token, previous-token, and backup name mover
+heads. Because negative name movers \emph{raise} the logit difference when
+removed, we rank heads by the size of their effect, ignoring its sign. The
+score is the area under the ROC curve (AUC): the probability that a randomly
+chosen circuit head outranks a randomly chosen other head, so 0.5 is chance. A
+\emph{within-layer} AUC compares only heads in the same layer, so a method
+gets no credit for merely picking the right layers. Intervals are 95\%
+bootstrap intervals over prompts. The analysis and its predictions were
+fixed before it was run.
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{tables/ioi_recovery}
+\caption{Recovery of the 26 IOI circuit heads of \citet{wang2023interpretability}
+in GPT-2 small (144 heads, 200 prompts). AUC: probability that a circuit head
+outranks a non-circuit head by absolute effect (0.5 is chance). Within layer:
+the same, using only pairs of heads in the same layer. P@26: share of circuit
+heads among the 26 top-ranked heads. Core 9: AUC for the name mover, negative
+name mover, and S-inhibition heads only. Brackets: 95\% bootstrap intervals over
+prompts.}
+\label{tab:ioi}
+\end{table}
+
+\paragraph{Ranking the 26 circuit heads.}
+Across layers, the post-projection hook scores 0.50 [0.44, 0.52] AUC
+(Table~\ref{tab:ioi}). Pre-projection AUC rises to 0.71 for zero ablation,
+0.84 for mean ablation and 0.95 for resampling. The 95\% intervals for all three paired
+differences exclude zero. The smallest gap, for zero ablation,
+is 0.22 [0.18, 0.29]. Within layers the
+post-projection hook is \emph{below} chance, at 0.39 [0.31, 0.47], while the
+pre-projection methods stay between 0.74 and 0.97. We had predicted chance
+level here; the result is worse than predicted. The reason is visible in its
+top ten heads, which all sit in layers 7 and 8 and include only one circuit
+head (7.3). Those two layers hold four circuit heads, so the hook finds roughly
+the right depth but ranks the wrong heads within it. The same pattern appears
+for the nine core heads: the post-projection hook reaches an AUC of 0.69 across
+layers but only 0.47 within them.
+
+\paragraph{Caveats.} The reference circuit favors some methods.
+\citet{wang2023interpretability} found the circuit with path patching and
+mean ablation on prompts like our resample sources, so mean and resample
+ablation are expected to agree with it more than zero ablation does, and
+they do. Backup name movers compensate when the main name movers are
+removed, so single-head ablation is expected to understate their role; the
+core-head column reports a narrower comparison. We generated new prompts
+from the published templates.
+The choice of reference heads affects the result. Across layers, the
+post-projection AUC is 0.50 for all 26 heads, 0.52 for the 23 drawn without
+parentheses in the published figure and 0.69 for the nine core heads.

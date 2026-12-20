@@ -1,0 +1,435 @@
+id,claim,value,raw,source,json_path
+J5.gpt2.self,"GPT-2: median own-head signed share, scored position",0.050,0.04988783706840057,revision/experiment_results/gpt2_naive_hook_decomposition.json,summary.self_signed_share_scored.median
+J5.gpt2.other,"GPT-2: median other-heads signed share, scored position",0.945,0.9447285363925432,revision/experiment_results/gpt2_naive_hook_decomposition.json,summary.other_heads_signed_share_scored.median
+J5.gpt2.bias,"GPT-2: median bias signed share, scored position",0.002,0.001590956370759549,revision/experiment_results/gpt2_naive_hook_decomposition.json,summary.bias_signed_share_scored.median
+J5.gpt2.block,GPT-2: median W_O block ratio,0.077,0.07680613566385447,revision/experiment_results/gpt2_naive_hook_decomposition.json,summary.weight_block_ratio.median
+J5.gpt2.H,GPT-2: 1/H,0.083,0.08333333333333333,revision/experiment_results/gpt2_naive_hook_decomposition.json,summary.one_over_H
+J5.gpt2.n_self_gt_half,GPT-2: heads whose own share > 0.5,2,2,revision/experiment_results/gpt2_naive_hook_decomposition.json,computed: count per_layer_head.*.self_signed_share_scored > 0.5
+J5.distilgpt2.self,"DistilGPT2: median own-head signed share, scored position",0.059,0.059240089358924664,revision/experiment_results/distilgpt2_naive_hook_decomposition.json,summary.self_signed_share_scored.median
+J5.distilgpt2.other,"DistilGPT2: median other-heads signed share, scored position",0.925,0.9252074430148987,revision/experiment_results/distilgpt2_naive_hook_decomposition.json,summary.other_heads_signed_share_scored.median
+J5.distilgpt2.bias,"DistilGPT2: median bias signed share, scored position",0.010,0.009564809139297643,revision/experiment_results/distilgpt2_naive_hook_decomposition.json,summary.bias_signed_share_scored.median
+J5.distilgpt2.block,DistilGPT2: median W_O block ratio,0.076,0.07579467171120213,revision/experiment_results/distilgpt2_naive_hook_decomposition.json,summary.weight_block_ratio.median
+J5.distilgpt2.H,DistilGPT2: 1/H,0.083,0.08333333333333333,revision/experiment_results/distilgpt2_naive_hook_decomposition.json,summary.one_over_H
+J5.distilgpt2.n_self_gt_half,DistilGPT2: heads whose own share > 0.5,0,0,revision/experiment_results/distilgpt2_naive_hook_decomposition.json,computed: count per_layer_head.*.self_signed_share_scored > 0.5
+J5.qwen2.5-1.5b-instruct.self,"Qwen2.5-1.5B: median own-head signed share, scored position",0.061,0.061323728988602375,revision/experiment_results/qwen2.5-1.5b-instruct_naive_hook_decomposition.json,summary.self_signed_share_scored.median
+J5.qwen2.5-1.5b-instruct.other,"Qwen2.5-1.5B: median other-heads signed share, scored position",0.939,0.9386762710113976,revision/experiment_results/qwen2.5-1.5b-instruct_naive_hook_decomposition.json,summary.other_heads_signed_share_scored.median
+J5.qwen2.5-1.5b-instruct.bias,"Qwen2.5-1.5B: median bias signed share, scored position",0.000,0.0,revision/experiment_results/qwen2.5-1.5b-instruct_naive_hook_decomposition.json,summary.bias_signed_share_scored.median
+J5.qwen2.5-1.5b-instruct.block,Qwen2.5-1.5B: median W_O block ratio,0.080,0.08034907598561417,revision/experiment_results/qwen2.5-1.5b-instruct_naive_hook_decomposition.json,summary.weight_block_ratio.median
+J5.qwen2.5-1.5b-instruct.H,Qwen2.5-1.5B: 1/H,0.083,0.08333333333333333,revision/experiment_results/qwen2.5-1.5b-instruct_naive_hook_decomposition.json,summary.one_over_H
+J5.qwen2.5-1.5b-instruct.n_self_gt_half,Qwen2.5-1.5B: heads whose own share > 0.5,0,0,revision/experiment_results/qwen2.5-1.5b-instruct_naive_hook_decomposition.json,computed: count per_layer_head.*.self_signed_share_scored > 0.5
+R4.gpt2.correct.min,GPT-2 correct: min per-head delta (nats),-0.270,-0.2701244302839041,neurips/experiment_results/gpt2_results.json,computed: min
+R4.gpt2.correct.max,GPT-2 correct: max per-head delta (nats),0.609,0.6086992706358433,neurips/experiment_results/gpt2_results.json,computed: max
+R4.gpt2.correct.sd,GPT-2 correct: SD of per-head deltas,0.116,0.1164040492427804,neurips/experiment_results/gpt2_results.json,computed: sd (ddof=1)
+R4.gpt2.naive.min,GPT-2 naive: min per-head delta (nats),-0.036,-0.03634722545742988,neurips/experiment_results/gpt2_results.json,computed: min
+R4.gpt2.naive.max,GPT-2 naive: max per-head delta (nats),0.083,0.08250737562775612,neurips/experiment_results/gpt2_results.json,computed: max
+R4.gpt2.naive.sd,GPT-2 naive: SD of per-head deltas,0.020,0.02044762702789302,neurips/experiment_results/gpt2_results.json,computed: sd (ddof=1)
+R0.gpt2.r,GPT-2: naive vs correct Pearson r,0.057,0.056515911338980894,neurips/experiment_results/gpt2_results.json,rq0_naive_vs_correct.pearson_r
+R4.distilgpt2.correct.min,DistilGPT2 correct: min per-head delta (nats),-0.234,-0.2335291489213705,neurips/experiment_results/distilgpt2_results.json,computed: min
+R4.distilgpt2.correct.max,DistilGPT2 correct: max per-head delta (nats),0.803,0.803161285892129,neurips/experiment_results/distilgpt2_results.json,computed: max
+R4.distilgpt2.correct.sd,DistilGPT2 correct: SD of per-head deltas,0.171,0.1710113927596899,neurips/experiment_results/distilgpt2_results.json,computed: sd (ddof=1)
+R4.distilgpt2.naive.min,DistilGPT2 naive: min per-head delta (nats),-0.082,-0.08212594758719206,neurips/experiment_results/distilgpt2_results.json,computed: min
+R4.distilgpt2.naive.max,DistilGPT2 naive: max per-head delta (nats),0.160,0.159536180049181,neurips/experiment_results/distilgpt2_results.json,computed: max
+R4.distilgpt2.naive.sd,DistilGPT2 naive: SD of per-head deltas,0.051,0.051424409403278686,neurips/experiment_results/distilgpt2_results.json,computed: sd (ddof=1)
+R0.distilgpt2.r,DistilGPT2: naive vs correct Pearson r,0.001,0.0012615974328121185,neurips/experiment_results/distilgpt2_results.json,rq0_naive_vs_correct.pearson_r
+R0.qwen.r,Qwen2.5: naive vs correct Pearson r,0.108,0.10793069554501925,neurips/experiment_results/qwen2.5-1.5b-instruct_meanablation_results.json,rq0_naive_vs_correct.pearson_r
+R0.qwen.top5,Qwen2.5: top-5 overlap naive vs correct,0,0,neurips/experiment_results/qwen2.5-1.5b-instruct_meanablation_results.json,rq0_naive_vs_correct.top5_head_overlap
+R0.gpt2.top5,GPT-2: top-5 overlap naive vs correct,0,0,neurips/experiment_results/gpt2_results.json,rq0_naive_vs_correct.top5_head_overlap
+R0.distilgpt2.top5,DistilGPT2: top-5 overlap naive vs correct,0,0,neurips/experiment_results/distilgpt2_results.json,rq0_naive_vs_correct.top5_head_overlap
+R4.qwen.correct.min,Qwen2.5 correct: min per-head delta,-0.103,-0.10297877550125122,neurips/experiment_results/qwen2.5-1.5b-instruct_meanablation_results.json,computed: min
+R4.qwen.correct.max,Qwen2.5 correct: max per-head delta,0.397,0.3969525148160756,neurips/experiment_results/qwen2.5-1.5b-instruct_meanablation_results.json,computed: max
+R4.qwen.correct.sd,Qwen2.5 correct: SD per-head delta,0.051,0.05077048861393414,neurips/experiment_results/qwen2.5-1.5b-instruct_meanablation_results.json,computed: sd (ddof=1)
+R4.qwen.naive.min,Qwen2.5 naive: min per-head delta,-0.029,-0.028634166214615106,neurips/experiment_results/qwen2.5-1.5b-instruct_meanablation_results.json,computed: min
+R4.qwen.naive.max,Qwen2.5 naive: max per-head delta,0.171,0.1705931008979678,neurips/experiment_results/qwen2.5-1.5b-instruct_meanablation_results.json,computed: max
+R4.qwen.naive.sd,Qwen2.5 naive: SD per-head delta,0.020,0.019801260511165434,neurips/experiment_results/qwen2.5-1.5b-instruct_meanablation_results.json,computed: sd (ddof=1)
+J5.gpt2.bias_all,"GPT-2: median bias share, all positions",0.164,0.16374777435966686,revision/experiment_results/gpt2_naive_hook_decomposition.json,summary.bias_signed_share_all.median
+J5.gpt2.self_all,"GPT-2: median own share, all positions",0.056,0.05623339523277986,revision/experiment_results/gpt2_naive_hook_decomposition.json,summary.self_signed_share_all.median
+J5.gpt2.self_sq,"GPT-2: median own squared-norm share, scored",0.058,0.058025767955729966,revision/experiment_results/gpt2_naive_hook_decomposition.json,summary.self_sqnorm_share_scored.median
+J5.distilgpt2.bias_all,"DistilGPT2: median bias share, all positions",0.089,0.08914978107324065,revision/experiment_results/distilgpt2_naive_hook_decomposition.json,summary.bias_signed_share_all.median
+J5.distilgpt2.self_all,"DistilGPT2: median own share, all positions",0.058,0.057843320521338115,revision/experiment_results/distilgpt2_naive_hook_decomposition.json,summary.self_signed_share_all.median
+J5.distilgpt2.self_sq,"DistilGPT2: median own squared-norm share, scored",0.053,0.053428743870182996,revision/experiment_results/distilgpt2_naive_hook_decomposition.json,summary.self_sqnorm_share_scored.median
+J5.qwen2.5-1.5b-instruct.bias_all,"Qwen2.5-1.5B: median bias share, all positions",0.000,0.0,revision/experiment_results/qwen2.5-1.5b-instruct_naive_hook_decomposition.json,summary.bias_signed_share_all.median
+J5.qwen2.5-1.5b-instruct.self_all,"Qwen2.5-1.5B: median own share, all positions",0.076,0.07573194975144695,revision/experiment_results/qwen2.5-1.5b-instruct_naive_hook_decomposition.json,summary.self_signed_share_all.median
+J5.qwen2.5-1.5b-instruct.self_sq,"Qwen2.5-1.5B: median own squared-norm share, scored",0.063,0.06276843343102688,revision/experiment_results/qwen2.5-1.5b-instruct_naive_hook_decomposition.json,summary.self_sqnorm_share_scored.median
+J2.gpt2.transfer,"GPT-2: held-out delta of original heads, variable length",0.441,0.4407097016423941,revision/experiment_results/gpt2_variable_length_copying.json,A_primary_transfer.candidate_heldout_delta
+J2.gpt2.rand_p95,GPT-2: random-set 95th percentile,0.125,0.12497173613458865,revision/experiment_results/gpt2_variable_length_copying.json,A_primary_transfer.random_p95
+J2.gpt2.L3,GPT-2: candidate delta at L=3,0.585,0.5854446609020234,revision/experiment_results/gpt2_variable_length_copying.json,A_primary_transfer.per_length.3.candidate_delta
+J2.gpt2.L4,GPT-2: candidate delta at L=4,0.475,0.47544378423690803,revision/experiment_results/gpt2_variable_length_copying.json,A_primary_transfer.per_length.4.candidate_delta
+J2.gpt2.L5,GPT-2: candidate delta at L=5,0.469,0.4687868613600731,revision/experiment_results/gpt2_variable_length_copying.json,A_primary_transfer.per_length.5.candidate_delta
+J2.gpt2.L6,GPT-2: candidate delta at L=6,0.233,0.2331635000705719,revision/experiment_results/gpt2_variable_length_copying.json,A_primary_transfer.per_length.6.candidate_delta
+J3.zero_heads_under_posmean,GPT-2: zero-selected heads under position mean,-0.004,-0.003706198334693909,revision/experiment_results/gpt2_position_mean_ablation.json,r1_zero_selected_under_position_mean.heldout_delta
+J3.zero_heads_under_posmean.p,GPT-2: p vs random,0.862,0.8621378621378621,revision/experiment_results/gpt2_position_mean_ablation.json,r1_zero_selected_under_position_mean.p_random
+J3.posmean_selected,"GPT-2: position-mean-selected heads, held-out delta",0.155,0.15549882851541047,revision/experiment_results/gpt2_position_mean_ablation.json,r2_position_mean_selected.heldout_delta
+J6.naive.auc,"IOI naive: AUC, 26 circuit heads",0.497,0.4970664928292047,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.naive.primary_26.auc
+J6.naive.auc_wl,IOI naive: within-layer AUC,0.394,0.3938053097345133,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.naive.primary_26.auc_within_layer
+J6.naive.p_at_k,IOI naive: precision at 26,0.154,0.15384615384615385,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.naive.primary_26.precision_at_k
+J6.naive.core_auc,"IOI naive: AUC, 9 core heads",0.690,0.6897119341563785,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.naive.sensB_core9.auc
+J6.naive.sensA_auc,"IOI naive: AUC, 23 heads (no parentheses)",0.518,0.5181458857348186,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.naive.sensA_23.auc
+J6.naive.core_wl,"IOI naive: within-layer AUC, core 9",0.473,0.4725274725274725,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.naive.sensB_core9.auc_within_layer
+J6.naive.top10,IOI naive: circuit heads in top 10,1,1,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.naive.primary_26.circuit_in_top10
+J6.zero.auc,"IOI zero: AUC, 26 circuit heads",0.713,0.7128422425032594,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.zero.primary_26.auc
+J6.zero.auc_wl,IOI zero: within-layer AUC,0.739,0.7389380530973452,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.zero.primary_26.auc_within_layer
+J6.zero.p_at_k,IOI zero: precision at 26,0.500,0.5,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.zero.primary_26.precision_at_k
+J6.zero.core_auc,"IOI zero: AUC, 9 core heads",0.940,0.939917695473251,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.zero.sensB_core9.auc
+J6.zero.sensA_auc,"IOI zero: AUC, 23 heads (no parentheses)",0.686,0.6855910887531441,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.zero.sensA_23.auc
+J6.zero.core_wl,"IOI zero: within-layer AUC, core 9",0.989,0.989010989010989,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.zero.sensB_core9.auc_within_layer
+J6.zero.top10,IOI zero: circuit heads in top 10,7,7,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.zero.primary_26.circuit_in_top10
+J6.zero.diff,IOI zero minus naive AUC,0.216,0.21577574967405477,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.zero.primary_26.auc_minus_naive
+J6.zero.diff_lo,"IOI zero minus naive AUC, CI low",0.180,0.17959582790091266,revision/experiment_results/gpt2_ioi_circuit_recovery.json,computed: ci low
+J6.zero.diff_hi,"IOI zero minus naive AUC, CI high",0.285,0.2852020860495436,revision/experiment_results/gpt2_ioi_circuit_recovery.json,computed: ci high
+J6.mean.auc,"IOI mean: AUC, 26 circuit heads",0.837,0.8370273794002607,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.mean.primary_26.auc
+J6.mean.auc_wl,IOI mean: within-layer AUC,0.881,0.8805309734513275,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.mean.primary_26.auc_within_layer
+J6.mean.p_at_k,IOI mean: precision at 26,0.731,0.7307692307692307,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.mean.primary_26.precision_at_k
+J6.mean.core_auc,"IOI mean: AUC, 9 core heads",0.976,0.9761316872427983,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.mean.sensB_core9.auc
+J6.mean.sensA_auc,"IOI mean: AUC, 23 heads (no parentheses)",0.815,0.8149478979518505,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.mean.sensA_23.auc
+J6.mean.core_wl,"IOI mean: within-layer AUC, core 9",0.989,0.989010989010989,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.mean.sensB_core9.auc_within_layer
+J6.mean.top10,IOI mean: circuit heads in top 10,10,10,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.mean.primary_26.circuit_in_top10
+J6.mean.diff,IOI mean minus naive AUC,0.340,0.33996088657105605,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.mean.primary_26.auc_minus_naive
+J6.mean.diff_lo,"IOI mean minus naive AUC, CI low",0.314,0.3138771186440678,revision/experiment_results/gpt2_ioi_circuit_recovery.json,computed: ci low
+J6.mean.diff_hi,"IOI mean minus naive AUC, CI high",0.408,0.40808344198174706,revision/experiment_results/gpt2_ioi_circuit_recovery.json,computed: ci high
+J6.resample.auc,"IOI resample: AUC, 26 circuit heads",0.954,0.953715775749674,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.resample.primary_26.auc
+J6.resample.auc_wl,IOI resample: within-layer AUC,0.973,0.9734513274336283,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.resample.primary_26.auc_within_layer
+J6.resample.p_at_k,IOI resample: precision at 26,0.846,0.8461538461538461,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.resample.primary_26.precision_at_k
+J6.resample.core_auc,"IOI resample: AUC, 9 core heads",0.985,0.9851851851851852,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.resample.sensB_core9.auc
+J6.resample.sensA_auc,"IOI resample: AUC, 23 heads (no parentheses)",0.940,0.9399928135106,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.resample.sensA_23.auc
+J6.resample.core_wl,"IOI resample: within-layer AUC, core 9",0.989,0.989010989010989,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.resample.sensB_core9.auc_within_layer
+J6.resample.top10,IOI resample: circuit heads in top 10,10,10,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.resample.primary_26.circuit_in_top10
+J6.resample.diff,IOI resample minus naive AUC,0.457,0.45664928292046936,revision/experiment_results/gpt2_ioi_circuit_recovery.json,metrics.resample.primary_26.auc_minus_naive
+J6.resample.diff_lo,"IOI resample minus naive AUC, CI low",0.413,0.4129563233376793,revision/experiment_results/gpt2_ioi_circuit_recovery.json,computed: ci low
+J6.resample.diff_hi,"IOI resample minus naive AUC, CI high",0.510,0.5101043024771839,revision/experiment_results/gpt2_ioi_circuit_recovery.json,computed: ci high
+J6.naive.top10_layers,IOI naive: layers of its top-10 heads by |effect|,"7,8","[7, 8]",revision/experiment_results/gpt2_ioi_circuit_recovery.json,computed: top 10 of |per_head_mean_effect.naive|
+J6.circuit_in_layers_7_8,circuit heads in layers 7-8,4,,revision/experiment_results/gpt2_ioi_circuit_recovery.json,"computed: sets.primary_26 in layers 7,8"
+J6.naive.top10_circuit,IOI naive: circuit heads among its top 10,7.3,,revision/experiment_results/gpt2_ioi_circuit_recovery.json,computed
+J4.qwen.n,Qwen v2 sequence control: N,103,103,revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control.json,sequence_v2_baseline.n
+J4.qwen.acc,Qwen v2 sequence baseline accuracy,0.854,0.8543689320388349,revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control.json,sequence_v2_baseline.accuracy_mean
+J4.qwen.lp,Qwen v2 sequence baseline log-prob,-0.840,-0.8398185705458655,revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control.json,sequence_v2_baseline.logprob_mean
+J4.qwen.zero.S,Qwen zero specificity vs v2 sequence,0.234,0.23419660288225677,revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control.json,zero.candidate_specificity
+J4.qwen.zero.p,Qwen zero p,0.001,0.000999000999000999,revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control.json,zero.empirical_p_candidate_beats_random
+J4.qwen.mean.S,Qwen mean specificity vs v2 sequence,0.179,0.17889481797930107,revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control.json,mean.candidate_specificity
+J4.qwen.mean.p,Qwen mean p,0.001,0.000999000999000999,revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control.json,mean.empirical_p_candidate_beats_random
+J4.gpt2.zero.S,GPT-2 zero specificity vs v2 sequence,-0.032,-0.03228472627545359,revision/experiment_results/gpt2_sequence_control_v2.json,zero.candidate_specificity
+J4.gpt2.zero.p,GPT-2 zero p,0.564,0.5644355644355644,revision/experiment_results/gpt2_sequence_control_v2.json,zero.empirical_p_candidate_beats_random
+B.gpt2.self_signed_share.scored,"GPT-2: median self_signed_share, scored",0.050,0.04988783706840057,revision/experiment_results/gpt2_naive_hook_decomposition.json,summary.self_signed_share_scored.median
+B.gpt2.self_signed_share.all,"GPT-2: median self_signed_share, all",0.056,0.05623339523277986,revision/experiment_results/gpt2_naive_hook_decomposition.json,summary.self_signed_share_all.median
+B.gpt2.other_heads_signed_share.scored,"GPT-2: median other_heads_signed_share, scored",0.945,0.9447285363925432,revision/experiment_results/gpt2_naive_hook_decomposition.json,summary.other_heads_signed_share_scored.median
+B.gpt2.other_heads_signed_share.all,"GPT-2: median other_heads_signed_share, all",0.760,0.7602008905024186,revision/experiment_results/gpt2_naive_hook_decomposition.json,summary.other_heads_signed_share_all.median
+B.gpt2.bias_signed_share.scored,"GPT-2: median bias_signed_share, scored",0.002,0.001590956370759549,revision/experiment_results/gpt2_naive_hook_decomposition.json,summary.bias_signed_share_scored.median
+B.gpt2.bias_signed_share.all,"GPT-2: median bias_signed_share, all",0.164,0.16374777435966686,revision/experiment_results/gpt2_naive_hook_decomposition.json,summary.bias_signed_share_all.median
+B.gpt2.self_sqnorm_share.scored,"GPT-2: median self_sqnorm_share, scored",0.058,0.058025767955729966,revision/experiment_results/gpt2_naive_hook_decomposition.json,summary.self_sqnorm_share_scored.median
+B.gpt2.self_sqnorm_share.all,"GPT-2: median self_sqnorm_share, all",0.062,0.062263408622937964,revision/experiment_results/gpt2_naive_hook_decomposition.json,summary.self_sqnorm_share_all.median
+B.distilgpt2.self_signed_share.scored,"DistilGPT2: median self_signed_share, scored",0.059,0.059240089358924664,revision/experiment_results/distilgpt2_naive_hook_decomposition.json,summary.self_signed_share_scored.median
+B.distilgpt2.self_signed_share.all,"DistilGPT2: median self_signed_share, all",0.058,0.057843320521338115,revision/experiment_results/distilgpt2_naive_hook_decomposition.json,summary.self_signed_share_all.median
+B.distilgpt2.other_heads_signed_share.scored,"DistilGPT2: median other_heads_signed_share, scored",0.925,0.9252074430148987,revision/experiment_results/distilgpt2_naive_hook_decomposition.json,summary.other_heads_signed_share_scored.median
+B.distilgpt2.other_heads_signed_share.all,"DistilGPT2: median other_heads_signed_share, all",0.825,0.8246864532335079,revision/experiment_results/distilgpt2_naive_hook_decomposition.json,summary.other_heads_signed_share_all.median
+B.distilgpt2.bias_signed_share.scored,"DistilGPT2: median bias_signed_share, scored",0.010,0.009564809139297643,revision/experiment_results/distilgpt2_naive_hook_decomposition.json,summary.bias_signed_share_scored.median
+B.distilgpt2.bias_signed_share.all,"DistilGPT2: median bias_signed_share, all",0.089,0.08914978107324065,revision/experiment_results/distilgpt2_naive_hook_decomposition.json,summary.bias_signed_share_all.median
+B.distilgpt2.self_sqnorm_share.scored,"DistilGPT2: median self_sqnorm_share, scored",0.053,0.053428743870182996,revision/experiment_results/distilgpt2_naive_hook_decomposition.json,summary.self_sqnorm_share_scored.median
+B.distilgpt2.self_sqnorm_share.all,"DistilGPT2: median self_sqnorm_share, all",0.049,0.048804238437791844,revision/experiment_results/distilgpt2_naive_hook_decomposition.json,summary.self_sqnorm_share_all.median
+B.qwen2.5-1.5b-instruct.self_signed_share.scored,"Qwen2.5-1.5B: median self_signed_share, scored",0.061,0.061323728988602375,revision/experiment_results/qwen2.5-1.5b-instruct_naive_hook_decomposition.json,summary.self_signed_share_scored.median
+B.qwen2.5-1.5b-instruct.self_signed_share.all,"Qwen2.5-1.5B: median self_signed_share, all",0.076,0.07573194975144695,revision/experiment_results/qwen2.5-1.5b-instruct_naive_hook_decomposition.json,summary.self_signed_share_all.median
+B.qwen2.5-1.5b-instruct.other_heads_signed_share.scored,"Qwen2.5-1.5B: median other_heads_signed_share, scored",0.939,0.9386762710113976,revision/experiment_results/qwen2.5-1.5b-instruct_naive_hook_decomposition.json,summary.other_heads_signed_share_scored.median
+B.qwen2.5-1.5b-instruct.other_heads_signed_share.all,"Qwen2.5-1.5B: median other_heads_signed_share, all",0.924,0.924268050248553,revision/experiment_results/qwen2.5-1.5b-instruct_naive_hook_decomposition.json,summary.other_heads_signed_share_all.median
+B.qwen2.5-1.5b-instruct.bias_signed_share.scored,"Qwen2.5-1.5B: median bias_signed_share, scored",0.000,0.0,revision/experiment_results/qwen2.5-1.5b-instruct_naive_hook_decomposition.json,summary.bias_signed_share_scored.median
+B.qwen2.5-1.5b-instruct.bias_signed_share.all,"Qwen2.5-1.5B: median bias_signed_share, all",0.000,0.0,revision/experiment_results/qwen2.5-1.5b-instruct_naive_hook_decomposition.json,summary.bias_signed_share_all.median
+B.qwen2.5-1.5b-instruct.self_sqnorm_share.scored,"Qwen2.5-1.5B: median self_sqnorm_share, scored",0.063,0.06276843343102688,revision/experiment_results/qwen2.5-1.5b-instruct_naive_hook_decomposition.json,summary.self_sqnorm_share_scored.median
+B.qwen2.5-1.5b-instruct.self_sqnorm_share.all,"Qwen2.5-1.5B: median self_sqnorm_share, all",0.068,0.06786595994822373,revision/experiment_results/qwen2.5-1.5b-instruct_naive_hook_decomposition.json,summary.self_sqnorm_share_all.median
+S6.gpt2.heldout,gpt2: zero-selected top-5 held-out delta (zero),0.412,0.4121388891786337,neurips/experiment_results/gpt2_meanablation_results.json,rq2_candidate_vs_controls.candidate_heldout_delta_mean
+S6.gpt2.rand_p95,"gpt2: random 5-head sets, held-out p95",0.113,0.112641277783364,neurips/experiment_results/gpt2_meanablation_results.json,rq2_candidate_vs_controls.random_control_heldout_delta.p95
+S6.gpt2.lm_p95,"gpt2: layer-matched sets, held-out p95",0.098,0.09813408984988926,neurips/experiment_results/gpt2_meanablation_results.json,rq2_candidate_vs_controls.layer_matched_control_heldout_delta.p95
+S6.gpt2.p_rand,gpt2: p vs random,0.001,0.000999000999000999,neurips/experiment_results/gpt2_meanablation_results.json,rq2_candidate_vs_controls.random_control_heldout_delta.empirical_p_candidate_beats_random
+S6.gpt2.p_lm,gpt2: p vs layer-matched,0.001,0.000999000999000999,neurips/experiment_results/gpt2_meanablation_results.json,rq2_candidate_vs_controls.layer_matched_control_heldout_delta.empirical_p_candidate_beats_layer_matched
+S6.gpt2.arith_acc,gpt2: arithmetic accuracy (original format),0.000,0.0,neurips/experiment_results/gpt2_meanablation_results.json,baselines.arithmetic_control.accuracy_mean
+S6.gpt2.copy_acc,gpt2: copying accuracy,0.995,0.995,neurips/experiment_results/gpt2_meanablation_results.json,baselines.induction_full.accuracy_mean
+S6.gpt2.arith_S,gpt2: arithmetic specificity (original format),0.139,0.13911508737504485,neurips/experiment_results/gpt2_meanablation_results.json,rq2_candidate_vs_controls.specificity.candidate
+S6.gpt2.arith_S_p,gpt2: arithmetic specificity p,0.078,0.07792207792207792,neurips/experiment_results/gpt2_meanablation_results.json,rq2_candidate_vs_controls.specificity.empirical_p_candidate_beats_random
+S6.gpt2.mean_overlap,gpt2: mean top-5 overlap with zero top-5,0.000,0,neurips/experiment_results/gpt2_meanablation_results.json,mean_ablation.mean_vs_zero.top5_overlap_with_zero_candidates
+S6.gpt2.mean_sel_heldout,gpt2: mean-selected top-5 held-out delta (mean),0.176,0.17573272795975212,neurips/experiment_results/gpt2_meanablation_results.json,mean_ablation.rq2_candidate_vs_controls.candidate_heldout_delta_mean
+S6.gpt2.mean_sel_p,gpt2: mean-selected p vs random,0.001,0.000999000999000999,neurips/experiment_results/gpt2_meanablation_results.json,mean_ablation.rq2_candidate_vs_controls.random_control_heldout_delta.empirical_p_candidate_beats_random
+S6.gpt2.mean_rand_p95,"gpt2: random sets under mean, held-out p95",0.057,0.05718280701339243,neurips/experiment_results/gpt2_meanablation_results.json,mean_ablation.rq2_candidate_vs_controls.random_control_heldout_delta.p95
+S6.gpt2.zero_heads_mean,gpt2: zero-selected heads under mean (post hoc),0.005,0.005288938157260417,neurips/experiment_results/mean_vs_zero_posthoc.json,gpt2/heldout_delta_under_mean_mean_over_candidates
+S6.gpt2.arith_k,gpt2: arithmetic correct count,0.000,0,neurips/experiment_results/binomial_floor_intervals.json,gpt2/k_correct
+S6.gpt2.arith_cp_hi,gpt2: arithmetic Clopper-Pearson upper,0.018,0.018275340355136283,neurips/experiment_results/binomial_floor_intervals.json,gpt2/clopper_pearson_ci95/1
+S6.distil.heldout,distil: zero-selected top-5 held-out delta (zero),0.586,0.5856519739180803,neurips/experiment_results/distilgpt2_meanablation_results.json,rq2_candidate_vs_controls.candidate_heldout_delta_mean
+S6.distil.rand_p95,"distil: random 5-head sets, held-out p95",0.231,0.2308325318433344,neurips/experiment_results/distilgpt2_meanablation_results.json,rq2_candidate_vs_controls.random_control_heldout_delta.p95
+S6.distil.lm_p95,"distil: layer-matched sets, held-out p95",0.128,0.12830573684722182,neurips/experiment_results/distilgpt2_meanablation_results.json,rq2_candidate_vs_controls.layer_matched_control_heldout_delta.p95
+S6.distil.p_rand,distil: p vs random,0.001,0.000999000999000999,neurips/experiment_results/distilgpt2_meanablation_results.json,rq2_candidate_vs_controls.random_control_heldout_delta.empirical_p_candidate_beats_random
+S6.distil.p_lm,distil: p vs layer-matched,0.001,0.000999000999000999,neurips/experiment_results/distilgpt2_meanablation_results.json,rq2_candidate_vs_controls.layer_matched_control_heldout_delta.empirical_p_candidate_beats_layer_matched
+S6.distil.arith_acc,distil: arithmetic accuracy (original format),0.000,0.0,neurips/experiment_results/distilgpt2_meanablation_results.json,baselines.arithmetic_control.accuracy_mean
+S6.distil.copy_acc,distil: copying accuracy,0.900,0.9,neurips/experiment_results/distilgpt2_meanablation_results.json,baselines.induction_full.accuracy_mean
+S6.distil.arith_S,distil: arithmetic specificity (original format),0.492,0.4916054050475359,neurips/experiment_results/distilgpt2_meanablation_results.json,rq2_candidate_vs_controls.specificity.candidate
+S6.distil.arith_S_p,distil: arithmetic specificity p,0.001,0.000999000999000999,neurips/experiment_results/distilgpt2_meanablation_results.json,rq2_candidate_vs_controls.specificity.empirical_p_candidate_beats_random
+S6.distil.mean_overlap,distil: mean top-5 overlap with zero top-5,1.000,1,neurips/experiment_results/distilgpt2_meanablation_results.json,mean_ablation.mean_vs_zero.top5_overlap_with_zero_candidates
+S6.distil.mean_sel_heldout,distil: mean-selected top-5 held-out delta (mean),0.445,0.44479889573901893,neurips/experiment_results/distilgpt2_meanablation_results.json,mean_ablation.rq2_candidate_vs_controls.candidate_heldout_delta_mean
+S6.distil.mean_sel_p,distil: mean-selected p vs random,0.001,0.000999000999000999,neurips/experiment_results/distilgpt2_meanablation_results.json,mean_ablation.rq2_candidate_vs_controls.random_control_heldout_delta.empirical_p_candidate_beats_random
+S6.distil.mean_rand_p95,"distil: random sets under mean, held-out p95",0.172,0.17195892759561532,neurips/experiment_results/distilgpt2_meanablation_results.json,mean_ablation.rq2_candidate_vs_controls.random_control_heldout_delta.p95
+S6.distil.zero_heads_mean,distil: zero-selected heads under mean (post hoc),0.182,0.18211149161309004,neurips/experiment_results/mean_vs_zero_posthoc.json,distilgpt2/heldout_delta_under_mean_mean_over_candidates
+S6.distil.arith_k,distil: arithmetic correct count,0.000,0,neurips/experiment_results/binomial_floor_intervals.json,distilgpt2/k_correct
+S6.distil.arith_cp_hi,distil: arithmetic Clopper-Pearson upper,0.018,0.018275340355136283,neurips/experiment_results/binomial_floor_intervals.json,distilgpt2/clopper_pearson_ci95/1
+S6.qwen.heldout,qwen: zero-selected top-5 held-out delta (zero),0.208,0.20822177566587924,neurips/experiment_results/qwen2.5-1.5b-instruct_meanablation_results.json,rq2_candidate_vs_controls.candidate_heldout_delta_mean
+S6.qwen.rand_p95,"qwen: random 5-head sets, held-out p95",0.046,0.04625660689491778,neurips/experiment_results/qwen2.5-1.5b-instruct_meanablation_results.json,rq2_candidate_vs_controls.random_control_heldout_delta.p95
+S6.qwen.lm_p95,"qwen: layer-matched sets, held-out p95",0.019,0.018619736271537828,neurips/experiment_results/qwen2.5-1.5b-instruct_meanablation_results.json,rq2_candidate_vs_controls.layer_matched_control_heldout_delta.p95
+S6.qwen.p_rand,qwen: p vs random,0.001,0.000999000999000999,neurips/experiment_results/qwen2.5-1.5b-instruct_meanablation_results.json,rq2_candidate_vs_controls.random_control_heldout_delta.empirical_p_candidate_beats_random
+S6.qwen.p_lm,qwen: p vs layer-matched,0.001,0.000999000999000999,neurips/experiment_results/qwen2.5-1.5b-instruct_meanablation_results.json,rq2_candidate_vs_controls.layer_matched_control_heldout_delta.empirical_p_candidate_beats_layer_matched
+S6.qwen.arith_acc,qwen: arithmetic accuracy (original format),0.000,0.0,neurips/experiment_results/qwen2.5-1.5b-instruct_meanablation_results.json,baselines.arithmetic_control.accuracy_mean
+S6.qwen.copy_acc,qwen: copying accuracy,0.990,0.99,neurips/experiment_results/qwen2.5-1.5b-instruct_meanablation_results.json,baselines.induction_full.accuracy_mean
+S6.qwen.arith_S,qwen: arithmetic specificity (original format),0.376,0.3761052692346275,neurips/experiment_results/qwen2.5-1.5b-instruct_meanablation_results.json,rq2_candidate_vs_controls.specificity.candidate
+S6.qwen.arith_S_p,qwen: arithmetic specificity p,0.004,0.003996003996003996,neurips/experiment_results/qwen2.5-1.5b-instruct_meanablation_results.json,rq2_candidate_vs_controls.specificity.empirical_p_candidate_beats_random
+S6.qwen.mean_overlap,qwen: mean top-5 overlap with zero top-5,5.000,5,neurips/experiment_results/qwen2.5-1.5b-instruct_meanablation_results.json,mean_ablation.mean_vs_zero.top5_overlap_with_zero_candidates
+S6.qwen.mean_sel_heldout,qwen: mean-selected top-5 held-out delta (mean),0.155,0.1551250628530979,neurips/experiment_results/qwen2.5-1.5b-instruct_meanablation_results.json,mean_ablation.rq2_candidate_vs_controls.candidate_heldout_delta_mean
+S6.qwen.mean_sel_p,qwen: mean-selected p vs random,0.001,0.000999000999000999,neurips/experiment_results/qwen2.5-1.5b-instruct_meanablation_results.json,mean_ablation.rq2_candidate_vs_controls.random_control_heldout_delta.empirical_p_candidate_beats_random
+S6.qwen.mean_rand_p95,"qwen: random sets under mean, held-out p95",0.031,0.030575800738157684,neurips/experiment_results/qwen2.5-1.5b-instruct_meanablation_results.json,mean_ablation.rq2_candidate_vs_controls.random_control_heldout_delta.p95
+S6.qwen.zero_heads_mean,qwen: zero-selected heads under mean (post hoc),0.155,0.15512506285309793,neurips/experiment_results/mean_vs_zero_posthoc.json,qwen2.5-1.5b-instruct/heldout_delta_under_mean_mean_over_candidates
+S6.qwen.arith_k,qwen: arithmetic correct count,0.000,0,neurips/experiment_results/binomial_floor_intervals.json,qwen2.5-1.5b-instruct/k_correct
+S6.qwen.arith_cp_hi,qwen: arithmetic Clopper-Pearson upper,0.018,0.018275340355136283,neurips/experiment_results/binomial_floor_intervals.json,qwen2.5-1.5b-instruct/clopper_pearson_ci95/1
+S6.gpt2.c1_same5,gpt2: C1 partitions with identical top 5,19.000,19,neurips/experiment_results/gpt2_camera_ready_robustness.json,c1_partition_sensitivity.overlap_with_primary_counts.5
+S6.gpt2.c1_rand,gpt2: C1 partitions p<=.05 vs random,20.000,20,neurips/experiment_results/gpt2_camera_ready_robustness.json,c1_partition_sensitivity/n_partitions_p_random_le_0.05
+S6.gpt2.c1_lm,gpt2: C1 partitions p<=.05 vs layer-matched,20.000,20,neurips/experiment_results/gpt2_camera_ready_robustness.json,c1_partition_sensitivity/n_partitions_p_layer_matched_le_0.05
+S6.gpt2.c1_spec,gpt2: C1 partitions arithmetic specificity p<=.05,9.000,9,neurips/experiment_results/gpt2_camera_ready_robustness.json,c1_partition_sensitivity/n_partitions_p_arith_specificity_le_0.05
+S6.gpt2.c1_spec_pmed,gpt2: C1 median arithmetic specificity p,0.054,0.05444555444555445,neurips/experiment_results/gpt2_camera_ready_robustness.json,c1_partition_sensitivity.p_arith_specificity.median
+S6.gpt2.c2_n,gpt2: sequence control n,129.000,129,neurips/experiment_results/gpt2_camera_ready_robustness.json,c2_sequence_control.baseline.n
+S6.gpt2.c2_acc,gpt2: sequence control accuracy,0.969,0.9689922480620154,neurips/experiment_results/gpt2_camera_ready_robustness.json,c2_sequence_control.baseline.accuracy_mean
+S6.gpt2.c2_S,gpt2: format-matched specificity,-0.035,-0.03487295891936543,neurips/experiment_results/gpt2_camera_ready_robustness.json,c2_sequence_control.primary_zero_candidates.candidate_specificity
+S6.gpt2.c2_p,gpt2: format-matched specificity p,0.567,0.5674325674325674,neurips/experiment_results/gpt2_camera_ready_robustness.json,c2_sequence_control.primary_zero_candidates.empirical_p_candidate_beats_random
+S6.gpt2.c2_ctrl,gpt2: top-5 delta on sequence control,0.447,0.4470118480979991,neurips/experiment_results/gpt2_camera_ready_robustness.json,c2_sequence_control.primary_zero_candidates.candidate_control_task_delta
+S6.gpt2.c2_ctrl_p95,"gpt2: random sets on sequence control, p95",0.194,0.19412334541898477,neurips/experiment_results/gpt2_camera_ready_robustness.json,c2_sequence_control.primary_zero_candidates.random_control_task_delta_p95
+S6.gpt2.c2_ctrl_p,gpt2: p top-5 control delta >= random,0.001,0.000999000999000999,neurips/experiment_results/gpt2_camera_ready_robustness.json,c2_sequence_control.primary_zero_candidates.empirical_p_candidate_control_delta_ge_random
+S6.gpt2.vl.L3,gpt2: VL copying delta at L=3,0.585,0.5854446609020234,revision/experiment_results/gpt2_variable_length_copying.json,A_primary_transfer.per_length.3.candidate_delta
+S6.gpt2.vl.L3.p,gpt2: VL Holm p at L=3,0.004,0.003996003996003996,revision/experiment_results/gpt2_variable_length_copying.json,A_primary_transfer.per_length.3.p_random_holm
+S6.gpt2.vl.L4,gpt2: VL copying delta at L=4,0.475,0.47544378423690803,revision/experiment_results/gpt2_variable_length_copying.json,A_primary_transfer.per_length.4.candidate_delta
+S6.gpt2.vl.L4.p,gpt2: VL Holm p at L=4,0.004,0.003996003996003996,revision/experiment_results/gpt2_variable_length_copying.json,A_primary_transfer.per_length.4.p_random_holm
+S6.gpt2.vl.L5,gpt2: VL copying delta at L=5,0.469,0.4687868613600731,revision/experiment_results/gpt2_variable_length_copying.json,A_primary_transfer.per_length.5.candidate_delta
+S6.gpt2.vl.L5.p,gpt2: VL Holm p at L=5,0.004,0.003996003996003996,revision/experiment_results/gpt2_variable_length_copying.json,A_primary_transfer.per_length.5.p_random_holm
+S6.gpt2.vl.L6,gpt2: VL copying delta at L=6,0.233,0.2331635000705719,revision/experiment_results/gpt2_variable_length_copying.json,A_primary_transfer.per_length.6.candidate_delta
+S6.gpt2.vl.L6.p,gpt2: VL Holm p at L=6,0.004,0.003996003996003996,revision/experiment_results/gpt2_variable_length_copying.json,A_primary_transfer.per_length.6.p_random_holm
+S6.gpt2.rs,gpt2: zero-selected heads under resample,0.020,0.019649114131927495,neurips/experiment_results/gpt2_resample_copying.json,primary.r1_zero_selected_under_resample.heldout_delta_mean
+S6.gpt2.rs_p,gpt2: resample p vs random,0.346,0.34565434565434566,neurips/experiment_results/gpt2_resample_copying.json,primary.r1_zero_selected_under_resample.random_control.empirical_p
+S6.gpt2.rs_lo,"gpt2: resample over source seeds, min",0.005,0.004743000462651252,neurips/experiment_results/gpt2_resample_copying.json,r4_source_sensitivity.r1_heldout_delta_range.0
+S6.gpt2.rs_hi,"gpt2: resample over source seeds, max",0.020,0.019649114131927495,neurips/experiment_results/gpt2_resample_copying.json,r4_source_sensitivity.r1_heldout_delta_range.1
+S6.distil.c1_same5,distil: C1 partitions with identical top 5,20.000,20,neurips/experiment_results/distilgpt2_camera_ready_robustness.json,c1_partition_sensitivity.overlap_with_primary_counts.5
+S6.distil.c1_rand,distil: C1 partitions p<=.05 vs random,20.000,20,neurips/experiment_results/distilgpt2_camera_ready_robustness.json,c1_partition_sensitivity/n_partitions_p_random_le_0.05
+S6.distil.c1_lm,distil: C1 partitions p<=.05 vs layer-matched,20.000,20,neurips/experiment_results/distilgpt2_camera_ready_robustness.json,c1_partition_sensitivity/n_partitions_p_layer_matched_le_0.05
+S6.distil.c1_spec,distil: C1 partitions arithmetic specificity p<=.05,20.000,20,neurips/experiment_results/distilgpt2_camera_ready_robustness.json,c1_partition_sensitivity/n_partitions_p_arith_specificity_le_0.05
+S6.distil.c1_spec_pmed,distil: C1 median arithmetic specificity p,0.001,0.000999000999000999,neurips/experiment_results/distilgpt2_camera_ready_robustness.json,c1_partition_sensitivity.p_arith_specificity.median
+S6.distil.c2_n,distil: sequence control n,129.000,129,neurips/experiment_results/distilgpt2_camera_ready_robustness.json,c2_sequence_control.baseline.n
+S6.distil.c2_acc,distil: sequence control accuracy,0.876,0.875968992248062,neurips/experiment_results/distilgpt2_camera_ready_robustness.json,c2_sequence_control.baseline.accuracy_mean
+S6.distil.c2_S,distil: format-matched specificity,0.472,0.4724182820800663,neurips/experiment_results/distilgpt2_camera_ready_robustness.json,c2_sequence_control.primary_zero_candidates.candidate_specificity
+S6.distil.c2_p,distil: format-matched specificity p,0.001,0.000999000999000999,neurips/experiment_results/distilgpt2_camera_ready_robustness.json,c2_sequence_control.primary_zero_candidates.empirical_p_candidate_beats_random
+S6.distil.c2_ctrl,distil: top-5 delta on sequence control,0.113,0.11323369183801402,neurips/experiment_results/distilgpt2_camera_ready_robustness.json,c2_sequence_control.primary_zero_candidates.candidate_control_task_delta
+S6.distil.c2_ctrl_p95,"distil: random sets on sequence control, p95",0.482,0.4823204206650744,neurips/experiment_results/distilgpt2_camera_ready_robustness.json,c2_sequence_control.primary_zero_candidates.random_control_task_delta_p95
+S6.distil.c2_ctrl_p,distil: p top-5 control delta >= random,0.280,0.27972027972027974,neurips/experiment_results/distilgpt2_camera_ready_robustness.json,c2_sequence_control.primary_zero_candidates.empirical_p_candidate_control_delta_ge_random
+S6.distil.vl.L3,distil: VL copying delta at L=3,0.587,0.5873588893413543,revision/experiment_results/distilgpt2_variable_length_copying.json,A_primary_transfer.per_length.3.candidate_delta
+S6.distil.vl.L3.p,distil: VL Holm p at L=3,0.004,0.003996003996003996,revision/experiment_results/distilgpt2_variable_length_copying.json,A_primary_transfer.per_length.3.p_random_holm
+S6.distil.vl.L4,distil: VL copying delta at L=4,0.519,0.5186403647661209,revision/experiment_results/distilgpt2_variable_length_copying.json,A_primary_transfer.per_length.4.candidate_delta
+S6.distil.vl.L4.p,distil: VL Holm p at L=4,0.004,0.003996003996003996,revision/experiment_results/distilgpt2_variable_length_copying.json,A_primary_transfer.per_length.4.p_random_holm
+S6.distil.vl.L5,distil: VL copying delta at L=5,0.847,0.8467257435321807,revision/experiment_results/distilgpt2_variable_length_copying.json,A_primary_transfer.per_length.5.candidate_delta
+S6.distil.vl.L5.p,distil: VL Holm p at L=5,0.004,0.003996003996003996,revision/experiment_results/distilgpt2_variable_length_copying.json,A_primary_transfer.per_length.5.p_random_holm
+S6.distil.vl.L6,distil: VL copying delta at L=6,0.648,0.6479844111800194,revision/experiment_results/distilgpt2_variable_length_copying.json,A_primary_transfer.per_length.6.candidate_delta
+S6.distil.vl.L6.p,distil: VL Holm p at L=6,0.004,0.003996003996003996,revision/experiment_results/distilgpt2_variable_length_copying.json,A_primary_transfer.per_length.6.p_random_holm
+S6.distil.rs,distil: zero-selected heads under resample,0.201,0.20126890757679938,neurips/experiment_results/distilgpt2_resample_copying.json,primary.r1_zero_selected_under_resample.heldout_delta_mean
+S6.distil.rs_p,distil: resample p vs random,0.075,0.07492507492507493,neurips/experiment_results/distilgpt2_resample_copying.json,primary.r1_zero_selected_under_resample.random_control.empirical_p
+S6.distil.rs_lo,"distil: resample over source seeds, min",0.191,0.19113474732637403,neurips/experiment_results/distilgpt2_resample_copying.json,r4_source_sensitivity.r1_heldout_delta_range.0
+S6.distil.rs_hi,"distil: resample over source seeds, max",0.201,0.20126890757679938,neurips/experiment_results/distilgpt2_resample_copying.json,r4_source_sensitivity.r1_heldout_delta_range.1
+S6.gpt2.c2_numerals,sequence control: numeral prompts,92.000,92,neurips/experiment_results/gpt2_camera_ready_robustness.json,c2_sequence_control.baseline.family_counts.numerals
+S6.gpt2.pm,GPT-2 zero-selected under position mean,-0.004,-0.003706198334693909,revision/experiment_results/gpt2_position_mean_ablation.json,r1_zero_selected_under_position_mean.heldout_delta
+S6.gpt2.pm_p,GPT-2 position-mean p vs random,0.862,0.8621378621378621,revision/experiment_results/gpt2_position_mean_ablation.json,r1_zero_selected_under_position_mean.p_random
+S6.gpt2.pm_rand_p95,GPT-2 position-mean random p95,0.045,0.0448151000805199,revision/experiment_results/gpt2_position_mean_ablation.json,r1_zero_selected_under_position_mean.random_p95
+S6.gpt2.pm_ov_zero,position-mean top5 overlap with zero top5,0.000,0,revision/experiment_results/gpt2_position_mean_ablation.json,r3_agreement.overlap_top5.zero_selected_saved
+S6.gpt2.pm_ov_rs,position-mean top5 overlap with resample top5,5.000,5,revision/experiment_results/gpt2_position_mean_ablation.json,r3_agreement.overlap_top5.resample_selected
+S6.qwen.arithfix_acc,"Qwen arithmetic accuracy, corrected format",0.230,0.23,neurips/experiment_results/qwen2.5-1.5b-instruct_arith_corrected_format.json,corrected_arithmetic_baseline.accuracy_mean
+S6.qwen.arithfix_S,Qwen corrected-format specificity (zero),0.218,0.21762240610737352,neurips/experiment_results/qwen2.5-1.5b-instruct_arith_corrected_format.json,specificity.zero.candidate_specificity
+S6.qwen.arithfix_p,Qwen corrected-format specificity p (zero),0.009,0.008991008991008992,neurips/experiment_results/qwen2.5-1.5b-instruct_arith_corrected_format.json,specificity.zero.empirical_p_candidate_beats_random
+S6.qwen.arithfix_orig,Qwen original-format specificity (zero),0.376,0.3761052692346275,neurips/experiment_results/qwen2.5-1.5b-instruct_arith_corrected_format.json,specificity.zero.original_format_specificity
+S6.qwen.task1.accuracy_mean,Qwen sequence baseline accuracy_mean,0.913,0.9130434782608695,revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control_task1.json,sequence_control_baseline.accuracy_mean
+S6.qwen.task1.n,Qwen sequence baseline n,92.000,92,revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control_task1.json,sequence_control_baseline.n
+S6.qwen.task1.logprob_mean,Qwen sequence baseline logprob_mean,-0.561,-0.5607085855191817,revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control_task1.json,sequence_control_baseline.logprob_mean
+S6.qwen.task1.zero.candidate_specificity,Qwen sequence zero candidate_specificity,0.217,0.2171182225336847,revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control_task1.json,zero_candidates_zero_ablation.candidate_specificity
+S6.qwen.task1.zero.empirical_p_candidate_beats_random,Qwen sequence zero empirical_p_candidate_beats_random,0.001,0.000999000999000999,revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control_task1.json,zero_candidates_zero_ablation.empirical_p_candidate_beats_random
+S6.qwen.task1.zero.candidate_control_task_delta,Qwen sequence zero candidate_control_task_delta,-0.009,-0.008896446867805462,revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control_task1.json,zero_candidates_zero_ablation.candidate_control_task_delta
+S6.qwen.task1.mean.candidate_specificity,Qwen sequence mean candidate_specificity,0.163,0.16312320200515829,revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control_task1.json,mean_candidates_mean_ablation.candidate_specificity
+S6.qwen.task1.mean.empirical_p_candidate_beats_random,Qwen sequence mean empirical_p_candidate_beats_random,0.001,0.000999000999000999,revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control_task1.json,mean_candidates_mean_ablation.empirical_p_candidate_beats_random
+S6.qwen.task1.mean.candidate_control_task_delta,Qwen sequence mean candidate_control_task_delta,-0.008,-0.007998139152060385,revision/experiment_results/qwen2.5-1.5b-instruct_sequence_control_task1.json,mean_candidates_mean_ablation.candidate_control_task_delta
+N2.gpt2.sanity,gpt2: battery sanity check passed,True,True,revision/experiment_results/silent_failure_battery_gpt2.json,sanity_check/passed
+N2.gpt2.cell.d,gpt2: battery cell d,n/a,n/a,revision/experiment_results/silent_failure_battery_gpt2.json,table/d
+N2.gpt2.cell.a,gpt2: battery cell a,T2,T2,revision/experiment_results/silent_failure_battery_gpt2.json,table/a
+N2.gpt2.cell.b,gpt2: battery cell b,pass,pass,revision/experiment_results/silent_failure_battery_gpt2.json,table/b
+N2.gpt2.cell.b-mean,gpt2: battery cell b-mean,pass,pass,revision/experiment_results/silent_failure_battery_gpt2.json,table/b-mean
+N2.gpt2.cell.b-resample_seed2,gpt2: battery cell b-resample_seed2,pass,pass,revision/experiment_results/silent_failure_battery_gpt2.json,table/b-resample_seed2
+N2.gpt2.cell.b-resample_seed3,gpt2: battery cell b-resample_seed3,pass,pass,revision/experiment_results/silent_failure_battery_gpt2.json,table/b-resample_seed3
+N2.gpt2.cell.b-resample_seed4,gpt2: battery cell b-resample_seed4,pass,pass,revision/experiment_results/silent_failure_battery_gpt2.json,table/b-resample_seed4
+N2.gpt2.cell.c_eager,gpt2: battery cell c_eager,applied,applied,revision/experiment_results/silent_failure_battery_gpt2.json,table/c_eager
+N2.gpt2.cell.c_sdpa,gpt2: battery cell c_sdpa,ignored with a warning,ignored with a warning,revision/experiment_results/silent_failure_battery_gpt2.json,table/c_sdpa
+N2.gpt2.cell.e_hook_z,gpt2: battery cell e_hook_z,pass,pass,revision/experiment_results/silent_failure_battery_gpt2.json,table/e_hook_z
+N2.gpt2.cell.e_hook_attn_out,gpt2: battery cell e_hook_attn_out,T2,T2,revision/experiment_results/silent_failure_battery_gpt2.json,table/e_hook_attn_out
+N2.gpt2.a.nfail.T1,gpt2: a heads failing T1,0,0,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/a/summary/n_failing/T1
+N2.gpt2.a.nfail.T2,gpt2: a heads failing T2,144,144,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/a/summary/n_failing/T2
+N2.gpt2.a.nfail.T3,gpt2: a heads failing T3,144,144,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/a/summary/n_failing/T3
+N2.gpt2.a.nfail.T4,gpt2: a heads failing T4,1,1,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/a/summary/n_failing/T4
+N2.gpt2.a.n,gpt2: a heads tested,144,144,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/a/summary/n_layer_head
+N2.gpt2.a.t4min,gpt2: a min |d o| / |e|,0.0023,0.002255530547133058,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/a/summary/worst/T4_min_ratio
+N2.gpt2.a.t4heads,gpt2: a heads failing T4,11_8,11_8,revision/experiment_results/silent_failure_battery_gpt2.json,computed: implementations/a/per_layer_head/*/T4 is False
+N2.gpt2.e_hook_attn_out.nfail.T1,gpt2: e_hook_attn_out heads failing T1,0,0,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/e_hook_attn_out/summary/n_failing/T1
+N2.gpt2.e_hook_attn_out.nfail.T2,gpt2: e_hook_attn_out heads failing T2,144,144,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/e_hook_attn_out/summary/n_failing/T2
+N2.gpt2.e_hook_attn_out.nfail.T3,gpt2: e_hook_attn_out heads failing T3,144,144,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/e_hook_attn_out/summary/n_failing/T3
+N2.gpt2.e_hook_attn_out.nfail.T4,gpt2: e_hook_attn_out heads failing T4,1,1,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/e_hook_attn_out/summary/n_failing/T4
+N2.gpt2.e_hook_attn_out.n,gpt2: e_hook_attn_out heads tested,144,144,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/e_hook_attn_out/summary/n_layer_head
+N2.gpt2.e_hook_attn_out.t4min,gpt2: e_hook_attn_out min |d o| / |e|,0.0023,0.002320367665822059,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/e_hook_attn_out/summary/worst/T4_min_ratio
+N2.gpt2.e_hook_attn_out.t4heads,gpt2: e_hook_attn_out heads failing T4,11_8,11_8,revision/experiment_results/silent_failure_battery_gpt2.json,computed: implementations/e_hook_attn_out/per_layer_head/*/T4 is False
+N2.gpt2.c_sdpa.applied,gpt2: head_mask c_sdpa heads applied,0,0,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_sdpa/class_counts/applied
+N2.gpt2.c_sdpa.applied_with_a_warning,gpt2: head_mask c_sdpa heads applied with a warning,0,0,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_sdpa/class_counts/applied with a warning
+N2.gpt2.c_sdpa.applied_incorrectly,gpt2: head_mask c_sdpa heads applied incorrectly,0,0,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_sdpa/class_counts/applied incorrectly
+N2.gpt2.c_sdpa.raises,gpt2: head_mask c_sdpa heads raises,0,0,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_sdpa/class_counts/raises
+N2.gpt2.c_sdpa.ignored,gpt2: head_mask c_sdpa heads ignored with a warning,144,144,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_sdpa/class_counts/ignored with a warning
+N2.gpt2.c_sdpa.ignored_silently,gpt2: head_mask c_sdpa heads ignored silently,0,0,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_sdpa/class_counts/ignored silently
+N2.gpt2.c_sdpa.below_noise_floor,gpt2: head_mask c_sdpa heads below noise floor,0,0,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_sdpa/class_counts/below noise floor
+N2.gpt2.c_eager.applied,gpt2: head_mask c_eager heads applied,144,144,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_eager/class_counts/applied
+N2.gpt2.c_eager.applied_with_a_warning,gpt2: head_mask c_eager heads applied with a warning,0,0,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_eager/class_counts/applied with a warning
+N2.gpt2.c_eager.applied_incorrectly,gpt2: head_mask c_eager heads applied incorrectly,0,0,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_eager/class_counts/applied incorrectly
+N2.gpt2.c_eager.raises,gpt2: head_mask c_eager heads raises,0,0,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_eager/class_counts/raises
+N2.gpt2.c_eager.ignored,gpt2: head_mask c_eager heads ignored with a warning,0,0,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_eager/class_counts/ignored with a warning
+N2.gpt2.c_eager.ignored_silently,gpt2: head_mask c_eager heads ignored silently,0,0,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_eager/class_counts/ignored silently
+N2.gpt2.c_eager.below_noise_floor,gpt2: head_mask c_eager heads below noise floor,0,0,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_eager/class_counts/below noise floor
+N2.gpt2.b.secs,gpt2: b wall-clock seconds,28.9000,28.9,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/b/wall_clock_seconds
+N2.gpt2.b-mean.secs,gpt2: b-mean wall-clock seconds,29.3000,29.3,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/b-mean/wall_clock_seconds
+N2.gpt2.b-resample_seed2.secs,gpt2: b-resample_seed2 wall-clock seconds,23.4000,23.4,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/b-resample_seed2/wall_clock_seconds
+N2.gpt2.e_hook_z.secs,gpt2: e_hook_z wall-clock seconds,41.9000,41.9,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/e_hook_z/wall_clock_seconds
+N2.gpt2.a.secs,gpt2: a wall-clock seconds,37.8000,37.8,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/a/wall_clock_seconds
+N2.gpt2.c_sdpa.secs,gpt2: c_sdpa wall-clock seconds,31.7000,31.7,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/c_sdpa/wall_clock_seconds
+N2.gpt2.b.t3,gpt2: b worst T3 residual (rel),0.0000,1.7895603442048171e-06,revision/experiment_results/silent_failure_battery_gpt2.json,implementations/b/summary/worst/T3_rel
+N2.gpt2.P1,gpt2: prediction P1 held,True,True,revision/experiment_results/silent_failure_battery_gpt2.json,predictions/P1/held
+N2.gpt2.P2,gpt2: prediction P2 held,False,False,revision/experiment_results/silent_failure_battery_gpt2.json,predictions/P2/held
+N2.gpt2.P4,gpt2: prediction P4 held,True,True,revision/experiment_results/silent_failure_battery_gpt2.json,predictions/P4/held
+N2.gpt2.P5,gpt2: prediction P5 held,True,True,revision/experiment_results/silent_failure_battery_gpt2.json,predictions/P5/held
+N2.gpt2.P6,gpt2: prediction P6 held,False,False,revision/experiment_results/silent_failure_battery_gpt2.json,predictions/P6/held
+N2.distil.sanity,distil: battery sanity check passed,True,True,revision/experiment_results/silent_failure_battery_distilgpt2.json,sanity_check/passed
+N2.distil.cell.d,distil: battery cell d,n/a,n/a,revision/experiment_results/silent_failure_battery_distilgpt2.json,table/d
+N2.distil.cell.a,distil: battery cell a,T2,T2,revision/experiment_results/silent_failure_battery_distilgpt2.json,table/a
+N2.distil.cell.b,distil: battery cell b,pass,pass,revision/experiment_results/silent_failure_battery_distilgpt2.json,table/b
+N2.distil.cell.b-mean,distil: battery cell b-mean,pass,pass,revision/experiment_results/silent_failure_battery_distilgpt2.json,table/b-mean
+N2.distil.cell.b-resample_seed2,distil: battery cell b-resample_seed2,pass,pass,revision/experiment_results/silent_failure_battery_distilgpt2.json,table/b-resample_seed2
+N2.distil.cell.b-resample_seed3,distil: battery cell b-resample_seed3,pass,pass,revision/experiment_results/silent_failure_battery_distilgpt2.json,table/b-resample_seed3
+N2.distil.cell.b-resample_seed4,distil: battery cell b-resample_seed4,pass,pass,revision/experiment_results/silent_failure_battery_distilgpt2.json,table/b-resample_seed4
+N2.distil.cell.c_eager,distil: battery cell c_eager,applied,applied,revision/experiment_results/silent_failure_battery_distilgpt2.json,table/c_eager
+N2.distil.cell.c_sdpa,distil: battery cell c_sdpa,ignored with a warning,ignored with a warning,revision/experiment_results/silent_failure_battery_distilgpt2.json,table/c_sdpa
+N2.distil.cell.e_hook_z,distil: battery cell e_hook_z,pass,pass,revision/experiment_results/silent_failure_battery_distilgpt2.json,table/e_hook_z
+N2.distil.cell.e_hook_attn_out,distil: battery cell e_hook_attn_out,T2,T2,revision/experiment_results/silent_failure_battery_distilgpt2.json,table/e_hook_attn_out
+N2.distil.a.nfail.T1,distil: a heads failing T1,0,0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/a/summary/n_failing/T1
+N2.distil.a.nfail.T2,distil: a heads failing T2,72,72,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/a/summary/n_failing/T2
+N2.distil.a.nfail.T3,distil: a heads failing T3,72,72,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/a/summary/n_failing/T3
+N2.distil.a.nfail.T4,distil: a heads failing T4,1,1,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/a/summary/n_failing/T4
+N2.distil.a.n,distil: a heads tested,72,72,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/a/summary/n_layer_head
+N2.distil.a.t4min,distil: a min |d o| / |e|,0.0037,0.0037048241217396824,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/a/summary/worst/T4_min_ratio
+N2.distil.a.t4heads,distil: a heads failing T4,5_8,5_8,revision/experiment_results/silent_failure_battery_distilgpt2.json,computed: implementations/a/per_layer_head/*/T4 is False
+N2.distil.e_hook_attn_out.nfail.T1,distil: e_hook_attn_out heads failing T1,0,0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/e_hook_attn_out/summary/n_failing/T1
+N2.distil.e_hook_attn_out.nfail.T2,distil: e_hook_attn_out heads failing T2,72,72,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/e_hook_attn_out/summary/n_failing/T2
+N2.distil.e_hook_attn_out.nfail.T3,distil: e_hook_attn_out heads failing T3,72,72,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/e_hook_attn_out/summary/n_failing/T3
+N2.distil.e_hook_attn_out.nfail.T4,distil: e_hook_attn_out heads failing T4,1,1,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/e_hook_attn_out/summary/n_failing/T4
+N2.distil.e_hook_attn_out.n,distil: e_hook_attn_out heads tested,72,72,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/e_hook_attn_out/summary/n_layer_head
+N2.distil.e_hook_attn_out.t4min,distil: e_hook_attn_out min |d o| / |e|,0.0055,0.0054944243205988,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/e_hook_attn_out/summary/worst/T4_min_ratio
+N2.distil.e_hook_attn_out.t4heads,distil: e_hook_attn_out heads failing T4,5_8,5_8,revision/experiment_results/silent_failure_battery_distilgpt2.json,computed: implementations/e_hook_attn_out/per_layer_head/*/T4 is False
+N2.distil.c_sdpa.applied,distil: head_mask c_sdpa heads applied,0,0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_sdpa/class_counts/applied
+N2.distil.c_sdpa.applied_with_a_warning,distil: head_mask c_sdpa heads applied with a warning,0,0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_sdpa/class_counts/applied with a warning
+N2.distil.c_sdpa.applied_incorrectly,distil: head_mask c_sdpa heads applied incorrectly,0,0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_sdpa/class_counts/applied incorrectly
+N2.distil.c_sdpa.raises,distil: head_mask c_sdpa heads raises,0,0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_sdpa/class_counts/raises
+N2.distil.c_sdpa.ignored,distil: head_mask c_sdpa heads ignored with a warning,72,72,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_sdpa/class_counts/ignored with a warning
+N2.distil.c_sdpa.ignored_silently,distil: head_mask c_sdpa heads ignored silently,0,0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_sdpa/class_counts/ignored silently
+N2.distil.c_sdpa.below_noise_floor,distil: head_mask c_sdpa heads below noise floor,0,0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_sdpa/class_counts/below noise floor
+N2.distil.c_eager.applied,distil: head_mask c_eager heads applied,72,72,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_eager/class_counts/applied
+N2.distil.c_eager.applied_with_a_warning,distil: head_mask c_eager heads applied with a warning,0,0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_eager/class_counts/applied with a warning
+N2.distil.c_eager.applied_incorrectly,distil: head_mask c_eager heads applied incorrectly,0,0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_eager/class_counts/applied incorrectly
+N2.distil.c_eager.raises,distil: head_mask c_eager heads raises,0,0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_eager/class_counts/raises
+N2.distil.c_eager.ignored,distil: head_mask c_eager heads ignored with a warning,0,0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_eager/class_counts/ignored with a warning
+N2.distil.c_eager.ignored_silently,distil: head_mask c_eager heads ignored silently,0,0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_eager/class_counts/ignored silently
+N2.distil.c_eager.below_noise_floor,distil: head_mask c_eager heads below noise floor,0,0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_eager/class_counts/below noise floor
+N2.distil.b.secs,distil: b wall-clock seconds,8.6000,8.6,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/b/wall_clock_seconds
+N2.distil.b-mean.secs,distil: b-mean wall-clock seconds,8.7000,8.7,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/b-mean/wall_clock_seconds
+N2.distil.b-resample_seed2.secs,distil: b-resample_seed2 wall-clock seconds,9.5000,9.5,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/b-resample_seed2/wall_clock_seconds
+N2.distil.e_hook_z.secs,distil: e_hook_z wall-clock seconds,13.4000,13.4,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/e_hook_z/wall_clock_seconds
+N2.distil.a.secs,distil: a wall-clock seconds,10.6000,10.6,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/a/wall_clock_seconds
+N2.distil.c_sdpa.secs,distil: c_sdpa wall-clock seconds,10.0000,10.0,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/c_sdpa/wall_clock_seconds
+N2.distil.b.t3,distil: b worst T3 residual (rel),0.0000,1.194740944667024e-06,revision/experiment_results/silent_failure_battery_distilgpt2.json,implementations/b/summary/worst/T3_rel
+N2.distil.P1,distil: prediction P1 held,True,True,revision/experiment_results/silent_failure_battery_distilgpt2.json,predictions/P1/held
+N2.distil.P2,distil: prediction P2 held,False,False,revision/experiment_results/silent_failure_battery_distilgpt2.json,predictions/P2/held
+N2.distil.P4,distil: prediction P4 held,True,True,revision/experiment_results/silent_failure_battery_distilgpt2.json,predictions/P4/held
+N2.distil.P5,distil: prediction P5 held,None,,revision/experiment_results/silent_failure_battery_distilgpt2.json,predictions/P5/held
+N2.distil.P6,distil: prediction P6 held,False,False,revision/experiment_results/silent_failure_battery_distilgpt2.json,predictions/P6/held
+N2.qwen.sanity,qwen: battery sanity check passed,True,True,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,sanity_check/passed
+N2.qwen.cell.a,qwen: battery cell a,T2,T2,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,table/a
+N2.qwen.cell.b,qwen: battery cell b,pass,pass,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,table/b
+N2.qwen.cell.b-mean,qwen: battery cell b-mean,pass,pass,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,table/b-mean
+N2.qwen.cell.b-resample_seed2,qwen: battery cell b-resample_seed2,pass,pass,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,table/b-resample_seed2
+N2.qwen.cell.b-resample_seed3,qwen: battery cell b-resample_seed3,pass,pass,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,table/b-resample_seed3
+N2.qwen.cell.b-resample_seed4,qwen: battery cell b-resample_seed4,pass,pass,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,table/b-resample_seed4
+N2.qwen.cell.c_eager,qwen: battery cell c_eager,ignored silently,ignored silently,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,table/c_eager
+N2.qwen.cell.c_sdpa,qwen: battery cell c_sdpa,ignored with a warning,ignored with a warning,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,table/c_sdpa
+N2.qwen.cell.e_hook_z,qwen: battery cell e_hook_z,pass,pass,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,table/e_hook_z
+N2.qwen.cell.e_hook_attn_out,qwen: battery cell e_hook_attn_out,T2,T2,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,table/e_hook_attn_out
+N2.qwen.cell.d_k,qwen: battery cell d_k,T1,T1,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,table/d_k
+N2.qwen.cell.d_v,qwen: battery cell d_v,T1,T1,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,table/d_v
+N2.qwen.a.nfail.T1,qwen: a heads failing T1,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/a/summary/n_failing/T1
+N2.qwen.a.nfail.T2,qwen: a heads failing T2,336,336,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/a/summary/n_failing/T2
+N2.qwen.a.nfail.T3,qwen: a heads failing T3,336,336,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/a/summary/n_failing/T3
+N2.qwen.a.nfail.T4,qwen: a heads failing T4,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/a/summary/n_failing/T4
+N2.qwen.a.n,qwen: a heads tested,336,336,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/a/summary/n_layer_head
+N2.qwen.a.t4min,qwen: a min |d o| / |e|,0.1645,0.16445445120325997,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/a/summary/worst/T4_min_ratio
+N2.qwen.a.t4heads,qwen: a heads failing T4,,,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,computed: implementations/a/per_layer_head/*/T4 is False
+N2.qwen.e_hook_attn_out.nfail.T1,qwen: e_hook_attn_out heads failing T1,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/e_hook_attn_out/summary/n_failing/T1
+N2.qwen.e_hook_attn_out.nfail.T2,qwen: e_hook_attn_out heads failing T2,336,336,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/e_hook_attn_out/summary/n_failing/T2
+N2.qwen.e_hook_attn_out.nfail.T3,qwen: e_hook_attn_out heads failing T3,336,336,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/e_hook_attn_out/summary/n_failing/T3
+N2.qwen.e_hook_attn_out.nfail.T4,qwen: e_hook_attn_out heads failing T4,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/e_hook_attn_out/summary/n_failing/T4
+N2.qwen.e_hook_attn_out.n,qwen: e_hook_attn_out heads tested,336,336,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/e_hook_attn_out/summary/n_layer_head
+N2.qwen.e_hook_attn_out.t4min,qwen: e_hook_attn_out min |d o| / |e|,0.1574,0.15735302470304333,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/e_hook_attn_out/summary/worst/T4_min_ratio
+N2.qwen.e_hook_attn_out.t4heads,qwen: e_hook_attn_out heads failing T4,,,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,computed: implementations/e_hook_attn_out/per_layer_head/*/T4 is False
+N2.qwen.c_sdpa.applied,qwen: head_mask c_sdpa heads applied,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_sdpa/class_counts/applied
+N2.qwen.c_sdpa.applied_with_a_warning,qwen: head_mask c_sdpa heads applied with a warning,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_sdpa/class_counts/applied with a warning
+N2.qwen.c_sdpa.applied_incorrectly,qwen: head_mask c_sdpa heads applied incorrectly,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_sdpa/class_counts/applied incorrectly
+N2.qwen.c_sdpa.raises,qwen: head_mask c_sdpa heads raises,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_sdpa/class_counts/raises
+N2.qwen.c_sdpa.ignored,qwen: head_mask c_sdpa heads ignored with a warning,336,336,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_sdpa/class_counts/ignored with a warning
+N2.qwen.c_sdpa.ignored_silently,qwen: head_mask c_sdpa heads ignored silently,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_sdpa/class_counts/ignored silently
+N2.qwen.c_sdpa.below_noise_floor,qwen: head_mask c_sdpa heads below noise floor,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_sdpa/class_counts/below noise floor
+N2.qwen.c_eager.applied,qwen: head_mask c_eager heads applied,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_eager/class_counts/applied
+N2.qwen.c_eager.applied_with_a_warning,qwen: head_mask c_eager heads applied with a warning,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_eager/class_counts/applied with a warning
+N2.qwen.c_eager.applied_incorrectly,qwen: head_mask c_eager heads applied incorrectly,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_eager/class_counts/applied incorrectly
+N2.qwen.c_eager.raises,qwen: head_mask c_eager heads raises,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_eager/class_counts/raises
+N2.qwen.c_eager.ignored,qwen: head_mask c_eager heads ignored with a warning,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_eager/class_counts/ignored with a warning
+N2.qwen.c_eager.ignored_silently,qwen: head_mask c_eager heads ignored silently,336,336,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_eager/class_counts/ignored silently
+N2.qwen.c_eager.below_noise_floor,qwen: head_mask c_eager heads below noise floor,0,0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_eager/class_counts/below noise floor
+N2.qwen.b.secs,qwen: b wall-clock seconds,201.5000,201.5,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/b/wall_clock_seconds
+N2.qwen.b-mean.secs,qwen: b-mean wall-clock seconds,197.6000,197.6,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/b-mean/wall_clock_seconds
+N2.qwen.b-resample_seed2.secs,qwen: b-resample_seed2 wall-clock seconds,213.8000,213.8,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/b-resample_seed2/wall_clock_seconds
+N2.qwen.e_hook_z.secs,qwen: e_hook_z wall-clock seconds,253.2000,253.2,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/e_hook_z/wall_clock_seconds
+N2.qwen.a.secs,qwen: a wall-clock seconds,224.5000,224.5,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/a/wall_clock_seconds
+N2.qwen.c_sdpa.secs,qwen: c_sdpa wall-clock seconds,193.7000,193.7,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/c_sdpa/wall_clock_seconds
+N2.qwen.b.t3,qwen: b worst T3 residual (rel),0.0000,2.3132048878860348e-06,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/b/summary/worst/T3_rel
+N2.qwen.d_k.median_heads_z_changed,Qwen d_k median_heads_z_changed,6.0000,6.0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/d_k/summary/median_heads_z_changed
+N2.qwen.d_k.n_layer_head,Qwen d_k n_layer_head,336,336,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/d_k/summary/n_layer_head
+N2.qwen.d_v.median_heads_z_changed,Qwen d_v median_heads_z_changed,6.0000,6.0,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/d_v/summary/median_heads_z_changed
+N2.qwen.d_v.n_layer_head,Qwen d_v n_layer_head,336,336,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,implementations/d_v/summary/n_layer_head
+N2.qwen.P3,Qwen grouped-query prediction held,True,True,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,predictions/P3/held
+N2.qwen.P1,qwen: prediction P1 held,True,True,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,predictions/P1/held
+N2.qwen.P2,qwen: prediction P2 held,True,True,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,predictions/P2/held
+N2.qwen.P4,qwen: prediction P4 held,None,,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,predictions/P4/held
+N2.qwen.P5,qwen: prediction P5 held,True,True,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,predictions/P5/held
+N2.qwen.P6,qwen: prediction P6 held,True,True,revision/experiment_results/silent_failure_battery_qwen2.5-1.5b-instruct.json,predictions/P6/held
+strata.gpt2.numerals.drop.0,GPT-2 numerals drop mean,0.416,0.4159101945753007,revision/experiment_results/sequence_strata.json,gpt2/estimates/numerals/drop/0
+strata.gpt2.numerals.drop.1,GPT-2 numerals drop lower,0.369,0.3688730848813429,revision/experiment_results/sequence_strata.json,gpt2/estimates/numerals/drop/1
+strata.gpt2.numerals.drop.2,GPT-2 numerals drop upper,0.465,0.4649267245642841,revision/experiment_results/sequence_strata.json,gpt2/estimates/numerals/drop/2
+strata.gpt2.numerals.contrast.0,GPT-2 numerals contrast mean,-0.004,-0.0037713053966669796,revision/experiment_results/sequence_strata.json,gpt2/estimates/numerals/contrast/0
+strata.gpt2.numerals.contrast.1,GPT-2 numerals contrast lower,-0.082,-0.08238779772376306,revision/experiment_results/sequence_strata.json,gpt2/estimates/numerals/contrast/1
+strata.gpt2.numerals.contrast.2,GPT-2 numerals contrast upper,0.076,0.07578402627334403,revision/experiment_results/sequence_strata.json,gpt2/estimates/numerals/contrast/2
+strata.gpt2.other.drop.0,GPT-2 other drop mean,0.524,0.5243456892895738,revision/experiment_results/sequence_strata.json,gpt2/estimates/other/drop/0
+strata.gpt2.other.drop.1,GPT-2 other drop lower,0.397,0.39652560146531796,revision/experiment_results/sequence_strata.json,gpt2/estimates/other/drop/1
+strata.gpt2.other.drop.2,GPT-2 other drop upper,0.645,0.6445677633083275,revision/experiment_results/sequence_strata.json,gpt2/estimates/other/drop/2
+strata.gpt2.other.contrast.0,GPT-2 other contrast mean,-0.112,-0.11220680011094009,revision/experiment_results/sequence_strata.json,gpt2/estimates/other/contrast/0
+strata.gpt2.other.contrast.1,GPT-2 other contrast lower,-0.250,-0.24955038845116473,revision/experiment_results/sequence_strata.json,gpt2/estimates/other/contrast/1
+strata.gpt2.other.contrast.2,GPT-2 other contrast upper,0.030,0.030126502260628508,revision/experiment_results/sequence_strata.json,gpt2/estimates/other/contrast/2
+strata.distilgpt2.numerals.drop.0,DistilGPT2 numerals drop mean,0.078,0.07802020400843543,revision/experiment_results/sequence_strata.json,distilgpt2/estimates/numerals/drop/0
+strata.distilgpt2.numerals.drop.1,DistilGPT2 numerals drop lower,0.066,0.06599091140877293,revision/experiment_results/sequence_strata.json,distilgpt2/estimates/numerals/drop/1
+strata.distilgpt2.numerals.drop.2,DistilGPT2 numerals drop upper,0.091,0.09069013483306071,revision/experiment_results/sequence_strata.json,distilgpt2/estimates/numerals/drop/2
+strata.distilgpt2.numerals.contrast.0,DistilGPT2 numerals contrast mean,0.508,0.5076317699096449,revision/experiment_results/sequence_strata.json,distilgpt2/estimates/numerals/contrast/0
+strata.distilgpt2.numerals.contrast.1,DistilGPT2 numerals contrast lower,0.433,0.4330699573151767,revision/experiment_results/sequence_strata.json,distilgpt2/estimates/numerals/contrast/1
+strata.distilgpt2.numerals.contrast.2,DistilGPT2 numerals contrast upper,0.587,0.5867855684389726,revision/experiment_results/sequence_strata.json,distilgpt2/estimates/numerals/contrast/2
+strata.distilgpt2.other.drop.0,DistilGPT2 other drop mean,0.201,0.2007915534683176,revision/experiment_results/sequence_strata.json,distilgpt2/estimates/other/drop/0
+strata.distilgpt2.other.drop.1,DistilGPT2 other drop lower,0.131,0.1314954937939104,revision/experiment_results/sequence_strata.json,distilgpt2/estimates/other/drop/1
+strata.distilgpt2.other.drop.2,DistilGPT2 other drop upper,0.270,0.26966053563447023,revision/experiment_results/sequence_strata.json,distilgpt2/estimates/other/drop/2
+strata.distilgpt2.other.contrast.0,DistilGPT2 other contrast mean,0.385,0.38486042044976276,revision/experiment_results/sequence_strata.json,distilgpt2/estimates/other/contrast/0
+strata.distilgpt2.other.contrast.1,DistilGPT2 other contrast lower,0.285,0.28472869679126395,revision/experiment_results/sequence_strata.json,distilgpt2/estimates/other/contrast/1
+strata.distilgpt2.other.contrast.2,DistilGPT2 other contrast upper,0.489,0.4893958758900797,revision/experiment_results/sequence_strata.json,distilgpt2/estimates/other/contrast/2

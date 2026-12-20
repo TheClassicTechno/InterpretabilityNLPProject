@@ -1,0 +1,28 @@
+\section{Do the effects carry over to multiple-choice questions?}\label{sec:transfer}
+
+A replacement that changes the model's predictions very little on familiar questions might still disrupt new ones. We tested this on two sizes of Qwen3 \citep{yang2025qwen3report} using the 70 validation questions from MMLU-Pro \citep{wang2024mmlupro}. Each question has ten options. We measure how much the distribution over answer letters changes and whether the top choice stays correct.
+
+We used 20 questions to select the final-layer head whose removal by zeroing most changed the answer distribution. Following \citet{li2024optimal}, we fit a constant replacement on those same questions to minimize the mean KL divergence from the intact distribution. We restricted the objective to the ten answer letters. We then compared replacements on the remaining 50 questions.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+&\multicolumn{2}{c}{1.7B}&\multicolumn{2}{c}{8B}\\
+Replacement & KL & Hits & KL & Hits\\
+\midrule
+Intact & 0 & 18 & 0 & 24\\
+Zero & .0119 & 17 & .0462 & 26\\
+Mean & .0095 & 19 & .0689 & 25\\
+Learned & .0098 & 19 & .0490 & 26\\
+Resample & .0240 & 19 & .7792 & 26\\
+\bottomrule
+\end{tabular}
+\caption{Mean divergence in nats and correct choices out of 50. Each model uses its own selected head. The 8B model gets 26 answers right under three interventions that differ substantially in how much they change its predictions.}
+\label{tab:transfer}
+\end{table}
+
+% Source: robustness_dec19/results.json and revision/qwen_transfer/{1.7b,8b}/native.json
+On the 8B model, resampling changed the distribution much more than zeroing did, yet both gave the same number of correct choices (Table~\ref{tab:transfer}). In the full model, the learned constant gave lower divergence than the mean only on 8B. A separate replay showed how sensitive this ordering was to the computation. On 1.7B the order reversed, and on both models the interval for the difference included zero (Appendix~\ref{app:headstability}).
+
+We also asked whether a later head could compensate for an earlier edit \citep{mcgrath2023hydra}. For each model, we zeroed one penultimate-layer head and compared the resulting predictions with and without restoring a final-layer head to its original output. Neither model gave clear evidence of compensation in this probe (Appendix~\ref{app:transfer}). The small effects of the initial edits leave little room to detect repair.

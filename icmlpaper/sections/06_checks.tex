@@ -1,0 +1,104 @@
+\section{What do the selected heads do?}\label{sec:checks}
+
+% Source: icmlpaper/sections/appendix.tex, icmlpaper/claim_map.csv
+Do the heads that affect copying respond specifically to repeated words?
+For example, the prompt ``\textit{w1 w2 w3 w4 . w1 w2 w3}'' calls for
+``\textit{w4}.'' We use 200 such prompts made of single-token words.
+A large effect on these prompts alone could reflect a more general
+ability to continue a sequence. We rank heads by how
+much zero ablation at the pre-projection point lowers the log-probability of
+the correct word on the first 100 prompts, keep the top five, and test them on
+the other 100. Table~\ref{tab:checks} shows which checks we ran for each model.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\input{tables/checks}
+\caption{Five checks applied to the five heads selected on the copying task
+in each model. Effects are drops in log-probability (nats) on held-out
+prompts. Row 1: effect of the selected heads vs.\ the 95th percentile of
+1{,}000 random and 1{,}000 layer-matched 5-head sets (both $p=0.001$, the
+smallest possible). Row 2: 20 new random discovery/held-out splits. Row 3:
+the repeated span has length 3--6 instead of 4; effect of the original heads
+at each length (Holm-adjusted $p=0.004$ at every length). Row 4: specificity
+$S$ = copying effect minus effect on a control task with the same template;
+$p$ against random sets. Row 5: effect of the same
+heads when their output is replaced by its mean or by another prompt's output
+instead of zero. For Qwen2.5, mean ablation selects the same five heads.
+``Not run'': not computed for Qwen2.5.}
+\label{tab:checks}
+\end{table*}
+
+\paragraph{Matched controls and new splits.} In all three models the selected
+heads lower the held-out log-probability far more than random or
+layer-matched sets of five heads. On GPT-2 and DistilGPT2, 20 new random
+splits select the same five heads in 19 and 20 cases and pass both controls
+in every split. These checks pass. They ask whether the effect is unusual
+among heads, not what the heads do, and the next two checks show the
+difference.
+
+\paragraph{Specificity needs a control task in the same format.} A head that
+matters for copying might matter for any prompt of this shape. Comparing
+copying with arithmetic, a task in a different format, does not settle this:
+on GPT-2 that contrast is significant ($p\le0.05$) in only 9 of the 20 splits
+(median $p=0.054$). We therefore built a control with the same
+template, ``\textit{x1 x2 x3 x4 . x5 x6 x7}'' $\to$ ``\textit{x8}'', where the
+eight items are consecutive members of an ordered sequence (numerals, letters,
+number words, months), so the answer never appears in the prompt (129 prompts;
+GPT-2 is correct on 97\%). The GPT-2 heads lower its log-probability by 0.45
+nats, more than they lower copying (0.41), so $S=-0.03$ ($p=0.57$). They matter
+for continuing this template, not for copying in particular. The DistilGPT2
+heads change the control task by 0.11 nats, no more than random sets
+($p=0.28$), and $S=0.47$ ($p=0.001$). Qwen2.5 answered 84 of 92 sequence prompts
+correctly. Its five heads had little effect on sequence continuation
+($-0.009$ nats under zero ablation), but removing them impaired copying.
+The contrast was $S=0.217$ for zero ablation and $0.163$ for mean
+replacement (both $p=0.001$). The effect was larger on copying even though the two tasks
+share a template.
+
+With arithmetic, Qwen2.5 is correct on none of the original
+prompts, because the answer carried a leading space; written without it, the
+model is correct on 23\% and $S=0.22$ ($p=0.009$), down from 0.38 in the
+original format.
+
+\paragraph{Sensitivity to the replacement value.} Zero ablation
+replaces a head's output with zeros, which the head may never produce. When
+the five GPT-2 heads are instead replaced by their mean output, their effect
+falls from 0.41 to 0.005 nats. We pre-specified two further replacements. A
+position-conditioned mean (the head's average output at the same position in
+prompts of the same token layout) gives $-0.004$ ($p=0.86$ against random
+sets). Resampling another prompt's output gives 0.020 (0.005--0.020 over three
+choices of source prompts). Selecting heads under these replacements gives a
+different set: the position-mean and resample top fives are the same five
+heads, and none of them is among the zero-selected five. On
+DistilGPT2 the effect shrinks to 0.18 (mean, a post hoc comparison) and 0.20
+(resample, not above random sets, $p=0.075$). On Qwen2.5 the same five heads
+top the mean-ablation ranking, with 0.155 nats ($p=0.001$). We do not treat any
+replacement as ground truth. The point is that on GPT-2 the claim holds under
+one replacement and disappears under three others, and Section~\ref{sec:ioi}
+shows that zero ablation is the weakest of the three pre-projection methods at
+recovering a known circuit.
+
+\paragraph{A fixed-offset shortcut does not explain the effect.} In the copying
+task the answer is always four tokens before the prediction position, so a head
+that attends a fixed distance back could pass the test without copying. We
+varied the length of the repeated span from 3 to 6 (50 prompts each) and kept
+the heads selected on the original task. Their effect stays above random sets
+at every length on both models (0.23--0.59 nats on GPT-2, 0.52--0.85 on
+DistilGPT2), so the fixed-offset reading is not supported. The GPT-2 effect is
+smallest at length 6.
+
+\paragraph{Why we use log-probability.} Accuracy cannot fall below zero and
+can stay unchanged when an ablation reduces confidence. All three models answer 0 of 200 arithmetic
+prompts correctly in the original format (95\% upper bound 1.8\%), and GPT-2 is
+correct on 99.5\% of copying prompts. We therefore report the log-probability
+of the correct token, which stays graded in both cases. This is the same
+point \citet{schaeffer2023mirage} make about discontinuous metrics and model
+scale.
+
+On GPT-2, the same heads consistently emerge across data splits. Their
+effect also appears on sequences without repetition and nearly disappears
+when we replace each head's output with its mean. The evidence for a
+specific copying function therefore depends on both the comparison task
+and the replacement value.

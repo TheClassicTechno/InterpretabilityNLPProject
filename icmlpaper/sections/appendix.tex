@@ -1,0 +1,245 @@
+\section{When the two hooks agree}\label{app:derivation}
+
+Fix a layer and drop the index $\ell$. Let $\mathbf{P}_h$ be the diagonal
+$d\times d$ matrix that keeps the coordinates $S_h$ and zeroes the rest. The
+post-projection hook changes the block output by
+$-\mathbf{P}_h\mathbf{o}_t = -\mathbf{P}_h\bigl(\sum_j \mathbf{W}_O^{(j)}
+\mathbf{z}^{(j)}_t + \mathbf{b}\bigr)$, and zero ablation at the pre-projection
+point changes it by $-\mathbf{W}_O^{(h)}\mathbf{z}^{(h)}_t$
+(Eq.~\ref{eq:valid} with $\mathbf{c}=\mathbf{0}$).
+
+\paragraph{Claim.} The two changes are equal for every input
+$(\mathbf{z}^{(1)}_t,\dots,\mathbf{z}^{(H)}_t)$ if and only if
+(i) $\mathbf{P}_h\mathbf{W}_O^{(h)}=\mathbf{W}_O^{(h)}$,
+(ii) $\mathbf{P}_h\mathbf{W}_O^{(j)}=\mathbf{0}$ for every $j\neq h$, and
+(iii) $\mathbf{P}_h\mathbf{b}=\mathbf{0}$.
+
+\paragraph{Proof.} The difference of the two changes is
+$(\mathbf{I}-\mathbf{P}_h)\mathbf{W}_O^{(h)}\mathbf{z}^{(h)}_t
+-\sum_{j\neq h}\mathbf{P}_h\mathbf{W}_O^{(j)}\mathbf{z}^{(j)}_t
+-\mathbf{P}_h\mathbf{b}$. If (i)--(iii) hold, every term is zero. Conversely,
+setting all $\mathbf{z}^{(j)}_t=\mathbf{0}$ gives (iii); then setting only
+$\mathbf{z}^{(h)}_t$ to each basis vector gives (i), and setting only one
+$\mathbf{z}^{(j)}_t$, $j\neq h$, to each basis vector gives (ii). $\square$
+
+Conditions (i) and (ii) say that the rows $S_h$ of $\mathbf{W}_O$ are nonzero
+only in head $h$'s columns, and that head $h$'s columns are nonzero only in the
+rows $S_h$. Requiring this for every $h$ makes $\mathbf{W}_O$ block-diagonal on
+the head partition, and (iii) for every $h$ makes $\mathbf{b}=\mathbf{0}$. None of our
+models has a block-diagonal $\mathbf{W}_O$, and GPT-2 and DistilGPT2 also have
+a nonzero bias (Qwen2.5 has none). The $W_O$ block ratio in
+Table~\ref{tab:decomp} measures how far each head is from (i)--(ii): it is the
+fraction of the squared weight in rows $S_h$ that lies in head $h$'s columns,
+which is 1 under the conditions and about $1/H$ when $\mathbf{W}_O$ ignores the
+head partition. The same argument applies to mean and resample ablation with
+$\mathbf{c}\neq\mathbf{0}$, since the post-projection hook has no way to insert
+$\mathbf{W}_O^{(h)}\mathbf{c}$.
+
+\section{Decomposition over all positions}\label{app:decomp}
+
+Section~\ref{sec:decomp} reports the shares at the scored position, the one
+whose logits are used in the ablation experiments. Table~\ref{tab:allpos}
+gives them over all positions as well, together with a second measure: head
+$h$'s squared norm as a fraction of the summed squared norms of all head terms
+and the bias in the slice. Over all positions the bias takes a larger share in
+GPT-2 (16.4\%) and DistilGPT2 (8.9\%), and the other heads a smaller one, but
+the head's own share stays between 4.9\% and 7.6\% in every model and under
+both measures.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\input{tables/decomp_allpos}
+\caption{Median shares of the post-projection slice, over all (layer, head)
+pairs, at the scored position and over all non-padding positions. Qwen2.5 has
+no output bias.}
+\label{tab:allpos}
+\end{table*}
+
+\section{Pre-specifications}\label{app:prespec}
+
+The design documents distinguish predictions from exploratory analyses. Table~\ref{tab:prespec} gives, for each, the
+dates on which the specification and the results were first committed.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.2cm}ll>{\raggedright\arraybackslash}p{7.6cm}@{}}
+\toprule
+Analysis (section) & Specified & Results & Predictions and outcome \\
+\midrule
+Decomposition (\ref{sec:decomp}) & 2026-12-13 & 2026-12-13 &
+Own share below 0.25 (held, all models); block ratio within $2\times$ of $1/H$
+(held, all models). Amendment: switched to float64 after the first run stopped
+at its sanity check; no shares had been saved. \\
+Silent-failure test (\ref{sec:battery}) & 2026-12-13 & 2026-12-18 &
+P1, P3, P4 and P5 held on the models tested. P2 and P6 failed on
+one head each in GPT-2 and DistilGPT2, and held on Qwen2.5.
+Three amendments, all before any code was run. \\
+Known-circuit recovery (\ref{sec:ioi}) & 2026-12-17 & 2026-12-17 &
+Each correct method beats the post-projection hook (held); post-projection
+within-layer AUC at chance (failed: below chance); correct methods above
+chance within layers (held); mean and resample above zero (held). \\
+Split stability, format-matched control (\ref{sec:checks}) & 2026-10-30 & 2026-10-30 &
+Selected heads beat both controls in at least 18 of 20 splits (held, 20/20).
+The design document was committed together with the results, so the
+repository does not show that it came first. \\
+Resample ablation (\ref{sec:checks}) & 2026-10-30 & 2026-10-30 &
+Pre-stated reading rule; outcome ``A'' (no effect above random sets) on GPT-2
+for all three source seeds. \\
+Answer-offset copying (\ref{sec:checks}) & 2026-12-13 & 2026-12-13 &
+Heads beat both controls (held); effect at every length (held, both models);
+reselection shares $\ge 4$ of 5 heads (held: 4 and 5). \\
+Position-conditioned mean (\ref{sec:checks}) & 2026-12-13 & 2026-12-13 &
+Zero-selected heads lose their effect (held); overlap with resample $\ge 2$
+and with zero $\le 1$ (held: 5 and 0). Amendment before the run: means per
+token-length group. \\
+Qwen2.5 format-matched control (\ref{sec:checks}) & 2026-12-03 & 2026-12-18 &
+Frozen Dec.~18 after seeing the run below. The exact-match prediction remains untested. Log-probability
+contrast $S=0.217$ (zero) and $0.163$ (mean). \\
+Qwen2.5 sequence control, second version & 2026-12-17 & 2026-12-18 &
+Not used in the paper: in 14 of 103 prompts the answer appears in the prompt,
+a flaw found after the run. Superseded by the row above. \\
+\bottomrule
+\end{tabular}
+\caption{Pre-specified analyses. Dates are when the specification and the
+results were first committed to the repository.}
+\label{tab:prespec}
+\end{table*}
+
+\section{Task generation}\label{app:tasks}
+
+All tasks are generated by code in the release, with fixed seeds. Every prompt
+is checked to split cleanly into prompt and answer tokens; prompts that do not
+are dropped, and for sampled tasks redrawn. Counts below are for the GPT-2 tokenizer; the generators
+apply the same rules to each model's tokenizer.
+
+\paragraph{Copying.} ``\textit{w1 w2 w3 w4 . w1 w2 w3}'' $\to$
+``\textit{w4}'', with four distinct words drawn from a pool of 80 words that
+are single tokens after a space (seed 0, 200 prompts; e.g.\ ``bear sugar car
+farmer . bear sugar car'' $\to$ ``farmer''). Prompt plus answer is 9 tokens
+long in 138 prompts, 10 in 61 and 11 in 1, depending on whether the first
+word, which has no leading space, splits into two tokens.
+
+\paragraph{Answer-offset copying.} The same template with $L=3,\dots,6$
+words, 50 prompts per length (seed $100+L$; e.g.\ for $L=6$: ``gold sun dance
+sand silver chair . gold sun dance sand silver'' $\to$ ``chair'').
+
+\paragraph{Arithmetic.} ``\textit{Q: a+b=}'' $\to$ ``\textit{a+b}'' with
+operands from 1 to 20 and no repeated pair (seed 1, 200 prompts; e.g.\
+``Q: 5+19='' $\to$ ``24''). The original format puts a space before the answer;
+the corrected format used for Qwen2.5 in Section~\ref{sec:checks} does not.
+
+\paragraph{Format-matched control.} The copying template filled with eight
+consecutive items of an ordered sequence: numerals 1--99, the letters A--Z,
+number words one to twenty, and month names. Every window that does not wrap
+around is used once, after removing items that are not single tokens: 129
+prompts (92 numerals, 19 letters, 13 number words, 5 months; e.g.\
+``1 2 3 4 . 5 6 7'' $\to$ ``8''). The answer never appears in the prompt.
+
+For Qwen2.5 we enumerated eight-item windows in runs of single-token
+items, allowing wraparound for calendar sequences. We rejected any window
+whose answer appeared earlier, excluding all seven-day cycles. The 92
+distinct prompts (seed 0 for ordering) cover upper- and lowercase letters
+(19 each), number words (13 lowercase and 5 capitalized), full and
+abbreviated months (12 each), Roman numerals (9) and ordinals (3).
+The template matches copying, but token lengths differ. Of 92 prompts,
+87 had eight tokens, compared with 155 of 200 copying prompts.
+
+\paragraph{IOI.} The 15 templates of \citet{wang2023interpretability}, with
+names, places and objects that are single tokens (116 names, 20 places, 20
+objects), and the two name orders (107 ABBA, 93 BABA; seed 0, 200 prompts;
+all 15 templates appear). Each prompt has an ``ABC'' variant in which the
+second mention of the subject is replaced by a third name; e.g.\ ``The park
+Olivia and Alan went to had a hat. Alan gave it to'' $\to$ ``Olivia'', with
+ABC variant ``\dots\ William gave it to''.
+
+\section{Reproducibility}\label{app:repro}
+
+The run records identify the device as a CPU but do not consistently
+identify the processor model. Table~\ref{tab:devices} lists the completed
+experiments. We used PyTorch 2.8.0 and Transformers 4.57.3, with
+TransformerLens 2.15.4 for its hooks. Computations used float32 except
+where we specify float64.
+
+\begin{table}[h]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Experiment & Models & Device \\
+\midrule
+Projection decomposition & G, D, Q & CPU \\
+Copying rankings & G, D, Q & CPU \\
+Activation checks & G, D, Q & CPU \\
+IOI recovery & G & CPU \\
+Matched head sets & G, D, Q & CPU \\
+New splits and offsets & G, D & CPU \\
+Sequence control (Table~\ref{tab:checks}) & G, D, Q & CPU \\
+Arithmetic format change & Q & CPU \\
+Mean replacement & G, D, Q & CPU \\
+Position-specific mean & G & CPU \\
+Resampling on copying & G, D & CPU \\
+\bottomrule
+\end{tabular}
+\caption{Devices for reported experiments. G denotes GPT-2 small,
+D denotes DistilGPT2 and Q denotes Qwen2.5-1.5B-Instruct.}
+\label{tab:devices}
+\end{table}
+
+For the head-set controls we draw 1{,}000 random sets of five heads and
+1{,}000 layer-matched sets and compute $p=(k+1)/1001$. The result files
+record the seeds. The main analyses use 2{,}000 bootstrap resamples of prompts.
+The table-generation script also records the source file and field for
+each entry in the claim map.
+
+\section{Does the sequence mix explain the contrast?}\label{app:strata}
+We kept the five heads chosen on copying discovery prompts and measured
+the drop in answer log probability when zeroing each head separately.
+We averaged over heads within a prompt. For each group, $S$ subtracts
+the group's mean drop from the mean drop on 100 held-out copying prompts.
+
+\begin{center}
+\footnotesize
+\makeatletter
+\setlength{\tabcolsep}{1pt}\scriptsize
+\def\StrataRows{\@@input tables/strata.tex }
+\makeatother
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Model and group & Drop (nats) & $S$ (nats)\\
+\midrule
+\StrataRows
+\bottomrule
+\end{tabular}
+\end{center}
+
+The 92 numeral prompts and the 37 other prompts give the same qualitative
+result. Both GPT-2 contrast intervals span zero. Both DistilGPT2 intervals
+lie above zero. Qwen2.5 uses a separate generator with no corresponding
+numeral group. We specified this exploratory comparison after seeing the
+pooled result. The brackets give percentile intervals from 10{,}000 prompt
+bootstrap draws (95\%, seed 20261218), sampling copying and each control
+group separately. The intervals condition on the selected heads and do
+not account for dependence between overlapping sequence windows.
+
+% Source: public_code_screen.csv
+\section{A small search for the projection mistake}\label{app:screen}
+We looked for code that treats a contiguous slice of the attention output
+after the output projection as a single head. On December 18, 2026, we took
+the first eight results from a GitHub repository search for
+\texttt{attention head ablation}. We excluded the project under study.
+We searched Python files and notebook code for hooks, masks and head
+slices, then inspected the relevant operations without running the code.
+One repository had no identifiable head intervention.
+
+Of the six remaining repositories, three used a hook on the input to the
+output projection. The other examples changed attention scores, used a
+head mask or changed query, key and value weights. None of these examples
+sliced the projected output. The accompanying \texttt{public\_code\_screen.csv}
+records the commits and example locations. Search rankings change, and
+a search by repository description misses code described in other terms.
+This sample cannot tell us how common the error is or whether each
+implementation worked at runtime.

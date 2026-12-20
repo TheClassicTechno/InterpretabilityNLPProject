@@ -1,0 +1,11 @@
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.6cm}@{}}
+\toprule
+Check & Question & GPT-2 & DistilGPT2 & Qwen2.5-1.5B \\
+\midrule
+Held-out, matched controls & Is the effect unusual among heads? & yes: 0.41 vs 0.11/0.10 & yes: 0.59 vs 0.23/0.13 & yes: 0.21 vs 0.05/0.02 \\
+20 new splits & Does it depend on the split? & no: same top 5 in 19/20; controls passed in 20/20 & no: same top 5 in 20/20; controls passed in 20/20 & not run \\
+Answer offset 3--6 & Is it a fixed-offset shortcut? & no: 0.23--0.59 at every offset & no: 0.52--0.85 at every offset & not run \\
+Format-matched control & Is it specific to copying? & \textbf{no}: $S=-0.03$, $p=0.57$ & yes: $S=0.47$, $p=0.001$ & $S=0.22$, $p=0.001$ \\
+Replacement value & Does the effect survive mean and resample? & \textbf{no}: 0.005 and 0.020 & partly: 0.182 and 0.201 & yes: 0.155 (mean) \\
+\bottomrule
+\end{tabular}

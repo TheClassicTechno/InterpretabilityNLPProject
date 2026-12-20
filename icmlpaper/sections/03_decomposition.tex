@@ -1,0 +1,85 @@
+\section{What the post-projection hook removes}\label{sec:decomp}
+
+How much of the removed slice comes from the named head?
+Equation~\ref{eq:naive} lets us calculate each head's contribution
+directly from its activations and the projection weights.
+
+\paragraph{Measuring each head's share.}
+For a layer $\ell$ and head index $h$, let $\mathbf{r}=[\mathbf{o}_t]_{S_h}$ be
+the vector the naive hook removes at position $t$, and let $\mathbf{c}_s$ be
+the part of it that comes from source $s$, where $s$ is one of the $H$ heads or
+the bias (Eq.~\ref{eq:naive}). The \emph{share} of source $s$ is the length of
+its projection onto the removed vector,
+$\langle \mathbf{c}_s,\mathbf{r}\rangle/\lVert\mathbf{r}\rVert^2$. Because the
+$\mathbf{c}_s$ add up to $\mathbf{r}$, the shares add up to one; a share can be
+negative when a source points against the others. We compute every term in
+float64 from the model's weights and activations on the 200 copying prompts.
+The terms reproduce the module's own output to within $10^{-5}$ of each layer's
+largest value, and the shares sum to one to within $10^{-14}$. We report the
+position whose logits score the answer, as in the ablation experiments, and give
+the average over all positions in Appendix~\ref{app:decomp}.
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\input{tables/decomposition}
+\caption{What the post-projection hook removes, at the scored position.
+Own, Others, Bias: median, over all (layer, head) pairs, of the share of the
+removed slice that comes from the named head, from the other heads of the
+layer, and from the bias (Qwen2.5 has no output bias). Medians are taken per column, so a
+row need not sum to one. $W_O$ block: median fraction of the weight in the
+slice's output columns that comes from the named head's input rows; it would
+be $1$ for a block-diagonal $\mathbf{W}_O$ and is about $1/H = 0.083$ when the
+projection ignores head boundaries. Last column: heads whose own share exceeds
+one half.}
+\label{tab:decomp}
+\end{table}
+
+\paragraph{Most of the slice comes from other heads.}
+Across all heads, the named head contributes a median of 5.0\% of the removed
+slice in GPT-2, 5.9\% in DistilGPT2, and 6.1\% in Qwen2.5
+(Table~\ref{tab:decomp}). The other heads of the same layer contribute 92.5--94.5\%.
+At the scored position the bias adds almost nothing, but over all positions it
+supplies a median of 16.4\% of the removed slice in GPT-2 and 8.9\% in
+DistilGPT2. Exceptions are rare: the named head supplies more than half of what
+is removed for 2 of 144 GPT-2 heads, and for none of the 72 DistilGPT2 heads or
+the 336 Qwen2.5 heads. No layer is an exception: averaged within a layer, the named head's share
+never exceeds 10.8\% (Figure~\ref{fig:ownshare}).
+
+\paragraph{The weights explain why.}
+The naive hook would remove head $h$ alone only if no other head wrote into
+the coordinates $S_h$, that is, if $\mathbf{W}_O$ were block-diagonal on the
+head partition. In all three models the named head's rows hold a median of
+7.6--8.0\% of the weight in its slice's columns, close to the $1/H = 8.3\%$
+that a projection with no regard for head boundaries would give. The output
+projection mixes heads thoroughly, so a coordinate slice is mostly other heads.
+This check needs only the weights, so it can be run on any model before an
+experiment.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/own_share_by_layer.pdf}
+\caption{The named head's share of the slice removed by the post-projection
+hook, averaged over heads in each layer, at the scored position. Layer index is
+divided by depth so that the three models share an axis. The dashed line is
+$1/H$.}
+\label{fig:ownshare}
+\end{figure}
+
+\paragraph{The two hooks rank different heads.}
+On the copying task, the Pearson correlation between the two sets of
+per-head effects is 0.057 in GPT-2, 0.001 in DistilGPT2 and 0.108 in Qwen2.5
+(Table~\ref{tab:naive}). In each model, the two top-five sets are disjoint.
+The standard deviation across heads is 2.6 to 5.7 times as large before
+projection as after it. A researcher selecting heads for further study
+would therefore select different heads depending on where the hook runs.
+
+\begin{table}[t]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{tables/naive_vs_correct}
+\caption{Per-head effects of the two hooks on the copying task (discovery
+split, zero ablation, effect in nats). Pearson $r$ across all heads; Top-5: heads
+shared by the two top-five sets; standard deviation of the per-head effects.}
+\label{tab:naive}
+\end{table}

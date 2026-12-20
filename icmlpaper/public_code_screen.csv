@@ -1,0 +1,8 @@
+repository,commit,example_location,intervention
+TheJashShah/Attention-Heads,3420fa74d9485fda9c971802f3598833e8ce3f2d,src/generate_head_ablation.py:42,output projection input
+ab490/attention-analysis,cc621ab98b88736926792e35e21c8714ff984d01,scripts/run_ablations.py:71,attention scores
+alanyangrice/stat425-head-ablation,6c40cd2f3576ac7da918da3e76ea352a972523b9,src/headablate/model_utils.py:123,output projection input
+yousefkhaled2005/mechanistic-interpretability-transformer,84571da481fc04b3a0b9045345a57be92c6e358b,circuits/induction_heads.py:10,"excluded, no head intervention identified"
+anish-mandava/bert-mechanistic-interpretability,93df31d23762203dcead95cd4e2e2f01653431ab,notebooks/Experiment_5_Attention_Head_Ablation_Fixed_2.ipynb:149,head_mask argument
+ProfRandom92/comptext-core,223dfd18af867cdd3616bcf131e64590b2aff984,comptext/core/cognitive.py:54,QKV weights
+mohamed-bal/relay-or-counterweight-paper,9867a1c2b02e7afec8058e7c0dd5322d0ad9a4af,frozen/experiments/round17_pythia.py:198,output projection input

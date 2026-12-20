@@ -1,0 +1,13 @@
+/Users/julih/Documents/InterpretabilityNLPProject/.venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+Loading gpt2 on cpu...
+sanity copying baseline dev 0.00e+00
+sanity zero candidates dev 0.00e+00
+v2 control: n=195 acc=0.918 lp=-0.712 close=True
+  head_ablation: S=-0.032 p=0.564 (81s)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+wrote /Users/julih/Documents/InterpretabilityNLPProject/revision/experiment_results/gpt2_sequence_control_v2.json
+{"P3_gpt2_unchanged_p_gt_0.05": true}

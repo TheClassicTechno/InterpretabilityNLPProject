@@ -1,0 +1,114 @@
+/Users/julih/Documents/InterpretabilityNLPProject/.venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+`torch_dtype` is deprecated! Use `dtype` instead!
+done naive (193s)
+done zero (387s)
+done mean (583s)
+done resample (765s)
+huggingface/tokenizers: The current process just got forked, after parallelism has already been used. Disabling parallelism to avoid deadlocks...
+To disable this warning, you can either:
+	- Avoid using `tokenizers` before the fork if possible
+	- Explicitly set the environment variable TOKENIZERS_PARALLELISM=(true | false)
+wrote /Users/julih/Documents/InterpretabilityNLPProject/revision/experiment_results/gpt2_ioi_circuit_recovery.json
+{
+ "naive": {
+  "auc": 0.4970664928292047,
+  "auc_within_layer": 0.3938053097345133,
+  "precision_at_k": 0.15384615384615385,
+  "k": 26,
+  "circuit_in_top5": 1,
+  "circuit_in_top10": 1,
+  "auc_ci95": [
+   0.4410039113428944,
+   0.5238021512385919
+  ],
+  "auc_within_layer_ci95": [
+   0.3141592920353982,
+   0.4690265486725664
+  ]
+ },
+ "zero": {
+  "auc": 0.7128422425032594,
+  "auc_within_layer": 0.7389380530973452,
+  "precision_at_k": 0.5,
+  "k": 26,
+  "circuit_in_top5": 3,
+  "circuit_in_top10": 7,
+  "auc_ci95": [
+   0.689374185136897,
+   0.7447848761408083
+  ],
+  "auc_minus_naive": 0.21577574967405477,
+  "auc_minus_naive_ci95": [
+   0.17959582790091266,
+   0.2852020860495436
+  ],
+  "auc_within_layer_ci95": [
+   0.7079646017699115,
+   0.7831858407079646
+  ],
+  "auc_within_layer_minus_naive": 0.3451327433628319,
+  "auc_within_layer_minus_naive_ci95": [
+   0.2609513274336283,
+   0.4380530973451327
+  ]
+ },
+ "mean": {
+  "auc": 0.8370273794002607,
+  "auc_within_layer": 0.8805309734513275,
+  "precision_at_k": 0.7307692307692307,
+  "k": 26,
+  "circuit_in_top5": 5,
+  "circuit_in_top10": 10,
+  "auc_ci95": [
+   0.8246333116036506,
+   0.863754889178618
+  ],
+  "auc_minus_naive": 0.33996088657105605,
+  "auc_minus_naive_ci95": [
+   0.3138771186440678,
+   0.40808344198174706
+  ],
+  "auc_within_layer_ci95": [
+   0.8539823008849557,
+   0.911504424778761
+  ],
+  "auc_within_layer_minus_naive": 0.4867256637168142,
+  "auc_within_layer_minus_naive_ci95": [
+   0.4026548672566372,
+   0.5752212389380531
+  ]
+ },
+ "resample": {
+  "auc": 0.953715775749674,
+  "auc_within_layer": 0.9734513274336283,
+  "precision_at_k": 0.8461538461538461,
+  "k": 26,
+  "circuit_in_top5": 5,
+  "circuit_in_top10": 10,
+  "auc_ci95": [
+   0.9188396349413298,
+   0.9657757496740548
+  ],
+  "auc_minus_naive": 0.45664928292046936,
+  "auc_minus_naive_ci95": [
+   0.4129563233376793,
+   0.5101043024771839
+  ],
+  "auc_within_layer_ci95": [
+   0.9424778761061947,
+   0.9823008849557522
+  ],
+  "auc_within_layer_minus_naive": 0.579646017699115,
+  "auc_within_layer_minus_naive_ci95": [
+   0.4911504424778761,
+   0.6592920353982301
+  ]
+ }
+}
+{
+ "P1_each_correct_auc_gt_naive_ci_excludes_0": true,
+ "P2a_naive_within_layer_ci_includes_0.5": false,
+ "P2b_correct_within_layer_lower_ci_gt_0.5": true,
+ "P3_mean_and_resample_auc_gt_zero": true
+}

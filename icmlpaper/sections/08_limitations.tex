@@ -1,0 +1,54 @@
+\section{Limitations and conclusion}\label{sec:limits}
+
+\paragraph{Scope.} The main implementation tests cover GPT-2, DistilGPT2 and Qwen2.5-1.5B.
+We ran the decomposition, activation checks and format-matched control on all
+three. We tested new splits and answer offsets only on GPT-2 and
+DistilGPT2, and the
+known-circuit comparison only on GPT-2, the one model with a published circuit
+we could use. We ran those tests with one version of PyTorch (2.8.0) and of
+Transformers (4.57.3). Whether \texttt{head\_mask} is ignored under SDPA can
+change between library versions, and the test is the way to find out for a
+given setup.
+
+\paragraph{The test.} The four checks confirm that an intervention did what it
+states. They say nothing about whether the stated intervention is the right one
+to run, or about what a head does. We tested the implementations listed in
+Table~\ref{tab:battery}; other ways of writing a head ablation may fail in ways
+these checks do not cover.
+% Source: public_code_screen.csv
+We found no example of the misplaced hook in a small sample of public
+code (Appendix~\ref{app:screen}). How often this mistake occurs remains unknown.
+
+\paragraph{The tasks and ground truth.} The copying and control tasks are
+synthetic. Numerals account for 92 of 129 sequence prompts in the GPT-2
+family. We therefore repeated the analysis by prompt type
+(Appendix~\ref{app:strata}). Recovering the IOI
+circuit is a test against a ground truth found with mean ablation and path
+patching, which favors those methods (Section~\ref{sec:ioi}). Some of our
+smaller comparisons are weak: the DistilGPT2 resampling effect does not beat
+random sets ($p=0.075$), and the DistilGPT2 mean-ablation comparison was made
+after the fact.
+
+% Source: icmlpaper/claim_map.csv, icmlpaper/tables/ioi_recovery.tex, icmlpaper/tables/strata.tex
+\paragraph{Conclusion.} Zeroing a slice after projection mostly removes
+contributions from other heads. Among all 144 GPT-2 heads, this ranking yields an
+AUC of 0.50 for the 26 published IOI heads against the other 118 and
+0.69 for the nine core heads against the other 135. The activation checks detect both the misplaced
+hook and the ignored \texttt{head\_mask} argument.
+All four checks pass for the pre-projection hooks. Yet zeroing the selected GPT-2 heads affects both copying and the matched control, and the copying effect nearly disappears under mean ablation.
+
+\section*{Impact Statement}
+A researcher may attribute a behavior to the wrong head if an intervention
+changes several heads' contributions at once. Checking the activations can
+catch that mistake before the researcher draws a circuit diagram. Establishing
+what the head does still requires comparisons across tasks and interventions.
+
+\section*{AI Disclosure Statement}
+We used Claude (Anthropic, Claude Opus 5.5) to draft analysis plans,
+write and run analysis code, search and summarize the literature, and
+draft substantial parts of the manuscript. Its code covered the
+decomposition, the known-circuit comparison, several checks in
+Section~\ref{sec:checks} and the generation of tables and figures from
+saved results. We used OpenAI Codex to edit the manuscript, check claims
+against saved results, review the references, screen public code and write and run the sequence subgroup analysis. Codex also helped design, implement, analyze and describe the Qwen3 experiments. The authors are
+responsible for the analysis and conclusions.

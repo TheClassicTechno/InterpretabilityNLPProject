@@ -1,0 +1,37 @@
+\section{Multiple-choice protocol}\label{app:transfer}
+
+We converted Qwen3-1.7B and Qwen3-8B to four-bit weights with mlx-lm 0.32.2 and used MLX 0.33.0 on Apple silicon. We applied the non-thinking chat template, kept option order fixed, and requested one letter. We normalized next-token logits over A through J. Letter preference can affect this measure. The experiment does not isolate reasoning from answer formatting.
+
+We permuted validation rows with NumPy's default generator seeded with 20261218. At the last prompt position, we ranked heads by mean $\mathrm{KL}(p_{\rm intact}\Vert p_{\rm zero})$ on the first 20 rows. The top two indices, counting from zero, were 14 and 12 for 1.7B and 25 and 24 for 8B. Starting from the discovery mean, we took 40 Adam updates of size 0.02 and kept the lowest discovery loss, including initialization. Resampling used the previous held-out row cyclically. The reported results use the original sequence shape. Batched replay changed some logits by up to 0.25 during screening. For the final evaluation we required exact agreement with all ten saved intact logits on every held-out item.
+
+For the compensation probe, we selected the penultimate head by reusing the index of the top final-layer head. This arbitrary pairing makes no assumption about shared function. After zeroing that earlier head, we compared the correct letter's conditional log probability with the later head free to respond versus restored to its intact value. The largest discovery gain came from head 15 in each model. On the remaining items the mean gains in nats were $-0.006$ (1.7B, 95\% interval $[-0.024,0.012]$) and $-0.002$ (8B, $[-0.014,0.007]$). The initial drops were only 0.020 and 0.004 nats, respectively. We used 10,000 item bootstrap samples with selection fixed. This exploratory probe cannot exclude compensation elsewhere.
+
+\subsection{How often does the same head win?}
+\label{app:headstability}
+
+% Source: robustness_dec19/audit.py and results.json, revision/qwen_transfer/intervention.py
+We asked whether a few questions determined which head we selected. In an exploratory CPU replay of the final block, we drew 20,000 samples with replacement from the 20 discovery questions. We ranked all heads on the same sampled questions by mean KL divergence after zeroing and split ties equally. Both models reproduced the original winner on the complete discovery set. Head 14 ranked first in about 57\% of draws on Qwen3-1.7B and head 25 in about 99\% on Qwen3-8B. These frequencies describe sensitivity to the questions in this sample.
+
+% Source: robustness_dec19/results.json, revision/qwen_transfer/{1.7b,8b}/native.json
+For each model we kept the original head and fitted constant fixed, then resampled the 50 held-out questions in pairs across replacements. The intervals in Table~\ref{tab:klreplay} omit uncertainty from selecting the head and fitting the constant. We expanded the quantized weights for the final block and the ten answer rows on CPU. Intact logits differed from the saved full-sequence logits by up to 0.25 in each model. This difference can change a close comparison. On 1.7B the learned constant gave slightly higher divergence than the mean in Table~\ref{tab:transfer} and slightly lower divergence in replay.
+
+% Source: robustness_dec19/results.json, learned_minus_mean and learned_minus_zero
+\begin{table}[ht]
+\centering\small
+\caption{CPU replay on MMLU-Pro. Differences in KL divergence in nats, with pointwise 95\% percentile intervals from 20,000 paired draws. Negative values favor the learned constant.}
+\label{tab:klreplay}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Model & Baseline & Difference & 95\% interval\\
+\midrule
+1.7B & Mean & $-0.00124$ & $[-0.00369,0.00020]$\\
+ & Zero & $-0.00340$ & $[-0.00767,0.00059]$\\
+8B & Mean & $-0.01904$ & $[-0.04869,0.00716]$\\
+ & Zero & $+0.00447$ & $[-0.00518,0.01343]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% Source: robustness_dec19/results.json, copying
+The copying experiment asks a different question. Across 20 saved splits, how often did two splits select the same five heads? The sets were identical in 171 of 190 pairs for GPT-2 and all 190 for DistilGPT2. The pairs share splits and examples, so these counts describe overlap and cannot serve as independent trials.

@@ -1,5 +1,5 @@
 import random
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
 
 _INDUCTION_WORD_POOL = [
@@ -176,6 +176,103 @@ def get_sequence_continuation_tasks(tokenizer) -> Tuple[List[str], List[str], Li
                 families.append(family)
     if not questions:
         raise RuntimeError("no valid sequence-continuation examples for this tokenizer")
+    return questions, answers, families
+
+
+# Ordered sequences for the Qwen2.5 version of the format-matched control.
+# Qwen's tokenizer splits a space-prefixed number (" 8" -> " ", "8"), so the
+# numerals family above yields nothing and `get_sequence_continuation_tasks`
+# keeps only 37 examples for Qwen. This pool replaces the numerals with
+# other familiar orderings. Each entry is (family, items, cyclic): a cyclic
+# ordering may wrap around its end (December -> January). Items that are not
+# a single space-prefixed token are handled as in the GPT-2 version (keep the
+# longest run of single-token items; such a run is never wrapped).
+_QWEN_ORDERED_SEQUENCES = [
+    ("letters_upper", [chr(c) for c in range(ord("A"), ord("Z") + 1)], False),
+    ("letters_lower", [chr(c) for c in range(ord("a"), ord("z") + 1)], False),
+    ("number_words", ["one", "two", "three", "four", "five", "six", "seven", "eight",
+                      "nine", "ten", "eleven", "twelve", "thirteen", "fourteen",
+                      "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"],
+     False),
+    ("number_words_capitalized", ["One", "Two", "Three", "Four", "Five", "Six", "Seven",
+                                  "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen",
+                                  "Fourteen", "Fifteen", "Sixteen", "Seventeen",
+                                  "Eighteen", "Nineteen", "Twenty"], False),
+    ("months", ["January", "February", "March", "April", "May", "June", "July",
+                "August", "September", "October", "November", "December"], True),
+    ("month_abbreviations", ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug",
+                             "Sep", "Oct", "Nov", "Dec"], True),
+    # 7 items: any 8-item window repeats its first day as the answer, which
+    # the answer-not-in-prompt rule rejects, so this family contributes 0.
+    ("days", ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
+              "Sunday"], True),
+    ("roman_numerals", ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X",
+                        "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII",
+                        "XIX", "XX"], False),
+    ("ordinals", ["first", "second", "third", "fourth", "fifth", "sixth", "seventh",
+                  "eighth", "ninth", "tenth", "eleventh", "twelfth"], False),
+]
+
+
+def _qwen_sequence_windows(tokenizer, items: List[str], cyclic: bool) -> List[List[str]]:
+    """All 8-item windows of one ordering, after the single-token filter."""
+    single = [len(tokenizer.encode(" " + w)) == 1 for w in items]
+    if not all(single):
+        runs, run = [], []
+        for w, ok in zip(items, single):
+            if ok:
+                run.append(w)
+            else:
+                runs.append(run)
+                run = []
+        runs.append(run)
+        items, cyclic = max(runs, key=len), False
+    if cyclic:
+        doubled = items + items
+        return [doubled[i:i + 8] for i in range(len(items))]
+    return [items[i:i + 8] for i in range(len(items) - 7)]
+
+
+def get_qwen_sequence_continuation_tasks(
+    tokenizer, n: Optional[int] = None, seed: int = 0
+) -> Tuple[List[str], List[str], List[str]]:
+    """
+    Format-matched control for the copying task, built for the Qwen2.5
+    tokenizer: the same surface template as `get_sequence_continuation_tasks`,
+    "x1 x2 x3 x4 . x5 x6 x7" -> " x8", where x1..x8 are eight consecutive
+    items of a familiar ordering (`_QWEN_ORDERED_SEQUENCES`).
+
+    An example is kept only if
+      - the answer " x8" is a single token under `tokenizer`,
+      - x8 is not one of x1..x7 (no in-context copy is possible), and
+      - it passes the token-prefix check (`src.metrics.is_valid_qa`).
+    Every window of every ordering is tried once, in pool order; `seed` then
+    shuffles the kept examples (same seed, same examples in the same order),
+    and `n`, if given, keeps the first n (RuntimeError if fewer exist).
+
+    Returns (questions, answers, families).
+    """
+    from src.metrics import is_valid_qa
+
+    examples = []
+    for family, items, cyclic in _QWEN_ORDERED_SEQUENCES:
+        for w in _qwen_sequence_windows(tokenizer, items, cyclic):
+            question = f"{w[0]} {w[1]} {w[2]} {w[3]} . {w[4]} {w[5]} {w[6]}"
+            answer = f" {w[7]}"
+            if w[7] in w[:7] or len(tokenizer.encode(answer)) != 1:
+                continue
+            if is_valid_qa(tokenizer, question, answer):
+                examples.append((question, answer, family))
+    random.Random(seed).shuffle(examples)
+    if n is not None:
+        if len(examples) < n:
+            raise RuntimeError(
+                f"Only {len(examples)} valid Qwen sequence-continuation examples; {n} requested."
+            )
+        examples = examples[:n]
+    if not examples:
+        raise RuntimeError("no valid Qwen sequence-continuation examples for this tokenizer")
+    questions, answers, families = (list(col) for col in zip(*examples))
     return questions, answers, families
 
 

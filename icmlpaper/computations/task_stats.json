@@ -1,0 +1,102 @@
+{
+ "tokenizer": "gpt2",
+ "copying": {
+  "n": 200,
+  "seed": 0,
+  "word_pool": 80,
+  "example": [
+   "bear sugar car farmer . bear sugar car",
+   " farmer"
+  ],
+  "token_length_counts": {
+   "9": 138,
+   "10": 61,
+   "11": 1
+  }
+ },
+ "arithmetic": {
+  "n": 200,
+  "seed": 1,
+  "max_operand": 20,
+  "example": [
+   "Q: 5+19=",
+   " 24"
+  ],
+  "distinct_pairs": 200
+ },
+ "sequence_control": {
+  "n": 129,
+  "family_counts": {
+   "numerals": 92,
+   "months": 5,
+   "letters": 19,
+   "number_words": 13
+  },
+  "example_per_family": {
+   "letters": [
+    "A B C D . E F G",
+    " H"
+   ],
+   "months": [
+    "January February March April . May June July",
+    " August"
+   ],
+   "number_words": [
+    "one two three four . five six seven",
+    " eight"
+   ],
+   "numerals": [
+    "1 2 3 4 . 5 6 7",
+    " 8"
+   ]
+  },
+  "answer_in_prompt": 0
+ },
+ "variable_length_copying": {
+  "n": 200,
+  "per_length": {
+   "3": 50,
+   "4": 50,
+   "5": 50,
+   "6": 50
+  },
+  "example_per_length": {
+   "3": [
+    "fire garden mountain . fire garden",
+    " mountain"
+   ],
+   "4": [
+    "sun forest castle coffee . sun forest castle",
+    " coffee"
+   ],
+   "5": [
+    "light wolf voice window dog . light wolf voice window",
+    " dog"
+   ],
+   "6": [
+    "gold sun dance sand silver chair . gold sun dance sand silver",
+    " chair"
+   ]
+  }
+ },
+ "ioi": {
+  "n": 200,
+  "seed": 0,
+  "n_templates": 15,
+  "templates_used": 15,
+  "order_counts": {
+   "ABBA": 107,
+   "BABA": 93
+  },
+  "single_token_names": 116,
+  "single_token_places": 20,
+  "single_token_objects": 20,
+  "example": {
+   "prompt": "The park Olivia and Alan went to had a hat. Alan gave it to",
+   "io": " Olivia",
+   "s": " Alan",
+   "abc_prompt": "The park Olivia and Alan went to had a hat. William gave it to",
+   "order": "ABBA"
+  }
+ }
+}

@@ -1,0 +1,54 @@
+\section{Introduction}\label{sec:intro}
+
+Suppose a model can no longer predict the next word after you zero a slice of an attention layer. Which head deserves credit for the original prediction?
+Before the output projection, each head occupies a separate slice of the
+activation. The projection mixes those slices. Zeroing the same coordinates
+afterward can still change the prediction, even though the head itself keeps
+its original output. A ranking based on these changes can send a researcher
+looking for a circuit in the wrong set of heads.
+
+Five questions guide the comparisons.
+\begin{enumerate}
+\item How does hook placement change which heads we identify in a known circuit?
+\item How specific are the selected heads to copying?
+\item Can changes in a later head offset an earlier intervention?
+\item How do head rankings and effect estimates depend on the replacement and the metric?
+\item Which effects recur across model sizes and tasks?
+\end{enumerate}
+
+In GPT-2, DistilGPT2 and Qwen2.5-1.5B, the named head accounts for a
+median signed share of about 5--6\% of the removed slice. Most of the rest
+comes from other heads. On the copying task, the two hooks give nearly
+uncorrelated effects (Pearson $r \le 0.11$). Their top five heads never
+overlap. On indirect object identification (IOI) in GPT-2 \citep{wang2023interpretability},
+the post-projection hook scores 0.50 AUC across layers for the 26
+published circuit heads, while zero, mean and resample ablation at the correct point reach
+0.71, 0.84 and 0.95.
+
+We check the intervention directly (Section~\ref{sec:battery}). Four
+activation checks test whether the intended head took the specified value
+and whether the other heads stayed unchanged. All three models pass with pre-projection
+hooks and fail with post-projection slices in both our code and TransformerLens
+\citep{nanda2022transformerlens}. We also found that changing attention
+backends can remove a warning without fixing the problem. In Transformers
+4.57.3 \citep{wolf-etal-2020-transformers}, Qwen2.5 ignores
+\texttt{head\_mask} under both SDPA and eager attention. Only SDPA warns
+the user, once per process.
+
+On a copying task, the GPT-2 heads selected by pre-projection zero
+ablation pass held-out matched controls on
+every one of 20 data splits. Yet the effect is as large on a format-matched
+control as it is on copying. The copying effect falls from 0.41 to 0.005 nats when their output is
+replaced by its mean instead of zero.
+
+\paragraph{Relation to prior work.} The ablation method and the metric
+can change which components appear important
+\citep{zhang2024towards,miller2024faithfulness}, and better replacement values
+than zero or the mean have been proposed \citep{li2024optimal}.
+\citet{mahale2026multiplicity} varies seven such choices on GPT-2 and finds that
+the derived claim about the IOI circuit changes across most pairs of
+specifications. We ask whether the code carried out the
+intervention the researcher chose. We measure what the misplaced hook
+removes, compare its ranking with a published circuit and test the
+implementation directly. We do not estimate how often these failures occur
+in published work.
