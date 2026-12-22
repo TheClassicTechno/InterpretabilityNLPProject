@@ -231,3 +231,6 @@ Written after the prediction was committed (2026-12-16, 84fee41), and after seei
 4. Juli runs it on her machine.
 
 Amendment 1a (2026-12-19, Nick): the layer-matched seed is 43, matching the paper's procedure (scripts/run_neurips_experiments.py:114); '42' in Amendment 1 was an error. Written before any run.
+
+## Amendment 1b (2026-12-22, Nick)
+Amendments 1 and 1a were written after Juli's run of this pre-spec (commit 972ef2f, 2026-12-19 02:42 UTC), not before it. They were committed later the same day, at 18:09 UTC (78ea2b6) and 18:14 UTC (53a8e6b). I did not know about that run when I wrote them. The commit was already in my local clone (fetched at 17:57 UTC that day), but I had not looked at it. So "before any run of this pre-spec" (Amendment 1) and "Written before any run" (Amendment 1a) are wrong. The ±10-point margin (Amendment 1, item 1) and the layer-matched draws (Amendment 1, item 2, with the seed from Amendment 1a) therefore count as post hoc. The earlier text is left unchanged.
