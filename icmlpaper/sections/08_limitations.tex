@@ -36,6 +36,9 @@ AUC of 0.50 for the 26 published IOI heads against the other 118 and
 0.69 for the nine core heads against the other 135. The activation checks detect both the misplaced
 hook and the ignored \texttt{head\_mask} argument.
 All four checks pass for the pre-projection hooks. Yet zeroing the selected GPT-2 heads affects both copying and the matched control, and the copying effect nearly disappears under mean ablation.
+Likewise, observing a helpful response after an edit leaves open whether
+the edit caused damage. Measuring the score with later heads fixed
+distinguished those cases on IOI.
 
 \section*{Impact Statement}
 A researcher may attribute a behavior to the wrong head if an intervention
@@ -50,5 +53,5 @@ draft substantial parts of the manuscript. Its code covered the
 decomposition, the known-circuit comparison, several checks in
 Section~\ref{sec:checks} and the generation of tables and figures from
 saved results. We used OpenAI Codex to edit the manuscript, check claims
-against saved results, review the references, screen public code and write and run the sequence subgroup analysis. Codex also helped design, implement, analyze and describe the Qwen3 experiments. The authors are
+against saved results, review the references, screen public code and write and run the sequence subgroup analysis. Codex also helped design, implement, run, analyze and describe the Qwen3 experiments and the paired GPT-2 restoration, downstream response and replacement studies. The authors are
 responsible for the analysis and conclusions.

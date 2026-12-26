@@ -7,6 +7,10 @@ Juli Huang (Stanford University). *Interpretability as a Science* workshop, Neur
 [Claim → evidence map](neurips/claim_evidence_map.md) ·
 [Reproducibility provenance](neurips/experiment_results/reproducibility_provenance.md)
 
+**December 26 revision** · [Updated manuscript](icmlpaper/main.pdf) · [Experimental findings](march/findings.md) · [Replication instructions](march/README.md) · [Research plan](marchplan.txt)
+
+In a separate study, replacing five heads' outputs with their clean values recovered 99.7% of the average IOI score gap and 90.7% on Greater-Than. The downstream response to zeroing GPT-2 head 9.6 improved performance, but the score also improved when we held the proposed backup heads fixed. The revision distinguishes this response from repair of damage.
+
 Does zeroing a slice of a transformer’s attention output isolate one head? Across GPT-2 small, DistilGPT2 and Qwen2.5-1.5B-Instruct, the target head’s median signed share of the contribution removed at the scored position was only **5–6%**. Even with the intervention placed before projection, the choice of replacement changed which heads appeared important.
 
 [Workshop findings](#findings) · [December 2026 experiments](#revision-experiments-dec-2026) · [Quickstart](#quickstart) · [Project history](#project-history)

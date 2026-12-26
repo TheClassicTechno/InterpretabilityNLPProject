@@ -62,9 +62,9 @@ layers but only 0.47 within them.
 \citet{wang2023interpretability} found the circuit with path patching and
 mean ablation on prompts like our resample sources, so mean and resample
 ablation are expected to agree with it more than zero ablation does, and
-they do. Backup name movers compensate when the main name movers are
-removed, so single-head ablation is expected to understate their role; the
-core-head column reports a narrower comparison. We generated new prompts
+they do. The published group ablation implicated backup name movers.
+Section~\ref{sec:restoration} tests the response to removing one head.
+The core-head column reports a narrower comparison. We generated new prompts
 from the published templates.
 The choice of reference heads affects the result. Across layers, the
 post-projection AUC is 0.50 for all 26 heads, 0.52 for the 23 drawn without

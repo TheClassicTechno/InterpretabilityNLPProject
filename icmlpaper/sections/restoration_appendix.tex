@@ -1,0 +1,165 @@
+\clearpage
+\section{Paired restoration and downstream responses}\label{app:restoration}
+% Sources: march/runs/{ioi,gt}_{selection,test,summary,verified}.json
+\paragraph{Design.}
+We used separate sets of 100 pilot, 200 discovery, 200 fitting, 100 tuning
+and 600 test examples per GPT-2 task. IOI groups were unordered name pairs,
+balanced across ABBA and BABA orders. Greater-Than groups were distinct
+combinations of noun, century and start suffix, sampled across ten suffix bins.
+Each pair differed at one token. We retained errors on intact prompts.
+We edited head outputs at the last token before projection, cached earlier
+tokens' keys and values and recomputed the last position from the first
+edited block onward. In double precision, the largest score discrepancy
+against full forwards on 30 test cases per task was below $4\times10^{-13}$
+for both patch directions and the free and fixed conditions.
+Intervals are paired 95\% percentile intervals from 10,000 resamples of
+test groups with selection fixed. Names and templates recur across groups.
+
+\paragraph{Scoring.}
+Let $C$ and $K$ denote clean and corrupted prompts. IOI uses the
+logit of the indirect object minus that of the subject in $C$.
+For a start year of 1732 and an end year beginning with 17, let $y=32$
+and $p_j$ be the full softmax probability of the two-digit token for $j$.
+Following \citet{hanna2023greaterthan}, we use
+$S=\sum_{j>y}p_j-\sum_{j\le y}p_j$ over 00--99 and measure
+cutoff sharpness as $p_{y+1}-p_{y-1}$. The mean intact score was 0.838
+and mean sharpness was 0.058 (Figure~\ref{fig:yearcurve}).
+We held $y$ fixed when we replaced the start suffix with 01.
+
+\begin{table}[ht]
+\centering
+\caption{Held-out changes in IOI logit margin and Greater-Than probability
+difference. The last row divides mean recovery by the mean clean gap.}
+\label{tab:pairedresults}
+\begin{tabular}{lrr}
+\toprule
+Contrast & IOI & Greater-Than \\
+\midrule
+Clean minus corrupted & 3.520 & 1.209 \\
+Recovery, matched donor & 3.508 & 1.096 \\
+Recovery, other donor & 0.143 & 0.590 \\
+Recovery, matched layers & 0.083 & 0.007 \\
+Reverse damage & 3.067 & 1.041 \\
+Recovery / gap & 99.7\% & 90.7\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Donors and direction.}
+Recovery is $S(K\leftarrow C)-S(K)$ and reverse damage is
+$S(C)-S(C\leftarrow K)$, with arrows marking only the selected sites.
+IOI selected 8.10, 8.6, 7.9, 9.9 and 7.3. Greater-Than selected 9.1,
+7.10, 8.11, 6.9 and 5.1. We patched all five in layer order.
+We also drew five other heads in the same layers and tried a different
+clean donor matched on length and template with a different target.
+The recovery fractions in Table~\ref{tab:pairedresults} have intervals
+[98.1\%, 101.2\%] and [90.0\%, 91.3\%]. These fractions can exceed one.
+Replacing the year with another valid suffix at least 20 away yielded
+mean recovery of 1.264 for lower replacements and $-0.044$ for higher ones.
+A prediction above a higher cutoff also clears the original one.
+Patching the full final-position MLP output alone gave its largest recovery
+at block 10 (0.707), followed by block 9 (0.662).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.90\textwidth]{../march/runs/years.png}
+\caption{GPT-2 on 600 held-out year prompts. Each heatmap row averages
+next-token probabilities for a given start suffix. The dashed line
+marks equality. As the start approaches 99, fewer valid endings remain.}
+\label{fig:yearcurve}
+\end{figure*}
+
+\paragraph{Primary test.}
+For a source head $A$ and later heads $B$, let $S_A$ be the score after
+zeroing $A$ and $S_F$ the score after additionally restoring each member of
+$B$ to its own intact output. Repair requires both $S(C)-S_F>0$ and
+$S_A-S_F>0$. For GPT-2 IOI we fixed $A=9.6$ and
+$B=\{10.1,10.2,10.6,10.10,11.2,11.9\}$ before evaluation.
+The response exceeded the average over 20 layer-matched control sets by
+0.342 [0.314, 0.369]. Using a mean replacement for $A$ gave a response
+of 0.319 [0.296, 0.341]. Because normalization can affect this estimate
+\citep{rushing2024explorations}, we also held the final LayerNorm denominator
+at its clean value in a post hoc check. The response rose to 0.420,
+but $S_F$ still exceeded $S(C)$ by 0.046 [0.018, 0.075].
+
+\paragraph{Exploratory comparisons.}
+On Greater-Than we chose the largest discovery loss among source heads
+in layers 0--9 and the two largest individual responses in later layers.
+Zeroing 1.10 reduced the score by 0.848. Letting 5.0 and 5.6 respond
+helped by 0.015 [$-0.003$, 0.033]. Zeroing both the source
+and the later set produced a loss that exceeded the sum of their separate
+losses by 0.016 [0.010, 0.021]. A joint ablation can thus detect
+nonadditivity even when the downstream response remains uncertain.
+
+\section{Replacement choice and transfer}\label{app:pairedtransfer}
+% Sources: march/runs/extensions.json and march/runs/*_alt_*.json
+\paragraph{Fitted constants.}
+Following \citet{li2024optimal}, we optimized one constant per head to
+minimize $D_{\mathrm{KL}}(p_{\rm intact}\Vert p_{\rm edited})$ over
+the full next-token vocabulary. Starting at the fit mean, we ran Adam
+for 40 updates with batches of 16 at rates 0.002 and 0.02.
+We selected the rate and checkpoint (every ten steps including zero)
+by mean tuning loss over three seeds. We tested head 9.6 and the top
+discovery head for each task. The fitted constants reduced mean divergence
+relative to the mean replacement in all four comparisons
+(Table~\ref{tab:fittedfull}). The multiple-choice experiment
+used only ten letters and a different prompt distribution.
+
+\begin{table}[ht]
+\centering
+\caption{Full-vocabulary KL in nats on 600 test prompts per task.
+The last column gives the paired interval for fitted minus mean KL,
+averaging seeds within prompts. GT denotes Greater-Than.}
+\label{tab:fittedfull}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Task, head & Mean & Fitted & 95\% interval \\
+\midrule
+IOI 9.6 & .01653 & .01490 & $[-.00209,-.00117]$ \\
+IOI 8.10 & .02716 & .01810 & $[-.01082,-.00735]$ \\
+GT 9.6 & .00118 & .00070 & $[-.00052,-.00043]$ \\
+GT 9.1 & .11931 & .04536 & $[-.07880,-.06918]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Directional swaps.}
+Let $d=z_C-z_K$ be a head's paired activation difference and $u$ the
+unit vector along the mean $d$ on the fit split. We added $uu^\top d$
+to $z_K$ or, separately, its complement $d-uu^\top d$.
+On IOI head 8.10, the full swap recovered 1.000 logits, the fitted
+direction 0.046 and its complement 0.974. A direction fitted after random
+sign flips recovered 0.138. On Greater-Than head 9.1 the fitted direction
+recovered 0.225 versus 0.009 for the shuffled control. With the alternate
+year corruption, directional recovery fell to 0.031 against 0.274 for the
+full swap. This sensitivity limits any inference that the direction
+represents comparison in general \citep{makelov2024subspace}.
+
+\paragraph{New wording.}
+We reused the selected heads on 100 unused IOI name pairs in two
+held-out templates and 100 distinct year prompts using four new nouns.
+Joint recovery was 3.695 [3.382, 4.019] and 1.076 [0.992, 1.155],
+respectively. In the latter check we replaced six duplicated combinations
+with the next eligible examples in manifest order. The year contexts
+overlap with the main test. These checks assess wording sensitivity.
+
+\paragraph{Qwen3 on IOI.}
+We presented the incomplete sentence after a fixed non-thinking chat
+prefix in each four-bit model. We checked alignment and single-token name
+continuations. On 32 pilot pairs we verified exact agreement of cached
+and full logits for intact, corrupted and trial lesion runs. On 40 other
+pairs we screened eight evenly spaced query heads in each of the two
+blocks preceding the final block. We selected the largest loss under
+zeroing, then the largest response among strictly later heads.
+The control head was half a layer's head count away in the same layer,
+wrapping around. The two models used the same 100 held-out pairs.
+
+For Qwen3-1.7B we selected 26.10 and 27.12. The response exceeded
+that of control 27.4 by 0.137 [0.106, 0.167]. The corresponding
+advantage for 33.17 and 34.2 on Qwen3-8B over control 34.18 was
+0.0003 [$-0.011$, 0.012]. With the responder fixed, the loss was
+3.727 on 1.7B and 0.273 on 8B. Patching the clean source into the
+corrupted prompt recovered 0.023 and 0.290 logits, respectively.
+These comparisons concern selected pairs at different levels of initial
+damage. A size effect would require a more closely matched experiment.

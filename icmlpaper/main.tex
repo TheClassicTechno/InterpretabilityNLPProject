@@ -36,23 +36,22 @@
 
 % Source: icmlpaper/claim_map.csv, icmlpaper/tables/battery.tex, icmlpaper/tables/ioi_recovery.tex
 \begin{abstract}
-To measure the contribution of an attention head, researchers often
-set its output to zero. The location of that edit determines what it
-removes. After the output projection, the coordinates once occupied by
-one head contain a mixture of contributions from many heads.
-Across GPT-2, DistilGPT2 and Qwen2.5-1.5B, the named head's median signed
-share of the removed slice is only about 5--6\% at the scored position.
-Ranking all 144 GPT-2 heads for indirect object identification gives
-the post-projection slice an AUC of 0.50 for the 26 published circuit
-heads against the remaining 118. Restricting the target to nine core
-heads against the other 135 raises it to 0.69. Three pre-projection
-methods reach 0.71--0.95 for the full circuit. Four checks on activations
-detect the misplaced intervention and a second failure. In Transformers
-4.57.3, all three models ignore \texttt{head\_mask} under scaled dot-product
-attention (SDPA). Qwen2.5 also ignores it silently under eager attention.
-The tested pre-projection hooks pass on every head. Even so, zeroing the selected GPT-2 heads affects a format-matched control about as much as copying. Replacing their outputs with the mean nearly eliminates the copying effect.
-% Source: revision/qwen_transfer/{1.7b,8b}/native.json and robustness_dec19/results.json
-On 50 held-out questions, a learned replacement changed the answer distribution less than the mean on Qwen3-8B. In a separate replay, the difference was too uncertain to establish an advantage.
+Editing an attention head raises two questions. Did the edit isolate
+the head, and did the model compensate for the change?
+Across GPT-2, DistilGPT2 and Qwen2.5-1.5B, the named head accounts for
+only 5--6\% of the removed slice at the median when we zero its coordinates
+after the output projection. Four activation checks detect this error
+and cases where the model ignores a head mask.
+With the intervention placed before projection, we restored clean
+activations in corrupted GPT-2 prompts. Five heads selected separately
+for each task recovered 99.7\% of the mean score gap on indirect object
+identification and 90.7\% on Greater-Than. On the latter task, even a donor
+with a different year recovered nearly half the gap.
+After we zeroed GPT-2 head 9.6, six later heads improved the answer margin
+by 0.360 logits relative to holding them fixed. The margin also rose with
+those heads fixed, so the experiment found no loss for them to repair.
+In a separate test on Qwen3-1.7B, a later head offset 0.127 logits of a
+3.727-logit loss. The selected Qwen3-8B pair showed no detectable benefit.
 \end{abstract}
 
 \input{sections/01_intro}
@@ -67,6 +66,7 @@ On 50 held-out questions, a learned replacement changed the answer distribution 
 
 \input{sections/06_checks}
 
+\input{sections/restoration}
 \input{sections/transfer}
 \input{sections/07_related}
 
@@ -81,4 +81,5 @@ On 50 held-out questions, a learned replacement changed the answer distribution 
 \input{sections/transfer_appendix}
 
 \input{roundtwo}
+\input{sections/restoration_appendix}
 \end{document}

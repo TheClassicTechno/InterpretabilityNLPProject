@@ -1,0 +1,368 @@
+March 2027 research plan | InterpretabilityNLPProject
+Audit date 25 December 2026 | Internal submission-ready target 26 February
+
+When a head looks unimportant alone, does a later head hide its contribution?
+
+Start with GPT-2 small head 9.6 on indirect object identification (IOI).
+Test whether the answer gets worse when we prevent later heads from changing
+after a lesion. Then ask whether the result survives a change of replacement
+and whether clean activations restore behavior on a second task, Greater-Than.
+Keep the Qwen results as existing evidence. Spend new large-model compute
+only on a matched test that addresses a weakness in that evidence.
+
+The venue and deadline are open. In week 1 record the actual abstract and
+paper deadlines, time zones, anonymity, prior-publication and concurrent
+submission rules, page limits, disclosure and artifact requirements. Check
+the earlier NeurIPS version and arXiv overlap with coauthors. Move the freeze
+earlier if needed. February 26 is a planning date.
+
+1. What we already ran
+
+I checked local revision-2027 at dd0e2fe and fetched GitHub main at 46e357e.
+Paths below refer to main. The local branch lacks extensions_dec20/ and
+round2/. Read them with git show origin/main:round2/README.md or use the
+existing research/dec20-round2 worktree. The audit covers saved evidence,
+not unshared runs. I regenerated round2/result.json from stored scores with
+report.py and got a byte match. No new model runs are included in this audit.
+
+Activation patching | Partial
+scripts/run_ioi_minimal_pair.py replaces clean GPT-2 head activations with
+donors from an ABC prompt that changes the repeated name. In
+results/naacl_ioi/gpt2_ioi_minimal_pair.json the 144-head ranking correlates
+0.79925 with different-example resampling and shares 4 of the top 5. The
+correlation missed the 0.8 criterion. scripts/paired_patch_smoke.py and
+revision/paired_patch.md document a two-way swap on one prompt pair in GPT-2
+and Qwen2.5-1.5B-Instruct. J6 in revision/experiment_results/
+gpt2_ioi_circuit_recovery.json scores recovery of a published head list.
+A held-out clean-to-corrupted behavioral restoration study remains open.
+
+Head interactions | Tested, with a narrower answer than the poster asks for
+Read revision/qwen_transfer/{1.7b,8b}/native.json and native_check.py.
+For the two selected final-layer heads, joint minus summed single drops in
+conditional correct-letter log probability were +0.0136 nats on 1.7B
+(95% interval -0.0261 to +0.0531) and +0.1524 on 8B (+0.0656 to +0.2586).
+Same-layer heads run in parallel. A nonlinear joint effect cannot show that
+one responded to the other. Inspect the individual drops before calling
+anything damage. Zeroing the top 8B head actually improved the mean score.
+
+mediation.py and each mediation.json test a later response directly. The
+penultimate source index came from the final-layer ranking. Allowing final
+head 15 to respond versus freezing it gave -0.0063 nats on 1.7B and -0.0023
+on 8B. Both intervals span zero. The initial drops were only 0.0204 and
+0.0043. This leaves the GPT-2 IOI backup explanation unresolved.
+
+Larger models | Done
+Four-bit Qwen3-1.7B and Qwen3-8B, MLX, non-thinking prompts, MMLU-Pro,
+20 discovery and 50 held-out validation questions. See revision/qwen_transfer/
+README.md and icmlpaper/sections/transfer_appendix.tex. round2/result.json
+adds native refit checks and 30 test questions across three withheld subjects.
+These runs establish coverage above 1.5B. They cannot isolate a size effect
+versus GPT-2 because task, architecture and precision also changed.
+
+Greater-Than | No completed experiment found
+neurips/reviewer_responses.md lists it as untested. No corresponding runner
+or results surfaced on main or in the local revision. Arithmetic accuracy
+does not measure the year-suffix behavior in [4].
+
+Alternative interventions | Learned constants done in a restricted setting
+The Qwen study optimized a constant for one final-position head using KL
+over ten answer letters [5]. On 8B the learned and mean replacements gave
+0.0490 and 0.0689 nats on the 50 questions. On 1.7B they gave 0.0098 and
+0.0095. On the fresh 8B math subset the learned constant did worse than the
+mean (0.04525 vs 0.02367, ten items). See extensions_dec20/refit.py and
+round2/result.json. No directional intervention results found. Full-vocabulary
+optimization on IOI and a controlled rank-one swap would both add evidence.
+
+2. Design to freeze before evaluation
+
+All counts, thresholds, seeds and paths below are proposals. Use a new
+worktree based on 46e357e for experiments. Keep old JSON and papers intact.
+Create march/prespec.md, march/manifests/, march/runs/ and march/report.py.
+Record the split hashes and commit the protocol before opening test scores.
+
+Build 100 pilot, 200 discovery, 200 fit, 100 tuning and 600 test base cases
+per GPT-2 task, seed 20270104. Keep every variant of a base together. For IOI
+group by unordered name pair across templates and balance ABBA/BABA order.
+For years group by noun, century and YY, stratifying by YY decile. Reserve
+unseen templates or nouns for a separately labeled generalization slice.
+Deduplicate against old prompts where available. Save exclusions and counts.
+For 1,200 distinct unordered IOI pairs we need at least 50 eligible names
+(50 x 49 / 2 = 1,225). Enumerate pairs before sampling fillers. If unique
+groups run out, expand the vocabulary or reduce the advertised n.
+Never count repeated corruptions, seeds or template variants as new cases.
+
+Use pilot group-level paired differences to estimate SD s. For the primary
+repair test plan around 0.10 IOI logit units as the smallest useful effect.
+Approximate groups needed for 80% power at two-sided 5% = (2.80*s/0.10)^2,
+rounded up. Verify by simulating the actual grouped analysis on pilot draws.
+Increase test groups before freezing if affordable. Otherwise report the
+minimum detectable effect and label imprecise results inconclusive.
+
+Use eval mode, no dropout or KV reuse, fixed tokenizer and model revisions.
+Hook the INPUT of GPT-2 attn.c_proj or Qwen self_attn.o_proj. Reshape the
+concatenated attention outputs into query heads, even with grouped KV heads.
+Edit one head at the final non-padding token unless specified. Recompute all
+downstream layers. Reuse src/ablation.py and scripts/paired_patch_smoke.py.
+Keep gradients enabled only for fitting constants. Remove hooks in finally.
+
+Before scaling, test identity donors, hook removal, untouched positions and
+heads, correct padding, and agreement with a manual projected head delta
+including bias exactly once. Swapping the entire final residual before final
+normalization at the scored token should reproduce donor logits. Swapping
+all attention heads alone need not do so. Require FP32 maximum logit error
+<= 1e-4 on the deterministic reference path. For quantized native runs use
+the existing exact intact-logit check at identical shape. Stop on mismatch.
+
+3. Clean restoration on IOI [1,2]
+
+Extend get_ioi_tasks in src/dataset.py and the alignment checks in
+scripts/run_ioi_minimal_pair.py. C is the intact sentence. K changes the
+second subject occurrence to a third name, leaving the rest identical.
+Assert a single token difference and single-token candidate continuations
+including their leading space. Use the same clean target and foil throughout.
+S = logit(indirect object) - logit(subject). Include intact errors.
+
+Cache C and K separately. Run K with C's activation at the chosen site,
+then C with K's activation. Save each raw score. For each base compute
+  gap       = S(C) - S(K)
+  recovery  = S(K with C site) - S(K)
+  damage    = S(C) - S(C with K site)
+Report means and paired intervals. Show mean recovery / mean gap only when
+the gap interval is strictly positive. Recompute the ratio in each bootstrap.
+Do not clip negative values or overshoot. Avoid averaging per-item ratios.
+
+On discovery screen all 144 final-position heads, rank by mean recovery,
+freeze the top five and five random nonselected heads matched by layer.
+Test these plus the published name movers 9.6, 9.9 and 10.0 on held-out
+cases. Compare the frozen top-five set patched jointly against the matched
+set and against the sum of single effects. Repeat with an unrelated donor
+matched on template and length, then with a repeated-name flip that changes
+the correct answer. Keep the clean scoring orientation. Report separately.
+If the clean gap fails on pilot, audit the generator before any screening.
+
+4. Primary test of compensation [1,3,7]
+
+Use the zero-based lists in scripts/run_ioi_circuit_recovery.py. Fix A = 9.6.
+Fix B = {10.1, 10.2, 10.6, 10.10, 11.2, 11.9}, the published backup name
+movers strictly downstream. Exclude same-layer 9.0 and 9.7 from B. Use clean
+IOI prompts. Cache every B output on each intact prompt. In separate passes
+  S0     intact
+  SA     zero A and let all later heads respond
+  SF     zero A and restore every B to its own intact value as its layer runs
+  SC     restore B without touching A, an identity check
+Primary contrast R = SA - SF. Positive R means allowing B to change helped.
+Report S0-SA and S0-SF alongside R. Check SC matches S0. A small S0-SA is
+compatible with effective repair. Require evidence of damage with B frozen
+and a positive R before claiming rescue. If the lower 95% bound for R exceeds
+0.10, call the effect practically meaningful under the proposed threshold.
+
+Repeat with 20 presampled non-backup sets of the same counts per layer,
+excluding published name movers. Compare R to the average control R within
+item. If the controls work equally well, avoid attributing repair specifically
+to the named set. Repeat with a fit-split position mean for A. Secondary
+runs freeze one B at a time and lesion all three primary movers together
+with only layer-11 backups as strictly later responders. Never replace a
+null primary result with the strongest secondary result.
+
+Separately zero A, B, and both. With D(X)=S0-S(X), report D(AB)-D(A)-D(B).
+This measures nonadditivity. Freezing intact B and zeroing B answer different
+questions. Compare them directly. Recent work [7] already studies downstream
+freezing. The paper should ask how the conclusion changes across interventions
+and tasks, and cite that precedent.
+
+5. Greater-Than as a second circuit task [4]
+
+Start with GPT-2 small. Example prompt ending exactly after the century
+  The war lasted from the year 1732 to the year 17
+Here YY=32. Generate YY from 02 through 98. Filter centuries and nouns by
+actual tokenization. Require the start year to split into the same century
+prefix token as the final prefix plus a single YY token. Check each two-digit
+continuation 00..99 without a leading space. Reject ambiguous token mappings.
+Create K by changing only YY to 01. Score every run against the original YY.
+
+From the full next-token softmax take p(y) for suffix y. Do not renormalize.
+  PD = sum over y>YY of p(y) - sum over y<=YY of p(y)
+  Sharpness = p(YY+1) - p(YY-1)
+Plot both by YY plus total suffix mass. A model favoring 99 can have high PD
+without tracking YY. Inspect the probability heatmap for a moving boundary.
+Hanna et al. report mean PD 0.817 and sharpness 0.060 on their own sample.
+Use these as context. Our smaller split and sampling constitute an adaptation.
+
+Repeat section 3 with S=PD. Screen final-token heads and separately patch
+each full MLP output before residual addition, especially late blocks.
+Show the head and MLP results separately. Include the changed start-suffix
+position as a secondary site for early heads. Compare the 01 corruption
+against a different valid YY sampled at least 20 away, balancing direction
+where feasible. Report signed effects by direction. Do not pool corruptions.
+If intact PD or the mean clean-minus-01 gap lacks a positive pilot interval,
+check token IDs, scoring and formatting. Report a failed baseline if unresolved.
+
+For an exploratory repair test choose the largest discovery zero-drop head
+among layers 0..9, then the two later heads with highest individual R on
+discovery. Freeze these choices. Repeat the four passes and layer-matched
+controls on test. If no positive discovery drop exists, report that and
+skip this extension. Head numbers and effect units need not match IOI.
+This experiment tests year completion, not general numerical reasoning.
+
+6. Which information does the intervention change? [5,6]
+
+Use 9.6 and the highest discovery recovery head per task. For each, compare
+zero, fit-set position mean, same-template independent donor, and a learned
+constant c. Hold sites, prompts and scoring fixed. For c minimize the fit
+average KL(p_intact || p_edited(c)) over the full next-token vocabulary.
+Freeze the model. Initialize c at the mean, use Adam for 40 updates with
+learning rates 0.002 and 0.02 in separate runs, batch 16, seeds 11, 22, 33.
+Choose rate and checkpoint including step 0 by tuning KL averaged over seeds.
+Save all three fits and report seed variation. Check nonzero gradients and
+finite losses. Report test KL, task score drop and correct-to-wrong flips
+for IOI. Lower KL means less distributional disruption. A fitted constant
+is an approximation and does not certify a global optimum.
+
+For a directional swap estimate u = normalize(mean_fit(zC-zK)) at the fixed
+site, where z is the head vector. If the norm is numerically zero report
+failure. With d = zC-zK, replace zK by zK + u*(u dot d). Also test the
+complement zK + d - u*(u dot d), the full swap and the reverse direction.
+Verify that the two update vectors sum to d. Compare against 50 seeded
+random unit directions and a fit with shuffled within-pair signs. Include
+a random update scaled to the same norm as the directional update, reporting
+the actual norms. Compare recovery and full-vocabulary KL on identical items.
+
+For specificity, change an irrelevant location in IOI while preserving names,
+or a duration noun while preserving YY. Check token alignment and measure
+the change in S and KL under the same frozen direction on these pairs.
+A donor direction could simply encode the fixed 01 corruption. Demand transfer
+to the alternative corruption before describing it as task-related. Even a
+successful swap cannot uniquely identify the model's internal representation
+[6]. Keep this analysis exploratory.
+
+7. Larger-model extension if time permits
+
+Use revision/qwen_transfer/README.md for pinned models and conversion. Start
+with Qwen3-1.7B, then 8B on identical IOI examples token-aligned for both.
+Use a fixed non-thinking answer prefix. Validate the actual name tokens in
+context. If the intersection is small, report coverage and the resulting n.
+Use 32 pilot pairs to measure memory, runtime and gap. Stop if the pilot
+gap is unclear. Budget wall time from measured seconds per intervention
+times cases times conditions plus 25% for retries. Cap the extension at
+three machine-days. Reduce the screen before reducing test precision.
+
+On discovery screen up to eight evenly spaced query heads in each of the
+third-last and penultimate blocks by zero-induced IOI score drop. Choose
+one positive source per model and the best later responder by discovery R.
+Freeze both. Evaluate section 4 and the two patch directions on fresh held-out
+pairs with layer-matched controls. Report if no source qualifies. Recompute
+from the earliest edit. round2/native.py caches are valid only for final-block
+edits. Verify intact and edited logits against unbatched full forwards on
+pilot items. Label the results as quantized, selected-head comparisons.
+If time runs short retain the existing Qwen evidence with its original task.
+
+8. Analysis, calendar and release
+
+Keep one primary test, the fixed IOI group R in section 4. Report two-sided
+95% paired percentile intervals from 10,000 draws of independent base groups,
+seed 20270201. Resample all conditions together within each group. These
+intervals condition on discovery choices. Report rank stability separately
+by resampling discovery groups. Show all secondary contrasts and intervals
+as exploratory. If claiming individual head discoveries, predefine the
+family and apply Holm correction to paired test p-values. Never use test
+scores to change heads, sites, optimizer settings or templates.
+
+Save one row per base, variant, intervention and seed with split, prompt ID,
+donor, token IDs, site, replacement, raw scores, KL and exclusion reason.
+Store model and tokenizer hashes, software versions, precision, device,
+git SHA, run command, elapsed time, peak memory and manifest hash per run.
+Generate every table from saved rows. Test score signs, PD boundary inclusion,
+group disjointness, hook cleanup and deterministic report regeneration.
+
+Dec 28-Jan 3   Confirm venue, compare prior versions, reproduce saved summaries.
+Jan 4-10       Build aligned pairs, run pilots, time jobs, lock protocol and n.
+Jan 11-17      Complete IOI restoration and fixed backup test, including nulls.
+Jan 18-24      Run Greater-Than baselines, head and MLP screens and test swaps.
+Jan 25-31      Fit constants and directions. Run controls and specificity tests.
+Feb 1-7        Run gated Qwen extension or spend the week replicating core runs.
+Feb 8-14       Freeze data. Audit confidence intervals, plots and exclusions.
+Feb 15-21      Finish paper, compare related work, rerun tables in a clean tree.
+Feb 22-26      Coauthor review, anonymization, checklist and submission buffer.
+
+If compute slips, keep IOI paired restoration and repair, the Greater-Than
+head/MLP comparison, zero versus mean sensitivity, and existing Qwen evidence.
+Cut new 8B runs first, then exploratory searches. Preserve the held-out tests
+and negative controls. If repair is uncertain, report the compatible effect
+range and which interventions disagree. Do not claim absence of backups.
+
+Reading list and what each source informs
+
+[1] Wang et al., Interpretability in the Wild. IOI roles and backup candidates.
+    https://arxiv.org/abs/2211.00593
+[2] Zhang and Nanda, Towards Best Practices of Activation Patching in Language
+    Models. Sensitivity to corruption and score choice.
+    https://arxiv.org/abs/2309.16042
+[3] McGrath et al., The Hydra Effect. Downstream responses after ablation.
+    https://arxiv.org/abs/2307.15771
+[4] Hanna et al., How Does GPT-2 Compute Greater-Than? Sections 2-3 cover
+    year prompts, the 01 intervention, probability difference and sharpness.
+    https://arxiv.org/pdf/2305.00586
+[5] Li and Janson, Optimal Ablation for Interpretability. Constant replacements.
+    https://arxiv.org/abs/2409.09951
+[6] Makelov et al., Is This the Subspace You Are Looking for? Limits on
+    mechanistic conclusions from successful subspace edits.
+    https://arxiv.org/abs/2311.17030
+[7] Slaying the Hydra: Interaction-Aware Circuit Discovery in Language Models.
+    Compare the fixed downstream controls here with WISE and JuntaLearner.
+    https://arxiv.org/abs/2610.04017
+
+Audited code and results
+https://github.com/TheClassicTechno/InterpretabilityNLPProject/tree/46e357e305056a6e1705c0158296cfd64a2c478d
+
+9. Implementation decisions | December 26, before held-out scoring
+
+The code lives under march/ on revision-2027. The shared src and IOI scripts
+match the audited main version. Keep the December runs and paper untouched.
+This is a local protocol snapshot, not an external preregistration.
+
+The literature check informs four decisions.
+* Wang et al. [1] studied groups of name movers. Estimate the single 9.6
+  contrast first, then lesion all three. Compare downstream clamps [7] to
+  the joint zero lesions to see whether the same inference follows.
+* Following the metric sensitivity discussion in [2], save raw directions
+  of each interchange independently. Use ABC and a subject flip for IOI.
+  For [4], keep the original cutoff even when the input says 01. Compare
+  clean-to-01 restoration with the reverse patch. This is a node study.
+  A path-specific replication would need to clamp off-path receivers too.
+* Following [5], differentiate through the frozen network from the entire
+  output distribution. Compare checkpoints 0, 10, 20, 30 and 40 on tuning.
+* Following the warning in [6], compare a one-dimensional swap with its
+  complement, randomized directions and a neutral change. Preserve negative
+  scores and report tests on alternative corruptions even if they disagree.
+
+Implementation order from the repo root using the existing .venv Python
+with HF_HUB_OFFLINE=1 and python -m march.MODULE
+  data        Generate ioi.json and gt.json, including token IDs and group keys.
+  pilot       Verify against whole-sequence GPT-2 on 32 of 100 pilot items.
+  screen ioi  Rank on 200 discovery pairs. Freeze selected and control heads.
+  evaluate ioi  Test restoration then compensation on all 600 untouched pairs.
+  screen gt and evaluate gt  Repeat selection and evaluation for Greater-Than.
+  alternatives ioi and alternatives gt  Train only on fit. Tune only on tune.
+  qwen        Use the existing MLX environment for matched IOI runs.
+  report      Recompute estimates and intervals from saved per-case scores.
+
+FP32 replay missed the 0.0001 raw-logit tolerance, so use FP64 throughout
+GPT-2. Cache unedited keys and values only for earlier positions. At the
+first edited block take its clean or corrupted residual and head outputs,
+apply the replacement, then rerun projection, MLP and all remaining blocks
+at the final token. Right padding is outside the causal prefix. Test against
+the full native model including a multi-layer freeze. Never use this shortcut
+for a change at an earlier token. Pilot maximum absolute raw discrepancy
+was below 6e-13. IOI pilot SD 0.340 suggests 91 independent groups by the
+normal approximation. Retain all 600. Fit and tune sizes stay 200 and 100.
+
+Exclude templates without a replaceable place for the neutral control.
+Sample unique name pairs from the seeded generator, keep both orders balanced.
+Use ten equally sampled YY bins with unique noun/century/suffix combinations.
+The alternate year must be at least 20 away. Report directions separately.
+Holdout covers novel combinations within the template distribution. Evaluate
+unseen nouns and templates separately. No model-error exclusions.
+Controls for IOI omit negative name movers as well. Draw 20 matched sets
+with seed 20270104 after drawing the five head controls. Controls may repeat
+between sets. Compare against the per-item average. Keep secondary analyses
+exploratory. Use row-aligned arrays in manifest order to preserve pairing.

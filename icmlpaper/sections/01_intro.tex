@@ -41,6 +41,12 @@ every one of 20 data splits. Yet the effect is as large on a format-matched
 control as it is on copying. The copying effect falls from 0.41 to 0.005 nats when their output is
 replaced by its mean instead of zero.
 
+We then compare two ways of testing a head's role. We restore its clean
+output on a corrupted input, or remove its output and measure how later
+heads respond. On IOI, the GPT-2 and Qwen3 experiments illustrate why
+a helpful response and repair of a loss require separate measurements
+(Section~\ref{sec:restoration}).
+
 \paragraph{Relation to prior work.} The ablation method and the metric
 can change which components appear important
 \citep{zhang2024towards,miller2024faithfulness}, and better replacement values

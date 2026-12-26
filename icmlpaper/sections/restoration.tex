@@ -1,0 +1,36 @@
+\section{When does a later head repair damage?}\label{sec:restoration}
+
+% Sources: march/runs/{ioi,gt}_summary.json and extensions.json
+\paragraph{Restoring behavior.}
+We changed the repeated subject to a third name in IOI.
+On Greater-Than \citep{hanna2023greaterthan}, we changed a start year
+such as 1732 to 1701 and scored continuations against the original cutoff
+of 32. For each task we ranked all 144 GPT-2 heads by how much their clean
+outputs improved the corrupted score on 200 discovery pairs. We then
+patched the top five together on 600 held-out pairs per task.
+They recovered 99.7\% of the mean IOI gap and 90.7\% of the Greater-Than
+gap. On Greater-Than, copying from a different year also helped.
+Using the correct donor added 0.506 [0.454, 0.557] in probability difference
+over that control (Appendix~\ref{app:restoration}).
+
+\paragraph{Testing repair.}
+After zeroing GPT-2 head 9.6 on intact IOI prompts, we either let six
+downstream backup name movers respond or fixed their outputs at the
+intact values for that prompt \citep{wang2023interpretability,vaidyanathan2026slaying}.
+Allowing the response improved the logit margin by 0.360 [0.332, 0.388].
+But even with all six fixed, the margin exceeded the intact score by
+0.136 [0.109, 0.164]. Our criterion for repair required damage in that
+condition. The primary test therefore failed.
+
+On 100 matched IOI prompts, the selected Qwen3-1.7B responder offset
+0.127 [0.096, 0.157] of a 3.727-logit loss. The corresponding estimate
+on Qwen3-8B was 0.000 [$-0.011$, 0.012]. We selected different pairs in
+each model, and the initial losses differed substantially.
+
+\paragraph{Changing the replacement.}
+A fitted constant preserved the full GPT-2 output distribution better
+than the mean in all four head--task comparisons
+(Appendix~\ref{app:pairedtransfer}). The directional swaps were less
+consistent. On Greater-Than head 9.1, replacing the component along the
+mean activation difference recovered 0.225 with the 01 corruption and
+only 0.031 with an alternate year.
